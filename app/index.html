@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCP Mastery Studio — Noob to Expert</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="light">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="dot blue"></span>
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div>
+          <div class="brand-title">GCP Mastery Studio</div>
+          <div class="brand-sub">Noob → Expert Interactive Platform</div>
+        </div>
+      </div>
+
+      <div class="topbar-search">
+        <input id="globalSearch" type="search" placeholder="Search anything (e.g. serverless, N4, C4A, Hyperdisk, Anywhere Cache, Slots, RAG)..." autocomplete="off" />
+        <div id="searchResults" class="search-dropdown hidden"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" title="Modules marked complete">
+          <span id="progressText">0 / 9 completed</span>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <button id="themeToggle" class="btn-ghost" title="Toggle Dark/Light Theme">🌙 Theme</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="nav-section-label">Interactive Tools</div>
+        <nav class="nav-group">
+          <button class="nav-item active" data-view="dashboard">🏠 Home & Learning Path</button>
+          <button class="nav-item" data-view="v4-finder">⚙️ v4 Machine & Service Finder</button>
+          <button class="nav-item" data-view="calculator">💰 Multi-Cloud Cost Calculator</button>
+          <button class="nav-item" data-view="cli-builder">⌨️ CLI Command Builder</button>
+          <button class="nav-item" data-view="quiz">🧠 Mastery Quiz & Flashcards</button>
+        </nav>
+
+        <div class="nav-section-label">Curriculum Modules</div>
+        <nav id="moduleNav" class="nav-group"></nav>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main id="mainContent" class="content-area">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <script src="./data/curriculum.js"></script>
+  <script src="./data/interactive-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

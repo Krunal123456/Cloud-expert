@@ -158,10 +158,10 @@ Instead of paying Standard rates forever, attach a Lifecycle rule to downgrade o
 - **Slow/No Internet (100 TB+ on-prem):** **Transfer Appliance** — Google ships you a ruggedized encrypted server rack, you copy data locally, and ship it back via courier to Google!
 
 ### Top 4 GCS Cost Traps
-1. **Millions of Tiny Operations:** Uploading/listing 100 million tiny 1 KB JSON files triggers **Class A** operation fees (`~$0.05` per 10,000 ops = `\$500` just to write them!). Batch tiny files into Parquet/TFRecord/tar shards!
+1. **Millions of Tiny Operations:** Uploading/listing 100 million tiny 1 KB JSON files triggers **Class A** operation fees (`~$0.05` per 10,000 ops = `$500` just to write them!). Batch tiny files into Parquet/TFRecord/tar shards!
 2. **Forgotten Soft-Delete / Noncurrent Versions:** Deleting 50 TB of scratch data with Soft Delete or Versioning enabled means you *still pay* for that 50 TB until lifecycle/soft-delete expires!
 3. **Internet Egress:** Serving 50 TB of video straight from GCS to internet users costs ~\$0.12/GB (~\$6,000) unless fronted by **Cloud CDN** (cache hit egress is much cheaper) or compressed/cached properly.
-4. **Colder Class + Frequent Reads:** Putting frequently read files in `Archive` saves `\$0.0188/GB/mo` on storage, then costs `\$0.05/GB` *every time you read it*!
+4. **Colder Class + Frequent Reads:** Putting frequently read files in `Archive` saves `$0.0188/GB/mo` on storage, then costs `$0.05/GB` *every time you read it*!
 
 ---
 

@@ -1,0 +1,12 @@
+{
+  "name": "cloud-expert",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Google Cloud Mastery Curriculum (Noob to Expert) and GCP Mastery Studio web application",
+  "type": "module",
+  "scripts": {
+    "build": "node app/build-data.mjs",
+    "start": "node app/server.mjs",
+    "start:dist": "node app/build-data.mjs && SERVE_DIR=dist node app/server.mjs"
+  }
+}

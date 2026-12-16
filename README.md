@@ -3,7 +3,7 @@
 Welcome to your complete, structured guide to mastering **Google Cloud Platform (GCP)** — built to take you from zero cloud background ("noob") to production-grade Cloud Architect across **Compute Engine (`v4` / 4-series machines), Cloud Storage, BigQuery, Vertex AI**, serverless fundamentals, and multi-cloud cost optimization.
 
 ## Interactive Web Application (`app/`)
-An interactive web app (**GCP Mastery Studio**) is included in [app/index.html](file:///Users/krunal/Downloads/cloud%20expert/app/index.html) with:
+An interactive web app (**GCP Mastery Studio**) is included in [app/index.html](./app/index.html) with:
 - Full curriculum reader (with **Noob → Expert** level filtering, dark/light theme, progress tracking & instant search)
 - **v4 Machine & Service Finder** wizard + specs matrix
 - **Multi-Cloud Cost Calculator** (GCP vs AWS vs Azure across Compute, Storage + Egress, Data Warehouse & Vertex AI)
@@ -12,7 +12,8 @@ An interactive web app (**GCP Mastery Studio**) is included in [app/index.html](
 
 Launch locally:
 ```bash
-cd app && npm start
+npm start
+# Or from app/: cd app && npm start
 # Then open http://127.0.0.1:4173 (or open app/index.html directly in any browser)
 ```
 

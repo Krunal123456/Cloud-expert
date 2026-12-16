@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(__dirname, "data");
+const distDir = path.join(rootDir, "dist");
 
 const modulesMeta = [
   {
@@ -94,6 +95,9 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const compiled = modulesMeta.map((m) => {
   const fullPath = path.join(rootDir, m.file);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Missing curriculum file: ${fullPath}`);
+  }
   const raw = fs.readFileSync(fullPath, "utf8");
   const titleMatch = raw.match(/^#\s+(.+)$/m);
   const headings = [...raw.matchAll(/^##\s+(.+)$/gm)].map((h) => h[1].trim());
@@ -111,5 +115,28 @@ const jsOutput = `// Auto-generated from curriculum Markdown files by build-data
 window.GCP_CURRICULUM = ${JSON.stringify(compiled, null, 2)};
 `;
 
+// Write into app/data for local offline/dev usage
 fs.writeFileSync(path.join(outDir, "curriculum.js"), jsOutput, "utf8");
-console.log(`Built curriculum.js with ${compiled.length} modules.`);
+
+// Assemble clean static deployment bundle in dist/ (excludes server.mjs, build-data.mjs, package.json)
+fs.rmSync(distDir, { recursive: true, force: true });
+fs.mkdirSync(path.join(distDir, "data"), { recursive: true });
+
+const publicAssets = [
+  "index.html",
+  "styles.css",
+  "app.js",
+  path.join("data", "curriculum.js"),
+  path.join("data", "interactive-data.js")
+];
+
+for (const relAsset of publicAssets) {
+  const src = path.join(__dirname, relAsset);
+  const dest = path.join(distDir, relAsset);
+  if (!fs.existsSync(src)) {
+    throw new Error(`Missing public asset: ${src}`);
+  }
+  fs.copyFileSync(src, dest);
+}
+
+console.log(`Built curriculum.js with ${compiled.length} modules and assembled ${publicAssets.length} static assets into dist/.`);

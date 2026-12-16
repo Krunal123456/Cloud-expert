@@ -12,7 +12,7 @@
 3. [Comparison 2: Object Storage (Cloud Storage vs S3 vs Azure Blob vs R2)](#comparison-2-object-storage)
 4. [Comparison 3: Data Warehouse (BigQuery vs Redshift vs Synapse/Fabric vs Snowflake)](#comparison-3-data-warehouse)
 5. [Comparison 4: AI/ML Platform (Vertex AI vs Bedrock/SageMaker vs Azure AI)](#comparison-4-aiml-platform)
-6. [Worked TCO Cost Scenarios (Step-by-Step Math)](#worked-tco-cost-scenarios)
+6. [Worked TCO Cost Scenarios (Step-by-Step Math)](#worked-tco-cost-scenarios-step-by-step-math)
 7. [The 7 Hidden Cost Traps Across All Clouds](#the-7-hidden-cost-traps)
 
 ---

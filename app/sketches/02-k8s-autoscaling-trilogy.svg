@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" width="920" height="480" role="img" aria-label="The Kubernetes Autoscaling Trio: HPA vs VPA vs Cluster Autoscaler">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="480" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="464" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="236.6" height="25" rx="12.5" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#5b21b6">KUBERNETES (GKE) · SKETCH 4</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">The Kubernetes Autoscaling Trio: HPA vs VPA vs Cluster Autoscaler</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Scale your Pods horizontally, resize Pod CPU/RAM vertically, and automatically grow/shrink GCE VM Nodes.</text>
+  <line x1="24" y1="108" x2="896" y2="108" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="132" width="276" height="240" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="128" width="276" height="240" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><circle cx="42" cy="146" r="10.5" fill="#6d28d9" /><text x="42" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">H</text><text x="59" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">1. HPA (Horizontal Pod)</text><text x="37" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Adds MORE Pod copies</text><text x="37" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Trigger: CPU %, Memory %, or</text><text x="37" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">custom Pub/Sub / RPS metrics</text><text x="37" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Example: 2 Pods -&gt; 15 Pods</text><text x="37" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="37" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">[Pod][Pod] =&gt; [Pod][Pod][Pod][Pod]</text><text x="37" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Best for stateless web/APIs</text>
+<rect x="325" y="132" width="276" height="240" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="322" y="128" width="276" height="240" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" /><circle cx="340" cy="146" r="10.5" fill="#0d9488" /><text x="340" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">V</text><text x="357" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#115e59">2. VPA (Vertical Pod)</text><text x="335" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">Makes each Pod BIGGER/smaller</text><text x="335" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Watches real CPU &amp; RAM usage</text><text x="335" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Recommends or auto-applies:</text><text x="335" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">500m CPU / 1Gi -&gt; 2 CPU / 4Gi</text><text x="335" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="335" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">[Small Pod] ==&gt; [ Large Pod ]</text><text x="335" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">Best for rightsizing &amp; singletons</text>
+<rect x="623" y="132" width="276" height="240" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="620" y="128" width="276" height="240" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><circle cx="638" cy="146" r="10.5" fill="#2563eb" /><text x="638" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">N</text><text x="655" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">3. Cluster Autoscaler / NAP</text><text x="633" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Adds/Removes GCE VM Nodes!</text><text x="633" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Triggered when HPA spawns Pods</text><text x="633" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">that stay 'Pending' (no room!)</text><text x="633" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">NAP picks optimal v4 machine size</text><text x="633" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="633" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">[Node 1] ==&gt; [Node 1] [Node 2]</text><text x="633" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Built-in automatically on Autopilot!</text>
+<line x1="276" y1="304" x2="620" y2="304" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)" /><rect x="340.25" y="285" width="215.5" height="18" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.2" /><text x="448" y="298" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb" text-anchor="middle">Pending Pods trigger new Nodes!</text>
+
+    <rect x="24" y="386" width="872" height="74" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
+    <rect x="24" y="386" width="7" height="74" rx="3" fill="#d97706" />
+    <text x="42" y="407" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#92400e">Critical Pitfall: Requests vs Limits + HPA/VPA Conflict</text>
+    <text x="42" y="425" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Scheduler places Pods by CPU/RAM 'requests'. Never run HPA and VPA both auto-scaling CPU on the same Deployment — keep VPA in</text>
+    <text x="42" y="441" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">'Off' mode to inspect recommendations.</text>
+  
+</svg>

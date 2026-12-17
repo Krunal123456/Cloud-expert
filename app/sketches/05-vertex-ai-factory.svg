@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 495" width="920" height="495" role="img" aria-label="Vertex AI: The Unified Two-Wing AI Factory">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="495" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="479" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="182" height="25" rx="12.5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#9f1239">VERTEX AI · SKETCH 1</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">Vertex AI: The Unified Two-Wing AI Factory</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Connects your Cloud Storage &amp; BigQuery data directly to Serverless GenAI APIs (Wing 1) and Custom MLOps Pipelines</text>
+  <text x="24" y="111" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">(Wing 2).</text>
+  <line x1="24" y1="125" x2="896" y2="125" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="156" width="176" height="190" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="152" width="176" height="190" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><text x="37" y="176" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">Data Foundation</text><text x="37" y="196" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Cloud Storage (GCS)</text><text x="37" y="212.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">PDFs, images, videos,</text><text x="37" y="229" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Parquet, checkpoints</text><text x="37" y="245.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="37" y="262" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">BigQuery</text><text x="37" y="278.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Tabular features,</text><text x="37" y="295" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">logs, embeddings</text>
+<line x1="200" y1="202" x2="256" y2="181" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arrow-rose)" />
+<line x1="200" y1="296" x2="256" y2="311" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arrow-indigo)" />
+<rect x="261" y="136" width="392" height="134" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="258" y="132" width="392" height="134" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2" /><text x="271" y="156" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#9f1239">Wing 1: GenAI &amp; Agentic Stack (Serverless)</text><text x="271" y="176" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Model Garden: Gemini, Imagen, Veo, Claude, Llama</text><text x="271" y="192.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Prompt Studio: JSON schema + Context Cache + Batch</text><text x="271" y="209" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Grounding: Google Search + Vertex Search + Vectors</text><text x="271" y="225.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Agent Engine: Tool calling, Sessions &amp; Memory</text><text x="271" y="242" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Rapid Eval &amp; Model Armor safety guardrails</text>
+<rect x="261" y="284" width="392" height="134" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="258" y="280" width="392" height="134" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><text x="271" y="304" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">Wing 2: Classic &amp; Custom MLOps Stack</text><text x="271" y="324" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Workbench &amp; Colab Enterprise (auto-idle shutdown)</text><text x="271" y="340.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Feature Store (same offline + &lt;10ms online features)</text><text x="271" y="357" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Custom Training (PyTorch/JAX on Spot GPUs / TPUs)</text><text x="271" y="373.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Pipelines (managed Kubeflow DAGs) + ML Metadata</text><text x="271" y="390" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Model Registry + Endpoints (canary + drift alerts)</text>
+<line x1="650" y1="198" x2="704" y2="223" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arrow-rose)" />
+<line x1="650" y1="346" x2="704" y2="303" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arrow-indigo)" />
+<rect x="709" y="164" width="190" height="212" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="706" y="160" width="190" height="212" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" /><text x="719" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#115e59">Apps, APIs &amp; Users</text><text x="719" y="204" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">Enterprise Security:</text><text x="719" y="220.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Zero data training</text><text x="719" y="237" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- VPC Service Controls</text><text x="719" y="253.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- CMEK encryption</text><text x="719" y="270" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Regional pinning</text><text x="719" y="286.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="719" y="303" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Served via GCE / GKE</text><text x="719" y="319.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">or Agent Engine!</text>
+
+    <rect x="24" y="424" width="872" height="72" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" />
+    <rect x="24" y="424" width="7" height="72" rx="3" fill="#e11d48" />
+    <text x="42" y="445" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#9f1239">Golden Rule: Always Start at Wing 1 (Serverless Gemini Flash) Before Renting 24/7 GPUs</text>
+    <text x="42" y="463" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Serverless Gemini APIs bill per token with $0 idle cost; only deploy dedicated GPU/TPU endpoints when scale or custom weights</text>
+    <text x="42" y="479" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">justify 24/7 nodes.</text>
+  
+</svg>

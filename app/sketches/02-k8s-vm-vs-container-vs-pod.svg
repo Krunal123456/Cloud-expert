@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 495" width="920" height="495" role="img" aria-label="Why Kubernetes? VM vs Container vs Pod (The Shipping Analogy)">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="495" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="479" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="236.6" height="25" rx="12.5" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#5b21b6">KUBERNETES (GKE) · SKETCH 1</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">Why Kubernetes? VM vs Container vs Pod (The Shipping Analogy)</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Containers remove duplicate Guest OS overhead; a Kubernetes Pod wraps 1+ containers with shared network and storage.</text>
+  <line x1="24" y1="108" x2="896" y2="108" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="132" width="268" height="258" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="128" width="268" height="258" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><text x="37" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">1. Virtual Machine (GCE)</text><text x="37" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Like renting an entire house</text><text x="37" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Each VM boots its own Guest OS</text><text x="37" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">(GBs of RAM, 30-90s boot)</text>
+<rect x="47" y="216" width="228" height="44" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="44" y="212" width="228" height="44" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" /><text x="158" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#0f172a" text-anchor="middle">App A + Libraries</text>
+<rect x="47" y="268" width="228" height="44" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="44" y="264" width="228" height="44" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><text x="158" y="290" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e" text-anchor="middle">Full Guest OS (Linux/Win)</text>
+<rect x="47" y="320" width="228" height="48" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="44" y="316" width="228" height="48" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" /><text x="158" y="344" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e293b" text-anchor="middle">Hypervisor + Host Hardware</text>
+<rect x="325" y="132" width="268" height="258" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="322" y="128" width="268" height="258" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" /><text x="335" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#115e59">2. Container (Docker / OCI)</text><text x="335" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Like a sealed shipping container</text><text x="335" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">Shares host Linux kernel</text><text x="335" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">(MBs in size, starts in &lt; 1 sec)</text>
+<rect x="345" y="216" width="108" height="96" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="342" y="212" width="108" height="96" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" /><text x="396" y="236" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#0f172a" text-anchor="middle">App A</text><text x="396" y="256" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">Node.js</text><text x="396" y="272.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">+ Deps</text>
+<rect x="465" y="216" width="108" height="96" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="462" y="212" width="108" height="96" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" /><text x="516" y="236" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#0f172a" text-anchor="middle">App B</text><text x="516" y="256" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">Python</text><text x="516" y="272.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">+ Deps</text>
+<rect x="345" y="320" width="228" height="48" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="342" y="316" width="228" height="48" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" /><text x="456" y="344" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e293b" text-anchor="middle">Host Linux Kernel + containerd</text>
+<rect x="623" y="132" width="276" height="258" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="620" y="128" width="276" height="258" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><text x="633" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">3. Kubernetes Pod (Pea Pod)</text><text x="633" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Smallest deployable K8s unit</text><text x="633" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">1 Pod = Shared IP + Volumes</text>
+<rect x="643" y="204" width="236" height="118" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="640" y="200" width="236" height="118" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" /><text x="653" y="220" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Pod 10.4.2.15 (shared net)</text>
+<rect x="657" y="234" width="120" height="74" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="654" y="230" width="120" height="74" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><text x="714" y="254" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6" text-anchor="middle">Main App</text><text x="714" y="274" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">API Server</text><text x="714" y="290.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">:8080</text>
+<rect x="787" y="234" width="80" height="74" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="784" y="230" width="80" height="74" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><text x="824" y="254" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534" text-anchor="middle">Sidecar</text><text x="824" y="274" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">Log/Proxy</text><text x="824" y="290.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">Optional</text>
+<rect x="643" y="332" width="236" height="40" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="640" y="328" width="236" height="40" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" /><text x="758" y="352" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e293b" text-anchor="middle">Shared Volume (emptyDir / PVC)</text>
+
+    <rect x="24" y="404" width="872" height="74" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6" />
+    <rect x="24" y="404" width="7" height="74" rx="3" fill="#6d28d9" />
+    <text x="42" y="425" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#5b21b6">Why GKE Exists on Top of Containers</text>
+    <text x="42" y="443" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Running 1 container on 1 VM is easy. Running 500 containers across 3 zones with auto-restart, zero-downtime rolling deploys,</text>
+    <text x="42" y="459" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">and service discovery requires Kubernetes (GKE).</text>
+  
+</svg>

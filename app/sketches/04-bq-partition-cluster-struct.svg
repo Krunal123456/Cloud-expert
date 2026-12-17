@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 495" width="920" height="495" role="img" aria-label="BigQuery Cost &amp; Speed Weapons: Partitioning, Clustering &amp; STRUCT/ARRAY">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="495" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="479" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="174.2" height="25" rx="12.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">BIGQUERY · SKETCH 3</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">BigQuery Cost &amp; Speed Weapons: Partitioning, Clustering &amp; STRUCT/ARRAY</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Turn a $62.50 full-table scan into a $0.06 surgical read — and avoid massive JOIN shuffles with nested arrays.</text>
+  <line x1="24" y1="108" x2="896" y2="108" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="132" width="276" height="260" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="128" width="276" height="260" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><circle cx="42" cy="146" r="10.5" fill="#d97706" /><text x="42" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">1</text><text x="59" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e">1. Partitioning (Date Drawers)</text><text x="37" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Splits 10 TB table into daily folders:</text><text x="37" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">[2026-11-29] [2026-11-30] [2026-12-01]</text><text x="37" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="37" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">WHERE event_date = '2026-12-01'</text><text x="37" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Prunes 999 drawers -&gt; scans 10 GB!</text><text x="37" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Cost drops $62.50 -&gt; $0.06!</text><text x="37" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Set require_partition_filter=TRUE</text>
+<rect x="325" y="132" width="276" height="260" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="322" y="128" width="276" height="260" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><circle cx="340" cy="146" r="10.5" fill="#2563eb" /><text x="340" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">2</text><text x="357" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">2. Clustering (Sorted Inside)</text><text x="335" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Sorts rows inside each partition</text><text x="335" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">by up to 4 columns (free auto-sort!):</text><text x="335" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">CLUSTER BY country, user_id</text><text x="335" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="335" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">WHERE country = 'IN'</text><text x="335" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Skips blocks inside the day drawer</text><text x="335" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">without matching countries!</text>
+<rect x="623" y="132" width="276" height="260" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="620" y="128" width="276" height="260" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" /><circle cx="638" cy="146" r="10.5" fill="#0d9488" /><text x="638" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">3</text><text x="655" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#115e59">3. STRUCT &amp; ARRAY (No JOIN!)</text><text x="633" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Instead of 2 tables + slow JOIN:</text><text x="633" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Row 1: order_id = 101</text><text x="633" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  items: [</text><text x="633" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">    {sku: 'A1', qty: 2},</text><text x="633" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">    {sku: 'B9', qty: 1}</text><text x="633" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  ]</text><text x="633" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">5-10x faster, zero network shuffle!</text>
+
+    <rect x="24" y="404" width="872" height="72" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6" />
+    <rect x="24" y="404" width="7" height="72" rx="3" fill="#16a34a" />
+    <text x="42" y="425" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#166534">Materialized Views + Smart Tuning + BI Engine</text>
+    <text x="42" y="443" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Create Materialized Views for common KPIs (BigQuery automatically rewrites raw queries to hit the tiny MV!) plus BI Engine for</text>
+    <text x="42" y="459" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">sub-second Looker/BI RAM caching.</text>
+  
+</svg>

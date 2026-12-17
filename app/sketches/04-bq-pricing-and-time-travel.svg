@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 495" width="920" height="495" role="img" aria-label="BigQuery Pricing Levers, Physical Storage Compression &amp; Time Travel">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="495" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="479" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="174.2" height="25" rx="12.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">BIGQUERY · SKETCH 4</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">BigQuery Pricing Levers, Physical Storage Compression &amp; Time Travel</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Know when to switch from On-Demand to Editions (Slots), cut storage 50-80% with Physical billing, and undo deletes</text>
+  <text x="24" y="111" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">with Time Travel.</text>
+  <line x1="24" y1="125" x2="896" y2="125" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="144" width="424" height="168" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="140" width="424" height="168" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><text x="37" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e">Compute: On-Demand vs Editions (Slots)</text><text x="37" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">On-Demand ($6.25/TiB, 1 TiB/mo free):</text><text x="37" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Best for ad-hoc, spiky, &lt; ~200 TiB/mo scanned</text><text x="37" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Editions ($0.04 Std / $0.06 Ent / $0.10 Ent+ per slot-hr):</text><text x="37" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Best for heavy BI dashboards (&gt;200-300 TiB/mo)</text><text x="37" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Supports autoscaling slots + 1-Yr/3-Yr commitments!</text>
+<rect x="475" y="144" width="424" height="168" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="140" width="424" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><text x="485" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">Storage: Logical vs Physical (HUGE Trick!)</text><text x="485" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">10 GiB/mo free + auto ~50% drop after 90d untouched!</text><text x="485" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Logical (default ~$0.023/GiB): bills UNCOMPRESSED bytes</text><text x="485" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Physical (~$0.04/GiB): bills COMPRESSED bytes + Time Travel</text><text x="485" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Since JSON/logs compress 4x-10x (&gt;2x breakeven),</text><text x="485" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Physical cuts dataset storage bills by 50-80%!</text>
+<rect x="27" y="326" width="424" height="92" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="322" width="424" height="92" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><text x="37" y="346" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">Time Travel (7 Days) + Fail-Safe (+7 Days)</text><text x="37" y="366" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Accidentally ran DELETE without WHERE?</text><text x="37" y="382.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">FOR SYSTEM_TIME AS OF TIMESTAMP_SUB(..., INTERVAL 2 HOUR)</text><text x="37" y="399" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Restores deleted data in seconds! (+ 7d Support Fail-Safe)</text>
+<rect x="475" y="326" width="424" height="92" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="322" width="424" height="92" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><text x="485" y="346" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">BQML + Gemini SQL + BigFrames</text><text x="485" y="366" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Run XGBoost or Gemini directly in SQL (`ML.GENERATE_TEXT`),</text><text x="485" y="382.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">or use Python `bigframes.pandas` to run pandas code on 100 TB</text><text x="485" y="399" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">inside BigQuery without moving data or crashing laptop RAM!</text>
+
+    <rect x="24" y="424" width="872" height="72" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" />
+    <rect x="24" y="424" width="7" height="72" rx="3" fill="#e11d48" />
+    <text x="42" y="445" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#9f1239">Always Run `bq query --dry_run` + Set `--maximum_bytes_billed`</text>
+    <text x="42" y="463" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Dry-run shows exact bytes scanned for $0. Enforce `require_partition_filter = TRUE` and policy tags or row-access policies for</text>
+    <text x="42" y="479" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">PII governance.</text>
+  
+</svg>

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(__dirname, "data");
+const sketchesSrcDir = path.join(__dirname, "sketches");
 const distDir = path.join(rootDir, "dist");
 
 const modulesMeta = [
@@ -12,64 +13,64 @@ const modulesMeta = [
     id: "readme",
     file: "README.md",
     badge: "Roadmap",
-    shortTitle: "Curriculum Roadmap",
+    shortTitle: "5-Pillar Roadmap",
     icon: "map",
     level: "All Levels",
-    summary: "Study tracks, structure, and quick-start navigation across all GCP mastery modules."
+    summary: "Visual study roadmap across Compute Engine, Kubernetes (GKE), Cloud Storage, BigQuery & Vertex AI."
   },
   {
-    id: "01-foundations",
-    file: "01-foundations-and-serverless.md",
+    id: "01-compute",
+    file: "01-compute-engine.md",
     badge: "01",
-    shortTitle: "Foundations & Serverless",
-    icon: "layers",
-    level: "Noob → Architect",
-    summary: "What the Cloud & Serverless really mean, IaaS/PaaS/SaaS, Regions/Zones, IAM, Global VPC, and Billing."
-  },
-  {
-    id: "02-compute",
-    file: "02-compute-engine-and-v4-machines.md",
-    badge: "02",
     shortTitle: "Compute Engine & v4",
     icon: "cpu",
     level: "Noob → Expert",
-    summary: "VMs, Titanium, Live Migration, N4/C4/C4A/C4D/M4/X4/H4D/A4, Hyperdisk, Spot, CUDs & TPU v4."
+    summary: "Titanium, Live Migration, N4/C4/C4A/C4D/M4/X4/H4D/A4, TPU v4, Hyperdisk, MIGs, IAP & CUDs."
+  },
+  {
+    id: "02-kubernetes",
+    file: "02-kubernetes-gke.md",
+    badge: "02",
+    shortTitle: "Kubernetes (GKE)",
+    icon: "box",
+    level: "Noob → Expert",
+    summary: "Containers vs Pods, Control Plane vs Nodes, Services, Gateway/NEGs, HPA/VPA/NAP, Autopilot vs Standard."
   },
   {
     id: "03-storage",
-    file: "03-cloud-storage-deep-dive.md",
+    file: "03-cloud-storage.md",
     badge: "03",
     shortTitle: "Cloud Storage (GCS)",
     icon: "database",
     level: "Noob → Expert",
-    summary: "Object vs File vs Block, Standard/Nearline/Coldline/Archive/Autoclass, Anywhere Cache, UBLA & Soft Delete."
+    summary: "Object vs File vs Block, Classes & Autoclass, HNS, Anywhere Cache, gcsfuse, UBLA & Signed URLs."
   },
   {
     id: "04-bigquery",
-    file: "04-bigquery-deep-dive.md",
+    file: "04-bigquery.md",
     badge: "04",
     shortTitle: "BigQuery",
     icon: "bar-chart",
     level: "Noob → Expert",
-    summary: "Dremel/Colossus/Capacitor, Partitioning & Clustering, Editions vs On-Demand, BigLake, BI Engine & BQML."
+    summary: "Dremel/Colossus/Capacitor, Partitioning & Clustering, Editions vs On-Demand, Physical Storage & BigLake."
   },
   {
     id: "05-vertex",
-    file: "05-vertex-ai-deep-dive.md",
+    file: "05-vertex-ai.md",
     badge: "05",
     shortTitle: "Vertex AI",
     icon: "sparkles",
     level: "Noob → Expert",
-    summary: "Model Garden, Gemini, Context Caching, Grounding, Agent Engine, Vector Search, Custom Training & Endpoints."
+    summary: "Gemini API, Context Caching, Batch, RAG & Vector Search, Agent Engine, Feature Store & Spot GPU/TPU."
   },
   {
     id: "06-compare",
-    file: "06-cloud-and-cost-comparison.md",
+    file: "06-architecture-and-cost-comparison.md",
     badge: "06",
-    shortTitle: "Cloud & Cost Comparison",
+    shortTitle: "5-Pillar Cost & Cloud",
     icon: "scale",
     level: "Architect",
-    summary: "GCP vs AWS vs Azure Rosetta Stone, feature deep-dives, 4 worked TCO cost scenarios & hidden traps."
+    summary: "5-Pillar blueprint, GCP vs AWS vs Azure (incl. GKE vs EKS vs AKS), 5 TCO scenarios & hidden traps."
   },
   {
     id: "07-cheatsheet",
@@ -78,7 +79,7 @@ const modulesMeta = [
     shortTitle: "Master Cheatsheet",
     icon: "zap",
     level: "Quick Ref",
-    summary: "Decision trees, v4 machine table, GCS/BigQuery/Vertex quick cards, CLI commands & Free Tier limits."
+    summary: "Decision trees, v4 & GKE matrices, GCS/BigQuery/Vertex cards, CLI commands & Free Tier snapshot."
   },
   {
     id: "08-labs",
@@ -87,7 +88,7 @@ const modulesMeta = [
     shortTitle: "Labs & Case Studies",
     icon: "terminal",
     level: "Hands-On",
-    summary: "4 low/zero-cost CLI & Python labs with cleanup scripts + 5 Staff Cloud Architect design scenarios."
+    summary: "5 safe low/zero-cost labs (1 per pillar) with cleanup scripts + 5 interactive Architect challenges."
   }
 ];
 
@@ -99,6 +100,15 @@ const compiled = modulesMeta.map((m) => {
     throw new Error(`Missing curriculum file: ${fullPath}`);
   }
   const raw = fs.readFileSync(fullPath, "utf8");
+
+  // Verify every embedded sketch path exists
+  for (const match of raw.matchAll(/!\[[^\]]*\]\(\.\/app\/sketches\/([^)]+)\)/g)) {
+    const sketchPath = path.join(sketchesSrcDir, match[1]);
+    if (!fs.existsSync(sketchPath)) {
+      throw new Error(`Missing sketch ${sketchPath} referenced in ${m.file}`);
+    }
+  }
+
   const titleMatch = raw.match(/^#\s+(.+)$/m);
   const headings = [...raw.matchAll(/^##\s+(.+)$/gm)].map((h) => h[1].trim());
   const words = raw.split(/\s+/).filter(Boolean).length;
@@ -115,20 +125,39 @@ const jsOutput = `// Auto-generated from curriculum Markdown files by build-data
 window.GCP_CURRICULUM = ${JSON.stringify(compiled, null, 2)};
 `;
 
-// Write into app/data for local offline/dev usage
 fs.writeFileSync(path.join(outDir, "curriculum.js"), jsOutput, "utf8");
 
-// Assemble clean static deployment bundle in dist/ (excludes server.mjs, build-data.mjs, package.json)
+// Assemble clean static deployment bundle in dist/
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(distDir, "data"), { recursive: true });
+fs.mkdirSync(path.join(distDir, "sketches"), { recursive: true });
 
 const publicAssets = [
   "index.html",
   "styles.css",
   "app.js",
   path.join("data", "curriculum.js"),
-  path.join("data", "interactive-data.js")
+  path.join("data", "interactive-data.js"),
+  path.join("data", "sketches.js")
 ];
+
+const sketchMap = {};
+let sketchCount = 0;
+if (fs.existsSync(sketchesSrcDir)) {
+  for (const file of fs.readdirSync(sketchesSrcDir).sort()) {
+    if (file.endsWith(".svg")) {
+      const svgRaw = fs.readFileSync(path.join(sketchesSrcDir, file), "utf8");
+      sketchMap[file] = svgRaw;
+      fs.copyFileSync(path.join(sketchesSrcDir, file), path.join(distDir, "sketches", file));
+      sketchCount++;
+    }
+  }
+}
+
+const sketchesJs = `// Auto-generated inline SVG bundle from app/sketches/*.svg by build-data.mjs
+window.GCP_SKETCH_SVGS = ${JSON.stringify(sketchMap)};
+`;
+fs.writeFileSync(path.join(outDir, "sketches.js"), sketchesJs, "utf8");
 
 for (const relAsset of publicAssets) {
   const src = path.join(__dirname, relAsset);
@@ -139,4 +168,6 @@ for (const relAsset of publicAssets) {
   fs.copyFileSync(src, dest);
 }
 
-console.log(`Built curriculum.js with ${compiled.length} modules and assembled ${publicAssets.length} static assets into dist/.`);
+console.log(
+  `Built curriculum.js with ${compiled.length} modules and assembled ${publicAssets.length} assets + ${sketchCount} SVG sketches into dist/.`
+);

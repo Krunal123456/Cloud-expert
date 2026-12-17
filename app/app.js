@@ -1,6 +1,7 @@
 (() => {
   const curriculum = window.GCP_CURRICULUM || [];
-  const data = window.GCP_INTERACTIVE_DATA || { machines: [], quiz: [] };
+  const data = window.GCP_INTERACTIVE_DATA || { machines: [], sketches: [], quiz: [] };
+  const sketchSvgs = window.GCP_SKETCH_SVGS || {};
 
   const STORAGE_KEY_DONE = "gcp_mastery_done_v1";
   const STORAGE_KEY_THEME = "gcp_mastery_theme_v1";
@@ -45,18 +46,23 @@
   const savedTheme = safeStorageGet(STORAGE_KEY_THEME, "light") === "dark" ? "dark" : "light";
 
   let state = {
-    view: "dashboard", // dashboard | module | v4-finder | calculator | cli-builder | quiz
-    moduleId: curriculum[0]?.id || "01-foundations",
+    view: "dashboard", // dashboard | sketchbook | module | v4-finder | calculator | cli-builder | quiz
+    moduleId: curriculum[0]?.id || "01-compute",
     levelFilter: "all",
     pendingAnchor: "",
+    sketchFilter: "All",
     machineQuery: "",
     calcTab: "compute",
+    cliTab: "compute",
+    quizPillar: "All",
+    quizLevel: "All",
     quizIndex: 0,
     quizMode: "quiz", // quiz | flashcards
     flippedCard: false,
     quizAnswers: Array.isArray(savedQuiz) ? {} : savedQuiz,
     doneModules: new Set(Array.isArray(savedDone) ? savedDone : []),
-    theme: savedTheme
+    theme: savedTheme,
+    lightboxIdx: -1
   };
 
   const el = {
@@ -71,7 +77,17 @@
     menuToggle: document.getElementById("menuToggle"),
     sidebar: document.getElementById("sidebar"),
     sidebarClose: document.getElementById("sidebarClose"),
-    sidebarBackdrop: document.getElementById("sidebarBackdrop")
+    sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+    lightbox: document.getElementById("sketchLightbox"),
+    lbBackdrop: document.getElementById("lbBackdrop"),
+    lbClose: document.getElementById("lbClose"),
+    lbPillar: document.getElementById("lbPillar"),
+    lbTitle: document.getElementById("lbTitle"),
+    lbStage: document.getElementById("lbStage"),
+    lbTakeaway: document.getElementById("lbTakeaway"),
+    lbPrev: document.getElementById("lbPrev"),
+    lbNext: document.getElementById("lbNext"),
+    lbOpenMod: document.getElementById("lbOpenMod")
   };
 
   function applyTheme(theme) {
@@ -144,7 +160,7 @@
   }
 
   // URL hash state routing
-  const VALID_VIEWS = new Set(["dashboard", "v4-finder", "calculator", "cli-builder", "quiz"]);
+  const VALID_VIEWS = new Set(["dashboard", "sketchbook", "v4-finder", "calculator", "cli-builder", "quiz"]);
 
   function buildHash() {
     if (state.view === "dashboard") return "#/";
@@ -204,6 +220,11 @@
     if (opts.levelFilter !== undefined) state.levelFilter = opts.levelFilter;
     state.pendingAnchor = opts.anchor || "";
     if (opts.machineQuery !== undefined) state.machineQuery = opts.machineQuery;
+    if (opts.sketchFilter !== undefined) state.sketchFilter = opts.sketchFilter;
+    if (opts.quizPillar !== undefined) {
+      state.quizPillar = opts.quizPillar;
+      state.quizIndex = 0;
+    }
     setMobileMenu(false);
     syncHash();
     render();
@@ -236,7 +257,7 @@
         const done = state.doneModules.has(m.id);
         return `
           <button class="nav-item ${active ? "active" : ""} ${done ? "done" : ""}" type="button" data-module="${escapeHtml(m.id)}">
-            <span>${escapeHtml(m.badge === "Roadmap" ? "🗺️ Roadmap" : `${m.badge}. ${m.shortTitle}`)}</span>
+            <span>${escapeHtml(m.badge === "Roadmap" ? "🗺️ 5-Pillar Roadmap" : `${m.badge}. ${m.shortTitle}`)}</span>
             <span class="nav-badge">${done ? "✓" : `${m.readMinutes}m`}</span>
           </button>
         `;
@@ -253,14 +274,13 @@
   // Lightweight GFM Markdown Renderer
   function formatInline(text) {
     let s = escapeHtml(text);
-    // Code spans first (protects contents from markdown and $ replacement)
     const codeTokens = [];
     s = s.replace(/`([^`]+)`/g, (_, code) => {
       const idx = codeTokens.length;
       codeTokens.push(`<code>${code}</code>`);
       return `@@CODE_${idx}@@`;
     });
-    // Links
+    // Links (non-image)
     s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
       const cleanHref = href.trim();
       const mdMatch = cleanHref.match(/^(?:\.\/)?([^#]+\.md)(?:#(.+))?$/);
@@ -288,16 +308,15 @@
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     s = s.replace(/\\(\$)/g, "$1");
-    // Restore code tokens safely via function callback (avoids $& / $$ expansion)
     s = s.replace(/@@CODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] ?? "");
     return s;
   }
 
   const LEVEL_MATCHERS = {
     noob: /level 0|noob|layman|prerequisite|vocabulary/i,
-    arch: /level 1|under the hood|architecture|rosetta/i,
-    features: /level 2|feature|classes|locations|pricing|ecosystem|security|storage|tpu|v4/i,
-    expert: /level 3|expert|cost|cli|python|sdk|trap|scenario|case study/i,
+    arch: /level 1|under the hood|inside |two sides|reference architecture|rosetta/i,
+    features: /level 2|feature|classes|locations|pricing|ecosystem|security|storage|tpu|v4|object|networking|autoscaling|autopilot|rag|mlops/i,
+    expert: /level 3|expert|cost|cli|python|sdk|trap|scenario|case study|troubleshooting/i,
     check: /level 4|matrix|self-check|quiz|decision/i
   };
 
@@ -331,7 +350,7 @@
     if (!matched.length) {
       return `${intro.join("\n")}\n\n> [!NOTE]\n> No sections matched this exact filter in this module. Switch back to **All Levels** to read everything.`;
     }
-    return `${intro.slice(0, 12).join("\n")}\n\n${matched.map((s) => s.lines.join("\n")).join("\n\n")}`;
+    return `${intro.slice(0, 10).join("\n")}\n\n${matched.map((s) => s.lines.join("\n")).join("\n\n")}`;
   }
 
   function splitTableRow(row) {
@@ -489,6 +508,25 @@
       .join("")}</div></div>`;
   }
 
+  function resolveSketchSrc(rawHref) {
+    const clean = rawHref.trim();
+    if (clean.startsWith("./app/sketches/")) return `./sketches/${clean.slice("./app/sketches/".length)}`;
+    if (clean.startsWith("app/sketches/")) return `./sketches/${clean.slice("app/sketches/".length)}`;
+    return clean;
+  }
+
+  let svgUid = 0;
+  function renderSketchMedia(fileName, src, alt) {
+    const rawSvg = typeof sketchSvgs !== "undefined" ? sketchSvgs[fileName] : "";
+    if (rawSvg) {
+      const uid = `sk_${++svgUid}_`;
+      return rawSvg
+        .replace(/\bid="([^"]+)"/g, `id="${uid}$1"`)
+        .replace(/\burl\(#([^)]+)\)/g, `url(#${uid}$1)`);
+    }
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" />`;
+  }
+
   function renderMarkdown(md) {
     const lines = md.split("\n");
     let html = "";
@@ -496,10 +534,11 @@
 
     while (i < lines.length) {
       const line = lines[i];
+      const trimmed = line.trim();
 
       // Fenced code blocks
-      if (line.trim().startsWith("```")) {
-        const lang = line.trim().slice(3).trim();
+      if (trimmed.startsWith("```")) {
+        const lang = trimmed.slice(3).trim();
         const buf = [];
         i++;
         while (i < lines.length && !lines[i].trim().startsWith("```")) {
@@ -514,6 +553,43 @@
           const id = `code_${Math.random().toString(36).slice(2, 9)}`;
           html += `<div class="code-wrap"><button class="copy-btn" type="button" data-copy="${id}">Copy</button><pre><code id="${id}">${escapeHtml(codeText)}</code></pre></div>`;
         }
+        continue;
+      }
+
+      // Interactive <details> blocks (e.g. Case Study reveals)
+      if (/^<details>$/i.test(trimmed)) {
+        i++;
+        let summaryText = "Reveal Solution";
+        const bodyLines = [];
+        while (i < lines.length && !/^<\/details>$/i.test(lines[i].trim())) {
+          const sumMatch = lines[i].trim().match(/^<summary>(.+?)<\/summary>$/i);
+          if (sumMatch) {
+            summaryText = sumMatch[1];
+          } else {
+            bodyLines.push(lines[i]);
+          }
+          i++;
+        }
+        i++;
+        html += `<details class="case-reveal"><summary>${formatInline(summaryText)}</summary><div class="case-reveal-body">${renderMarkdown(bodyLines.join("\n"))}</div></details>`;
+        continue;
+      }
+
+      // Standalone Image / Sketch block: ![alt](src)
+      const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (imgMatch) {
+        const alt = imgMatch[1].trim();
+        const src = resolveSketchSrc(imgMatch[2]);
+        const fileName = src.split("/").pop();
+        html += `<figure class="sketch-card" role="button" tabindex="0" data-sketch-file="${escapeHtml(fileName)}" data-sketch-src="${escapeHtml(src)}" data-sketch-alt="${escapeHtml(alt)}">
+          <div class="sketch-card-head">
+            <span class="pill">✏️ Visual Sketch</span>
+            <span class="sketch-zoom-hint">Click to zoom</span>
+          </div>
+          ${renderSketchMedia(fileName, src, alt)}
+          ${alt ? `<figcaption>${escapeHtml(alt.replace(/^Sketch:\s*/i, ""))}</figcaption>` : ""}
+        </figure>`;
+        i++;
         continue;
       }
 
@@ -566,7 +642,7 @@
       }
 
       // Horizontal Rule
-      if (/^---+$/.test(line.trim())) {
+      if (/^---+$/.test(trimmed)) {
         html += "<hr/>";
         i++;
         continue;
@@ -580,7 +656,7 @@
         continue;
       }
 
-      if (line.trim() === "") {
+      if (trimmed === "") {
         i++;
         continue;
       }
@@ -593,6 +669,8 @@
         !lines[i].startsWith("#") &&
         !lines[i].startsWith(">") &&
         !lines[i].trim().startsWith("```") &&
+        !/^<details>$/i.test(lines[i].trim()) &&
+        !/^!\[[^\]]*\]\([^)]+\)$/.test(lines[i].trim()) &&
         !/^---+$/.test(lines[i].trim()) &&
         !isListLine(lines[i]) &&
         !isTableStart(lines, i)
@@ -615,40 +693,133 @@
     return false;
   }
 
+  // Sketch Lightbox Controls
+  function openLightboxByIndex(idx, fallbackMeta = null) {
+    const sketches = data.sketches || [];
+    if (idx >= 0 && idx < sketches.length) {
+      state.lightboxIdx = idx;
+      const sk = sketches[idx];
+      el.lbPillar.textContent = sk.pillar;
+      el.lbTitle.textContent = sk.title;
+      el.lbStage.innerHTML = renderSketchMedia(sk.file, `./sketches/${sk.file}`, sk.title);
+      el.lbTakeaway.textContent = sk.takeaway;
+      el.lbPrev.disabled = idx === 0;
+      el.lbNext.disabled = idx === sketches.length - 1;
+      el.lbOpenMod.classList.remove("hidden");
+      el.lbOpenMod.onclick = () => {
+        closeLightbox();
+        navigate("module", { moduleId: sk.moduleId, levelFilter: "all" });
+      };
+    } else if (fallbackMeta) {
+      state.lightboxIdx = -1;
+      el.lbPillar.textContent = "Visual Sketch";
+      el.lbTitle.textContent = fallbackMeta.alt || "Architecture Sketch";
+      const fileName = (fallbackMeta.src || "").split("/").pop();
+      el.lbStage.innerHTML = renderSketchMedia(fileName, fallbackMeta.src, fallbackMeta.alt || "");
+      el.lbTakeaway.textContent = "";
+      el.lbPrev.disabled = true;
+      el.lbNext.disabled = true;
+      el.lbOpenMod.classList.add("hidden");
+    } else {
+      return;
+    }
+    el.lightbox.classList.remove("hidden");
+  }
+
+  function openLightboxByFile(fileName, src, alt) {
+    const idx = (data.sketches || []).findIndex((s) => s.file === fileName);
+    openLightboxByIndex(idx, { src, alt });
+  }
+
+  function closeLightbox() {
+    el.lightbox.classList.add("hidden");
+    state.lightboxIdx = -1;
+  }
+
+  el.lbClose?.addEventListener("click", closeLightbox);
+  el.lbBackdrop?.addEventListener("click", closeLightbox);
+  el.lbPrev?.addEventListener("click", () => {
+    if (state.lightboxIdx > 0) openLightboxByIndex(state.lightboxIdx - 1);
+  });
+  el.lbNext?.addEventListener("click", () => {
+    if (state.lightboxIdx >= 0 && state.lightboxIdx < (data.sketches || []).length - 1) {
+      openLightboxByIndex(state.lightboxIdx + 1);
+    }
+  });
+
+  function bindSketchCards(container) {
+    container.querySelectorAll(".sketch-card").forEach((card) => {
+      const open = () => openLightboxByFile(card.dataset.sketchFile, card.dataset.sketchSrc, card.dataset.sketchAlt);
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+  }
+
   // Views
   function renderDashboard() {
+    const pillars = [
+      { id: "01-compute", badge: "Pillar 1", title: "Compute Engine", sub: "N4/C4/C4A/X4 · Titanium · Hyperdisk", cls: "" },
+      { id: "02-kubernetes", badge: "Pillar 2", title: "Kubernetes (GKE)", sub: "Autopilot/Standard · Pods · HPA/NAP", cls: "indigo" },
+      { id: "03-storage", badge: "Pillar 3", title: "Cloud Storage", sub: "Classes · Autoclass · HNS · Cache", cls: "green" },
+      { id: "04-bigquery", badge: "Pillar 4", title: "BigQuery", sub: "Capacitor · Dremel · Slots · Physical", cls: "yellow" },
+      { id: "05-vertex", badge: "Pillar 5", title: "Vertex AI", sub: "Gemini · RAG · Agents · Spot Training", cls: "red" }
+    ];
+
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill">Noob → Expert Interactive Learning Studio</span>
-        <h1>Master Google Cloud Platform</h1>
-        <p>Learn Compute Engine (including <strong>v4 / 4-series machines &amp; TPU v4</strong>), Cloud Storage, BigQuery, Vertex AI, and Serverless architectures from zero-jargon analogies to multi-cloud TCO math and hands-on CLI labs.</p>
+        <span class="pill">5 Core Pillars · Taught Visually With ${(data.sketches || []).length} Sketches</span>
+        <h1>Master Google Cloud's 5 Core Pillars</h1>
+        <p>Focused strictly on <strong>Compute Engine (v4)</strong>, <strong>Kubernetes (GKE)</strong>, <strong>Cloud Storage</strong>, <strong>BigQuery</strong>, and <strong>Vertex AI</strong> — taught from zero-jargon whiteboard sketches to Staff Architect TCO math and hands-on labs.</p>
       </div>
 
-      <h2>Interactive Engineering Tools</h2>
-      <div class="grid-2" style="margin-bottom: 26px;">
+      <div class="pillar-strip">
+        ${pillars
+          .map(
+            (p) => `
+          <button class="pillar-chip" type="button" data-open-mod="${p.id}">
+            <span class="pill ${p.cls}">${p.badge}</span>
+            <strong>${p.title}</strong>
+            <span class="sub">${p.sub}</span>
+          </button>`
+          )
+          .join("")}
+      </div>
+
+      <h2>Visual &amp; Interactive Engineering Tools</h2>
+      <div class="grid-3" style="margin-bottom: 26px;">
+        <div class="card clickable" data-jump="sketchbook" role="button" tabindex="0">
+          <span class="pill indigo">${(data.sketches || []).length} Whiteboard Sketches</span>
+          <h3>🎨 Visual Sketchbook</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Browse &amp; zoom every concept sketch across Compute Engine, Kubernetes, GCS, BigQuery &amp; Vertex AI.</p>
+        </div>
         <div class="card clickable" data-jump="v4-finder" role="button" tabindex="0">
-          <span class="pill">Interactive Wizard</span>
-          <h3>⚙️ v4 Machine &amp; Service Finder</h3>
-          <p style="color:var(--muted);font-size:0.9rem;">Pick the exact v4 CPU/Memory/GPU/TPU family (N4, C4, C4A, C4D, M4, X4, H4D, A4, TPU) + Hyperdisk + CUD strategy for any workload.</p>
+          <span class="pill">GCE v4 &amp; GKE Wizard</span>
+          <h3>⚙️ Compute &amp; GKE Advisor</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Pick the exact GCE v4 silicon (N4, C4A, M4, X4, A4, TPU) or GKE Autopilot vs Standard setup.</p>
         </div>
         <div class="card clickable" data-jump="calculator" role="button" tabindex="0">
-          <span class="pill green">TCO Math</span>
-          <h3>💰 Multi-Cloud Cost Calculator</h3>
-          <p style="color:var(--muted);font-size:0.9rem;">Compare GCP vs AWS vs Azure across Compute, Storage + Egress, BigQuery vs Redshift vs Snowflake, and Vertex AI GenAI.</p>
+          <span class="pill green">5-Pillar TCO Math</span>
+          <h3>💰 5-Pillar Cost Calculator</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Compare GCP vs AWS vs Azure across Compute VMs, GKE vs EKS/AKS, GCS, BigQuery &amp; Vertex AI.</p>
         </div>
         <div class="card clickable" data-jump="cli-builder" role="button" tabindex="0">
-          <span class="pill">Productivity</span>
-          <h3>⌨️ CLI Command Builder</h3>
-          <p style="color:var(--muted);font-size:0.9rem;">Generate copy-ready <code>gcloud compute</code>, <code>gcloud storage</code>, and <code>bq</code> commands customized to your Project &amp; names.</p>
+          <span class="pill">Copy-Ready</span>
+          <h3>⌨️ CLI &amp; YAML Builder</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Generate safe <code>gcloud</code>, <code>kubectl</code> YAML, <code>bq</code>, and <code>google-genai</code> snippets.</p>
         </div>
         <div class="card clickable" data-jump="quiz" role="button" tabindex="0">
           <span class="pill yellow">${data.quiz.length} Questions</span>
-          <h3>🧠 Mastery Quiz &amp; Flashcards</h3>
-          <p style="color:var(--muted);font-size:0.9rem;">Test your understanding from Noob to Staff Architect with instant explanations and score tracking.</p>
+          <h3>🧠 30-Q Quiz &amp; Flashcards</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Filter by pillar and difficulty (Noob → Expert) with instant explanations and score tracking.</p>
         </div>
       </div>
 
-      <h2>Curriculum Modules</h2>
+      <h2>5-Pillar Curriculum Modules</h2>
       <div class="grid-3">
         ${curriculum
           .map((m) => {
@@ -691,9 +862,73 @@
     });
   }
 
+  function renderSketchbook() {
+    const sketches = data.sketches || [];
+    const pillars = ["All", "Compute Engine", "Kubernetes (GKE)", "Cloud Storage", "BigQuery", "Vertex AI", "Architecture"];
+    const filtered = state.sketchFilter === "All" ? sketches : sketches.filter((s) => s.pillar === state.sketchFilter);
+
+    el.main.innerHTML = `
+      <div class="hero">
+        <span class="pill indigo">${sketches.length} Visual Whiteboard Sketches</span>
+        <h1>🎨 5-Pillar Visual Sketchbook</h1>
+        <p>Learn every architecture, pricing lever, and gotcha visually — click any sketch to zoom in and read its 30-second takeaway.</p>
+      </div>
+
+      <div class="filter-pills" style="margin-bottom: 18px;">
+        ${pillars
+          .map((p) => {
+            const count = p === "All" ? sketches.length : sketches.filter((s) => s.pillar === p).length;
+            return `<button class="filter-pill ${state.sketchFilter === p ? "active" : ""}" type="button" data-sk-filter="${escapeHtml(p)}">${escapeHtml(p)} (${count})</button>`;
+          })
+          .join("")}
+      </div>
+
+      <div class="sketch-grid">
+        ${filtered
+          .map((s) => {
+            const realIdx = sketches.indexOf(s);
+            return `
+              <div class="sketch-tile" role="button" tabindex="0" data-sk-idx="${realIdx}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span class="pill">${escapeHtml(s.pillar)}</span>
+                  <span class="sketch-zoom-hint">Click to zoom</span>
+                </div>
+                ${renderSketchMedia(s.file, `./sketches/${s.file}`, s.title)}
+                <h3>${escapeHtml(s.title)}</h3>
+                <p>${escapeHtml(s.takeaway)}</p>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    el.main.querySelectorAll("[data-sk-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.sketchFilter = btn.dataset.skFilter;
+        renderSketchbook();
+      });
+    });
+
+    el.main.querySelectorAll("[data-sk-idx]").forEach((tile) => {
+      const open = () => openLightboxByIndex(Number(tile.dataset.skIdx));
+      tile.addEventListener("click", open);
+      tile.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+  }
+
   function renderModule() {
-    const mod = curriculum.find((m) => m.id === state.moduleId) || curriculum[0];
+    const modIndex = curriculum.findIndex((m) => m.id === state.moduleId);
+    const mod = modIndex >= 0 ? curriculum[modIndex] : curriculum[0];
     if (!mod) return;
+    const prevMod = modIndex > 0 ? curriculum[modIndex - 1] : null;
+    const nextMod = modIndex >= 0 && modIndex < curriculum.length - 1 ? curriculum[modIndex + 1] : null;
+
     const done = state.doneModules.has(mod.id);
     const available = new Set(getAvailableLevels(mod.markdown));
     if (state.levelFilter !== "all" && !available.has(state.levelFilter)) {
@@ -704,12 +939,13 @@
     const allFilters = [
       ["all", "All Levels"],
       ["noob", "Level 0: Noob"],
-      ["arch", "Level 1: Architecture"],
+      ["arch", "Level 1: Under the Hood"],
       ["features", "Level 2: Features"],
       ["expert", "Level 3: Expert"],
       ["check", "Level 4: Decision/Quiz"]
     ];
     const visibleFilters = allFilters.filter(([k]) => k === "all" || available.has(k));
+    const tocHeadings = (mod.headings || []).filter((h) => !/^table of contents$/i.test(h));
 
     el.main.innerHTML = `
       <div class="reader-toolbar">
@@ -732,7 +968,26 @@
         </div>
       </div>
 
+      ${
+        tocHeadings.length > 1
+          ? `<div class="module-toc-bar" aria-label="Quick section jump">
+              <span class="module-toc-label">Sections:</span>
+              ${tocHeadings
+                .map(
+                  (h) =>
+                    `<button class="toc-jump-btn" type="button" data-toc-slug="${escapeHtml(slugifyHeading(h))}">${escapeHtml(h.replace(/^Level \d+(?:\s*\([^)]+\))?:\s*/i, "").replace(/`/g, ""))}</button>`
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
+
       <article class="md-body">${renderMarkdown(filteredMd)}</article>
+
+      <div class="module-footer-nav">
+        <div>${prevMod ? `<button class="btn-ghost" type="button" id="prevModBtn">← ${escapeHtml(prevMod.shortTitle)}</button>` : ""}</div>
+        <div>${nextMod ? `<button class="btn-primary" type="button" id="nextModBtn">Next: ${escapeHtml(nextMod.shortTitle)} →</button>` : ""}</div>
+      </div>
     `;
 
     el.main.querySelectorAll(".filter-pill").forEach((b) => {
@@ -743,11 +998,29 @@
       });
     });
 
+    el.main.querySelectorAll("[data-toc-slug]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const anchor = btn.dataset.tocSlug;
+        if (!scrollToAnchor(anchor) && state.levelFilter !== "all") {
+          state.levelFilter = "all";
+          state.pendingAnchor = anchor;
+          renderModule();
+        }
+      });
+    });
+
     document.getElementById("toggleDoneBtn").addEventListener("click", () => {
       if (state.doneModules.has(mod.id)) state.doneModules.delete(mod.id);
       else state.doneModules.add(mod.id);
       saveDone();
       renderModule();
+    });
+
+    document.getElementById("prevModBtn")?.addEventListener("click", () => {
+      if (prevMod) navigate("module", { moduleId: prevMod.id, levelFilter: "all" });
+    });
+    document.getElementById("nextModBtn")?.addEventListener("click", () => {
+      if (nextMod) navigate("module", { moduleId: nextMod.id, levelFilter: "all" });
     });
 
     el.main.querySelectorAll(".internal-mod-link").forEach((a) => {
@@ -787,6 +1060,8 @@
       });
     });
 
+    bindSketchCards(el.main);
+
     if (state.pendingAnchor) {
       const targetAnchor = state.pendingAnchor;
       state.pendingAnchor = "";
@@ -797,9 +1072,9 @@
   function renderV4Finder() {
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill">Compute Engine &amp; AI Silicon Advisor</span>
-        <h1>⚙️ v4 Machine &amp; Service Finder</h1>
-        <p>Answer 3 quick questions to pick the optimal GCP compute family (Cloud Run, N4, C4, C4A, C4D, M4, X4, H4D, A4, or Cloud TPU), matching Hyperdisk tier, and discount lever.</p>
+        <span class="pill">Compute Engine v4 &amp; Kubernetes (GKE) Advisor</span>
+        <h1>⚙️ Compute Engine &amp; GKE Advisor</h1>
+        <p>Pick the optimal Compute Engine family (<code>N4</code>, <code>C4</code>, <code>C4A</code>, <code>C4D</code>, <code>M4</code>, <code>X4</code>, <code>H4D</code>, <code>A4</code>, <code>TPU</code>) or <strong>GKE Autopilot vs Standard</strong> mode, matching Hyperdisk/GCS storage, and discount lever.</p>
       </div>
 
       <div class="card" style="margin-bottom:20px;">
@@ -807,8 +1082,8 @@
           <div class="field">
             <label for="wfType">1. Workload Type</label>
             <select id="wfType">
-              <option value="stateless">Stateless Web API / Webhook / Spiky Microservice</option>
-              <option value="general">Always-on Backend / General Enterprise App</option>
+              <option value="microservices">Containerized Microservices / APIs / Workers</option>
+              <option value="general">General Backend / Full OS VM App</option>
               <option value="arm">Cloud-Native Linux/Docker (ARM64 compatible)</option>
               <option value="db">Latency-Sensitive RDBMS / Redis / Gaming</option>
               <option value="inmem">Large In-Memory DB (250 GB – 6 TB RAM)</option>
@@ -819,23 +1094,31 @@
             </select>
           </div>
           <div class="field">
-            <label for="wfPattern">2. Traffic / Uptime Pattern</label>
-            <select id="wfPattern">
-              <option value="steady">Steady 24/7 Production</option>
-              <option value="spiky">Spiky / Unpredictable / Idle Overnight</option>
-              <option value="batch">Fault-Tolerant Batch / Training</option>
+            <label for="wfHost">2. Platform Preference</label>
+            <select id="wfHost">
+              <option value="auto">Auto-Recommend (GCE vs GKE)</option>
+              <option value="gke">Kubernetes (GKE)</option>
+              <option value="gce">Compute Engine (VMs)</option>
             </select>
           </div>
           <div class="field">
-            <label for="machineSearch">3. Filter Matrix Below</label>
-            <input id="machineSearch" type="search" value="${escapeHtml(state.machineQuery)}" placeholder="Filter by N4, ARM, RAM, TPU, Hyperdisk..." />
+            <label for="wfPattern">3. Uptime / Traffic Pattern</label>
+            <select id="wfPattern">
+              <option value="steady">Steady 24/7 Production</option>
+              <option value="spiky">Spiky / Bursty / Idle Overnight</option>
+              <option value="batch">Fault-Tolerant Batch / AI Training</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="machineSearch">4. Filter v4 Matrix Below</label>
+            <input id="machineSearch" type="search" value="${escapeHtml(state.machineQuery)}" placeholder="Filter by N4, C4A, ARM, RAM, TPU, Hyperdisk..." />
           </div>
         </div>
         <div id="finderResult" class="alert tip"></div>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0;">Complete 4-Series &amp; AI Silicon Matrix</h3>
+      <div class="card" style="margin-bottom:20px;">
+        <h3 style="margin-top:0;">Complete Compute Engine 4-Series &amp; AI Silicon Matrix</h3>
         <div class="table-wrap">
           <table id="machineTable" style="width:100%;border-collapse:collapse;font-size:0.86rem;">
             <thead>
@@ -853,47 +1136,110 @@
           </table>
         </div>
       </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="pill indigo">Zero Node Ops</span>
+          <h3 style="margin-top:8px;">GKE Autopilot</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Bills strictly per Pod CPU/RAM requests (zero idle node waste), 1st cluster free of $0.10/hr fee, enforces Workload Identity + CIS node hardening automatically.</p>
+        </div>
+        <div class="card">
+          <span class="pill">Full Node Control</span>
+          <h3 style="margin-top:8px;">GKE Standard</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Pick exact <code>N4</code>, <code>C4A</code> (Axion ARM), <code>A4</code> B200 GPU, or Cloud TPU node pools with custom DaemonSets, Spot node pools, and <code>gcsfuse</code> CSI + Anywhere Cache.</p>
+        </div>
+      </div>
     `;
 
     const recs = {
-      stateless: { pick: "Cloud Run (Serverless)", disk: "N/A (ephemeral / GCS)", why: "Scales to 0 when idle ($0 compute!), zero OS patching, handles containers natively." },
-      general: { pick: "Compute Engine N4 (e.g. n4-standard-4 / custom)", disk: "Hyperdisk Balanced", why: "5th-Gen Intel Xeon + Titanium offload + custom CPU/RAM shapes." },
-      arm: { pick: "Compute Engine C4A (Google Axion ARM64)", disk: "Hyperdisk Balanced", why: "Best price-performance for cloud-native Linux/Docker apps compiled for arm64." },
-      db: { pick: "Compute Engine C4 or C4D", disk: "Hyperdisk Extreme / Balanced", why: "High per-core speed, up to 192 vCPUs, and decoupled extreme IOPS." },
-      inmem: { pick: "Compute Engine M4", disk: "Hyperdisk Extreme", why: "248 GB – 6 TB RAM per node for SAP HANA & Redis Enterprise." },
-      sap: { pick: "Compute Engine X4", disk: "Hyperdisk Extreme", why: "6 TB – 32 TB RAM scale-up enterprise architecture." },
-      hpc: { pick: "Compute Engine H4D", disk: "Hyperdisk Throughput / Parallel FS", why: "AMD Turin + Cloud RDMA low-latency interconnect for MPI." },
-      gpu: { pick: "Compute Engine A4 / A4X (B200) or Vertex AI Custom Training", disk: "Hyperdisk ML + GCS Anywhere Cache", why: "Full CUDA flexibility + NVLink 5 + Hyperdisk ML data feeding." },
-      tpu: { pick: "Cloud TPU v5e / v6e (Trillium) / TPU7x (Ironwood)", disk: "GCS + Anywhere Cache", why: "Custom systolic-array MXUs scaling to 256–9,216 chips for Transformers." }
+      microservices: {
+        gke: "GKE Autopilot (or GKE Standard w/ C4A ARM node pool + HPA)",
+        gce: "Compute Engine Regional MIG on N4 / C4A + Cloud Load Balancer",
+        gkeDisk: "Ephemeral Pod storage or Hyperdisk Balanced PVC (for stateful pods)",
+        gceDisk: "Hyperdisk Balanced (auto-delete=yes boot disks per MIG VM)",
+        gkeWhy: "GKE handles rolling updates, Gateway/NEG routing, HPA/NAP autoscaling, and Workload Identity cleanly.",
+        gceWhy: "Regional MIG balances N4/C4A VMs across 3 zones with auto-healing, rolling updates, Cloud NAT, and IAP."
+      },
+      general: {
+        gke: "GKE Autopilot with Workload Identity + Private Cluster",
+        gce: "Compute Engine N4 (n4-standard / custom shape) + IAP",
+        disk: "Hyperdisk Balanced",
+        why: "N4 delivers 5th-Gen Intel Xeon + Titanium offload + custom RAM shapes; GKE Autopilot removes OS management for containers."
+      },
+      arm: {
+        gke: "GKE Standard (C4A Axion ARM64 Node Pool) or Autopilot ARM Pods",
+        gce: "Compute Engine C4A (Google Axion ARM64, debian-12-arm64)",
+        disk: "Hyperdisk Balanced",
+        why: "Google Axion C4A provides top price-performance per dollar for Go/Python/Node/Java/Rust linux/arm64 workloads."
+      },
+      db: {
+        gke: "GKE StatefulSet + Hyperdisk Extreme PVC (or dedicated GCE VM)",
+        gce: "Compute Engine C4 or C4D (Intel Emerald Rapids / AMD Turin)",
+        disk: "Hyperdisk Extreme / Hyperdisk Balanced",
+        why: "High single-core frequency, up to 192 vCPUs, and independently tuned IOPS without overbuying GB."
+      },
+      inmem: {
+        gke: "Use Compute Engine M4 directly for multi-TB single-node DBs",
+        gce: "Compute Engine M4 (248 GB – 6 TB RAM)",
+        disk: "Hyperdisk Extreme",
+        why: "Single-node vertical memory scale built specifically for SAP HANA & huge Redis clusters."
+      },
+      sap: {
+        gke: "SAP HANA ERP runs on Compute Engine X4, not Kubernetes Pods",
+        gce: "Compute Engine X4 (6 TB – 32 TB RAM)",
+        disk: "Hyperdisk Extreme",
+        why: "Scale-up enterprise architecture up to 1,920 vCPUs and 32 TB RAM."
+      },
+      hpc: {
+        gke: "GKE Standard HPC / JobSet or Compute Engine H4D",
+        gce: "Compute Engine H4D (AMD Turin + Cloud RDMA)",
+        disk: "Hyperdisk Throughput / Parallel FS",
+        why: "Cloud RDMA ~200G low-latency interconnect accelerates tightly coupled MPI/CFD/genomics jobs."
+      },
+      gpu: {
+        gke: "GKE Standard (A4 B200 / L4 GPU Node Pool + gcsfuse CSI)",
+        gce: "Compute Engine A4 / A4X (B200) or Vertex AI Custom Training",
+        disk: "Hyperdisk ML + GCS HNS + Anywhere Cache",
+        why: "Full CUDA stack + NVLink 5 + Anywhere Cache SSD caching eliminates GPU data-starvation bottlenecks."
+      },
+      tpu: {
+        gke: "GKE Standard TPU Slices (v5e / v6e Trillium) + Ray/XPK",
+        gce: "Vertex AI Custom Training on Cloud TPU v5e / Trillium / Ironwood",
+        disk: "GCS HNS + Anywhere Cache",
+        why: "Systolic-array MXUs connected via optical switches scale JAX/PyTorch-XLA Transformers to 256–9,216 chips."
+      }
     };
 
     function updateFinder() {
       const t = document.getElementById("wfType").value;
+      const h = document.getElementById("wfHost").value;
       const p = document.getElementById("wfPattern").value;
       const r = recs[t];
+      const useGke = h === "gke" || (h === "auto" && (t === "microservices" || t === "arm"));
+      const pick = useGke ? r.gke : r.gce;
+      const disk = (useGke ? r.gkeDisk : r.gceDisk) || r.disk;
+      const why = (useGke ? r.gkeWhy : r.gceWhy) || r.why;
       const discount =
         p === "steady"
-          ? "1-Yr or 3-Yr Compute Flexible / Resource CUD (up to ~37–55%+ off; remember 4-series gets NO automatic SUD!)"
+          ? "1-Yr or 3-Yr Compute Flexible CUD (~28–46% off — covers BOTH GCE 4-series VMs AND GKE Autopilot/Standard!) or Resource CUD (~37–55%+ off; remember 4-series gets NO automatic SUD)."
           : p === "batch"
-          ? "Spot VMs (60–91% off!) with GCS checkpointing / shutdown scripts"
-          : t === "stateless"
-          ? "Scale-to-zero pay-per-request (or Instance Schedules to stop dev VMs overnight)"
-          : "Consider Cloud Run if containerizable, or Instance Schedules to stop VMs off-hours";
+          ? "Spot VMs / GKE Spot Pods (60–91% off!) with shutdown hooks & GCS checkpointing."
+          : useGke
+          ? "GKE Autopilot per-Pod billing + HPA scale-down (zero idle node waste; Spot Pods for burst workers)."
+          : "MIG Autoscaling + Instance Schedules to stop dev VMs overnight ($0 CPU/RAM when TERMINATED).";
 
       document.getElementById("finderResult").innerHTML = `
-        <strong>Recommended Compute:</strong> ${escapeHtml(r.pick)}<br/>
-        <strong>Storage:</strong> ${escapeHtml(r.disk)}<br/>
+        <strong>Recommended Compute / GKE:</strong> ${escapeHtml(pick)}<br/>
+        <strong>Storage Layer:</strong> ${escapeHtml(disk)}<br/>
         <strong>Cost Strategy:</strong> ${escapeHtml(discount)}<br/>
-        <strong>Why:</strong> ${escapeHtml(r.why)}
+        <strong>Why:</strong> ${escapeHtml(why)}
       `;
     }
 
     function renderTable() {
       const q = document.getElementById("machineSearch").value.trim().toLowerCase();
       state.machineQuery = q;
-      const rows = data.machines.filter((m) =>
-        Object.values(m).join(" ").toLowerCase().includes(q)
-      );
+      const rows = data.machines.filter((m) => Object.values(m).join(" ").toLowerCase().includes(q));
       const tbody = document.querySelector("#machineTable tbody");
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No machine families match "${escapeHtml(q)}". Try N4, C4A, Hyperdisk, ARM, or TPU.</td></tr>`;
@@ -916,6 +1262,7 @@
     }
 
     document.getElementById("wfType").addEventListener("change", updateFinder);
+    document.getElementById("wfHost").addEventListener("change", updateFinder);
     document.getElementById("wfPattern").addEventListener("change", updateFinder);
     document.getElementById("machineSearch").addEventListener("input", renderTable);
     updateFinder();
@@ -931,16 +1278,17 @@
   function renderCalculator() {
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill green">Interactive TCO Estimator (US Benchmark Rates)</span>
-        <h1>💰 Multi-Cloud Cost Calculator</h1>
-        <p>Adjust sliders and inputs to compare monthly costs across <strong>Google Cloud, AWS, Azure</strong> (plus Snowflake &amp; Cloudflare R2).</p>
+        <span class="pill green">5-Pillar Interactive TCO Estimator (US Benchmark Rates)</span>
+        <h1>💰 5-Pillar Multi-Cloud Cost Calculator</h1>
+        <p>Compare monthly costs across <strong>Compute Engine, Kubernetes (GKE), Cloud Storage, BigQuery, and Vertex AI</strong> vs AWS, Azure, Snowflake &amp; Cloudflare R2.</p>
       </div>
 
       <div class="tabs">
         <button class="tab-btn ${state.calcTab === "compute" ? "active" : ""}" type="button" data-tab="compute">1. Compute VMs</button>
-        <button class="tab-btn ${state.calcTab === "storage" ? "active" : ""}" type="button" data-tab="storage">2. Object Storage + Egress</button>
-        <button class="tab-btn ${state.calcTab === "dw" ? "active" : ""}" type="button" data-tab="dw">3. Data Warehouse</button>
-        <button class="tab-btn ${state.calcTab === "ai" ? "active" : ""}" type="button" data-tab="ai">4. Vertex AI GenAI</button>
+        <button class="tab-btn ${state.calcTab === "k8s" ? "active" : ""}" type="button" data-tab="k8s">2. Kubernetes (GKE vs EKS/AKS)</button>
+        <button class="tab-btn ${state.calcTab === "storage" ? "active" : ""}" type="button" data-tab="storage">3. Cloud Storage + Egress</button>
+        <button class="tab-btn ${state.calcTab === "dw" ? "active" : ""}" type="button" data-tab="dw">4. BigQuery DW</button>
+        <button class="tab-btn ${state.calcTab === "ai" ? "active" : ""}" type="button" data-tab="ai">5. Vertex AI GenAI</button>
       </div>
 
       <div id="calcBody" class="card"></div>
@@ -980,7 +1328,7 @@
       body.innerHTML = `
         <h3 style="margin-top:0;">8-vCPU / 32GB VM Fleet Monthly Estimate</h3>
         <div class="control-grid">
-          <div class="field"><label for="cVms">Number of VMs</label><input id="cVms" type="number" min="1" max="10000" value="10" /></div>
+          <div class="field"><label for="cVms">Number of VMs</label><input id="cVms" type="number" min="0" max="10000" value="10" /></div>
           <div class="field"><label for="cHrs">Hours / Day</label><input id="cHrs" type="number" min="0" max="24" value="24" /></div>
           <div class="field"><label for="cDisc">Commitment Tier</label>
             <select id="cDisc">
@@ -998,25 +1346,70 @@
         const hrs = clampNumber(document.getElementById("cHrs").value, 0, 24, 24) * 30.4167;
         const mult = Number(document.getElementById("cDisc").value) || 1;
         const gcp = n * hrs * 0.38 * mult;
+        const gcpArm = n * hrs * 0.31 * mult;
         const aws = n * hrs * 0.403 * (mult === 0.72 ? 0.63 : mult === 0.54 ? 0.42 : mult);
         const az = n * hrs * 0.384 * (mult === 0.72 ? 0.62 : mult === 0.54 ? 0.40 : mult);
         document.getElementById("cChart").innerHTML =
           renderBars([
-            { label: "GCP (n4-standard-8)", cost: gcp, color: "#4285f4" },
+            { label: "GCP C4A Axion ARM (8 vCPU)", cost: gcpArm, color: "#0d9488" },
+            { label: "GCP N4 x86 (n4-standard-8)", cost: gcp, color: "#4285f4" },
             { label: "AWS (m7i.2xlarge)", cost: aws, color: "#ff9900" },
             { label: "Azure (D8s v5)", cost: az, color: "#0078d4" }
           ]) +
-          `<div class="alert" style="margin-top:14px;"><strong>Expert Tip:</strong> Stopping dev VMs at night (10 hrs/day instead of 24) cuts On-Demand CPU/RAM by <strong>58%</strong>. For containerized ARM apps, GCP <strong>C4A</strong> (Axion) improves price-performance even further.</div>`;
+          `<div class="alert" style="margin-top:14px;"><strong>Expert Tip:</strong> Stopping dev VMs overnight (10 hrs/day instead of 24) cuts On-Demand CPU/RAM by <strong>58%</strong>. Containerized Linux apps on <strong>C4A (Google Axion ARM64)</strong> deliver extra price-performance savings!</div>`;
       };
       bindInputs(["cVms", "cHrs", "cDisc"], calc);
       calc();
+    } else if (state.calcTab === "k8s") {
+      body.innerHTML = `
+        <h3 style="margin-top:0;">Kubernetes Cluster Estimator (GKE Autopilot vs Standard vs AWS EKS vs Azure AKS)</h3>
+        <div class="control-grid">
+          <div class="field"><label for="kCpu">Total Requested Pod vCPUs</label><input id="kCpu" type="number" min="0" max="5000" value="32" /></div>
+          <div class="field"><label for="kRam">Total Requested Pod RAM (GiB)</label><input id="kRam" type="number" min="0" max="20000" value="128" /></div>
+          <div class="field"><label for="kSlack">Node Headroom Slack on Standard/EKS (%)</label><input id="kSlack" type="number" min="0" max="75" value="25" /></div>
+          <div class="field"><label for="kDisc">Pricing / Commitment</label>
+            <select id="kDisc">
+              <option value="1">On-Demand (Standard Pricing)</option>
+              <option value="0.72">1-Year Flexible CUD / Savings Plan (~28-35% off)</option>
+              <option value="0.54">3-Year Commitment (~46-55% off)</option>
+              <option value="0.32">Spot Pods / Spot Node Pools (~68% off)</option>
+            </select>
+          </div>
+        </div>
+        <div id="kChart"></div>
+      `;
+      const calc = () => {
+        const cpu = clampNumber(document.getElementById("kCpu").value, 0, 5000, 32);
+        const ram = clampNumber(document.getElementById("kRam").value, 0, 20000, 128);
+        const slack = clampNumber(document.getElementById("kSlack").value, 0, 75, 25) / 100;
+        const mult = Number(document.getElementById("kDisc").value) || 1;
+        const hrs = 730;
+        const nodeFactor = 1 / Math.max(0.25, 1 - slack);
+
+        const gkeAuto = (cpu * 0.0445 + ram * 0.0049) * hrs * mult; // 1st cluster mgmt = $0
+        const gkeStd = 73 + (cpu * 0.036 + ram * 0.0045) * hrs * nodeFactor * mult; // incl. regional mgmt
+        const eks = 73 + (cpu * 0.038 + ram * 0.005) * hrs * nodeFactor * mult;
+        const aks = 73 + (cpu * 0.036 + ram * 0.0048) * hrs * nodeFactor * mult;
+
+        document.getElementById("kChart").innerHTML =
+          renderBars([
+            { label: "GKE Autopilot ($0 slack, 1st free)", cost: gkeAuto, color: "#6d28d9" },
+            { label: "GKE Standard (w/ node slack)", cost: gkeStd, color: "#4285f4" },
+            { label: "Azure AKS (Uptime SLA)", cost: aks, color: "#0078d4" },
+            { label: "AWS EKS ($73 ctrl + slack)", cost: eks, color: "#ff9900" }
+          ]) +
+          `<div class="alert tip" style="margin-top:14px;"><strong>Why Autopilot Often Wins:</strong> Traditional clusters carry ~${Math.round(slack * 100)}% unallocated VM headroom (plus $73/mo control plane fee). GKE Autopilot waives the 1st cluster fee and bills <strong>strictly for requested Pod CPU/RAM</strong> — plus <strong>Compute Flexible CUDs</strong> discount Autopilot automatically!</div>`;
+      };
+      bindInputs(["kCpu", "kRam", "kSlack", "kDisc"], calc);
+      calc();
     } else if (state.calcTab === "storage") {
       body.innerHTML = `
-        <h3 style="margin-top:0;">Object Storage + Internet Egress Estimator</h3>
+        <h3 style="margin-top:0;">Cloud Storage + Internet Egress (+ Cloud CDN Offload)</h3>
         <div class="control-grid">
           <div class="field"><label for="sHot">Hot Storage (TB)</label><input id="sHot" type="number" min="0" max="100000" value="50" /></div>
           <div class="field"><label for="sCold">Cold Storage (TB)</label><input id="sCold" type="number" min="0" max="100000" value="50" /></div>
           <div class="field"><label for="sEg">Internet Egress (TB/mo)</label><input id="sEg" type="number" min="0" max="100000" value="10" /></div>
+          <div class="field"><label for="sCdn">Cloud CDN Cache Hit Offload (%)</label><input id="sCdn" type="number" min="0" max="95" value="0" /></div>
         </div>
         <div id="sChart"></div>
       `;
@@ -1024,15 +1417,17 @@
         const hot = clampNumber(document.getElementById("sHot").value, 0, 100000, 0);
         const cold = clampNumber(document.getElementById("sCold").value, 0, 100000, 0);
         const eg = clampNumber(document.getElementById("sEg").value, 0, 100000, 0);
-        const gcpEg = eg * 1000 * 0.12;
+        const cdnPct = clampNumber(document.getElementById("sCdn").value, 0, 95, 0) / 100;
+        const gcpEffRate = 0.12 * (1 - cdnPct) + 0.045 * cdnPct;
+        const gcpEg = eg * 1000 * gcpEffRate;
         const gcp = hot * 1000 * 0.02 + cold * 1000 * 0.004 + gcpEg;
         const aws = hot * 1000 * 0.023 + cold * 1000 * 0.004 + Math.max(0, eg * 1000 - 100) * 0.09;
         const az = hot * 1000 * 0.018 + cold * 1000 * 0.0036 + Math.max(0, eg * 1000 - 100) * 0.087;
         const r2 = (hot + cold) * 1000 * 0.015;
         const egressNote =
           eg > 0
-            ? `<div class="alert warning" style="margin-top:14px;"><strong>Egress Trap Alert:</strong> At ${eg.toLocaleString()} TB/mo internet download, GCP Premium Tier egress alone adds <strong>~$${gcpEg.toLocaleString()}/mo</strong>! Front public assets with <strong>Cloud CDN</strong> or use R2 for heavy public media downloads.</div>`
-            : `<div class="alert tip" style="margin-top:14px;"><strong>Zero Public Egress:</strong> For internal same-region analytics (e.g., GCS → BigQuery / Vertex AI), data transfer is $0 and cold storage tiers make hyperscalers cheaper than R2!</div>`;
+            ? `<div class="alert warning" style="margin-top:14px;"><strong>Egress Insight:</strong> At ${eg.toLocaleString()} TB/mo egress (${Math.round(cdnPct * 100)}% CDN offload), GCP egress costs <strong>~$${Math.round(gcpEg).toLocaleString()}/mo</strong>. Fronting public assets with <strong>Cloud CDN</strong> or keeping analytics/AI reads inside the <strong>same region</strong> eliminates egress surprises!</div>`
+            : `<div class="alert tip" style="margin-top:14px;"><strong>Zero Public Egress:</strong> For internal same-region analytics &amp; AI (GCS → BigQuery / Vertex AI / GKE), internal transfer is $0!</div>`;
         document.getElementById("sChart").innerHTML =
           renderBars([
             { label: "GCP Cloud Storage", cost: gcp, color: "#4285f4" },
@@ -1041,16 +1436,17 @@
             { label: "Cloudflare R2 ($0 egress)", cost: r2, color: "#f38020" }
           ]) + egressNote;
       };
-      bindInputs(["sHot", "sCold", "sEg"], calc);
+      bindInputs(["sHot", "sCold", "sEg", "sCdn"], calc);
       calc();
     } else if (state.calcTab === "dw") {
       body.innerHTML = `
-        <h3 style="margin-top:0;">Data Warehouse Estimator (BigQuery On-Demand vs Editions vs Redshift vs Snowflake)</h3>
+        <h3 style="margin-top:0;">BigQuery Data Warehouse Estimator (On-Demand vs Editions vs Redshift vs Snowflake)</h3>
         <div class="control-grid">
           <div class="field"><label for="dStor">Stored Data (TB Logical)</label><input id="dStor" type="number" min="0" max="100000" value="50" /></div>
           <div class="field"><label for="dScan">Monthly Data Scanned (TiB)</label><input id="dScan" type="number" min="0" max="100000" value="100" /></div>
           <div class="field"><label for="dHrs">BI Active Hours / Day</label><input id="dHrs" type="number" min="0" max="24" value="6" /></div>
-          <div class="field"><label for="dComp">BigQuery Compression Ratio</label>
+          <div class="field"><label for="dSlots">BigQuery Enterprise Slots</label><input id="dSlots" type="number" min="50" max="2000" step="50" value="100" /></div>
+          <div class="field"><label for="dComp">BigQuery Storage Mode</label>
             <select id="dComp">
               <option value="1">Logical Billing (1x baseline)</option>
               <option value="4">Physical Billing (4x JSON/log compression)</option>
@@ -1063,24 +1459,25 @@
         const stor = clampNumber(document.getElementById("dStor").value, 0, 100000, 0);
         const scan = clampNumber(document.getElementById("dScan").value, 0, 100000, 0);
         const hrsDay = clampNumber(document.getElementById("dHrs").value, 0, 24, 6);
+        const slots = clampNumber(document.getElementById("dSlots").value, 50, 2000, 100);
         const comp = Number(document.getElementById("dComp").value) || 1;
 
-        const bqStor = comp > 1 ? ((stor * 1000) / comp) * 0.03 : stor * 1000 * 0.015; // 50/50 active/long-term blend
+        const bqStor = comp > 1 ? ((stor * 1000) / comp) * 0.03 : stor * 1000 * 0.015;
         const bqOnDemand = bqStor + Math.max(0, scan - 1) * 6.25;
-        const bqEditions = bqStor + 100 * hrsDay * 30 * 0.06; // 100 Enterprise slots
+        const bqEditions = bqStor + slots * hrsDay * 30 * 0.06;
         const redshift = stor * 1000 * 0.024 + 32 * hrsDay * 30 * 0.375;
         const snowflake = stor * 1000 * 0.023 + 4 * hrsDay * 30 * 3.0;
 
         document.getElementById("dChart").innerHTML =
           renderBars([
             { label: "BigQuery On-Demand", cost: bqOnDemand, color: "#4285f4" },
-            { label: "BigQuery Enterprise (100 slots)", cost: bqEditions, color: "#34a853" },
+            { label: `BigQuery Enterprise (${slots} slots)`, cost: bqEditions, color: "#34a853" },
             { label: "AWS Redshift Serverless (32 RPU)", cost: redshift, color: "#ff9900" },
             { label: "Snowflake Medium (4 cr/hr)", cost: snowflake, color: "#29b5e8" }
           ]) +
-          `<div class="alert tip" style="margin-top:14px;"><strong>Notice the Crossover:</strong> Under ~200 TiB/mo scanned, <strong>BigQuery On-Demand</strong> is super cheap. Above ~300 TiB/mo, switching to <strong>BigQuery Enterprise Editions + Physical Storage</strong> slashes bills dramatically!</div>`;
+          `<div class="alert tip" style="margin-top:14px;"><strong>Crossover Rule:</strong> Under ~200 TiB/mo scanned, <strong>BigQuery On-Demand</strong> stays super cheap ($0 idle!). Above ~250–300 TiB/mo, switching to <strong>BigQuery Enterprise Editions + Physical Storage</strong> cuts costs dramatically.</div>`;
       };
-      bindInputs(["dStor", "dScan", "dHrs", "dComp"], calc);
+      bindInputs(["dStor", "dScan", "dHrs", "dSlots", "dComp"], calc);
       calc();
     } else {
       body.innerHTML = `
@@ -1104,7 +1501,7 @@
         const opt = Number(document.getElementById("aOpt").value) || 1;
         const flashOnline = inp * 0.75 + out * 3.75;
         const optimized = opt === 0.5 ? flashOnline * 0.5 : opt === 0.4 ? inp * 0.75 * 0.4 + out * 3.75 : flashOnline;
-        const selfHostedGpu = 730 * 3.2; // 1x A100/2xL4 24/7 ballpark
+        const selfHostedGpu = 730 * 3.2;
 
         document.getElementById("aChart").innerHTML =
           renderBars([
@@ -1112,7 +1509,7 @@
             { label: "Vertex AI Optimized (Batch/Cache)", cost: optimized, color: "#34a853" },
             { label: "Self-Hosted 70B GPU Node (24/7)", cost: selfHostedGpu, color: "#ea4335" }
           ]) +
-          `<div class="alert" style="margin-top:14px;"><strong>Golden Rule:</strong> Never rent 24/7 GPUs for low/medium GenAI traffic! Serverless Gemini Flash + Context Caching / Batch Prediction stays dramatically cheaper until you saturate GPUs round-the-clock.</div>`;
+          `<div class="alert" style="margin-top:14px;"><strong>Golden Rule:</strong> Start with Serverless Gemini Flash + Context Caching / Batch API before renting 24/7 GPUs — self-hosted nodes bill even at 0 users!</div>`;
       };
       bindInputs(["aIn", "aOut", "aOpt"], calc);
       calc();
@@ -1122,9 +1519,9 @@
   function renderCliBuilder() {
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill">Copy-Ready Production Commands</span>
-        <h1>⌨️ GCP CLI Command Builder</h1>
-        <p>Customize your Project ID, Region/Zone, Machine Type, Bucket, and Dataset once — get safe, best-practice <code>gcloud</code> and <code>bq</code> commands immediately.</p>
+        <span class="pill">5-Pillar Production Snippets</span>
+        <h1>⌨️ CLI, YAML &amp; SDK Builder</h1>
+        <p>Customize your Project, Region/Zone, Machine Type, GKE Cluster, GCS Bucket, and BigQuery Dataset once — generate safe commands across all <strong>5 Pillars</strong>.</p>
       </div>
 
       <div class="card" style="margin-bottom:18px;">
@@ -1140,13 +1537,30 @@
             </select>
           </div>
           <div class="field"><label for="cliVm">VM Name</label><input id="cliVm" value="app-node-1" /></div>
+          <div class="field"><label for="cliCluster">GKE Cluster Name</label><input id="cliCluster" value="prod-autopilot" /></div>
           <div class="field"><label for="cliBucket">GCS Bucket Name</label><input id="cliBucket" value="acme-datalake-us" /></div>
           <div class="field"><label for="cliDs">BigQuery Dataset</label><input id="cliDs" value="analytics_prod" /></div>
         </div>
       </div>
 
+      <div class="tabs">
+        <button class="tab-btn ${state.cliTab === "compute" ? "active" : ""}" type="button" data-cli-tab="compute">1. Compute Engine</button>
+        <button class="tab-btn ${state.cliTab === "k8s" ? "active" : ""}" type="button" data-cli-tab="k8s">2. Kubernetes (GKE)</button>
+        <button class="tab-btn ${state.cliTab === "storage" ? "active" : ""}" type="button" data-cli-tab="storage">3. Cloud Storage</button>
+        <button class="tab-btn ${state.cliTab === "bq" ? "active" : ""}" type="button" data-cli-tab="bq">4. BigQuery</button>
+        <button class="tab-btn ${state.cliTab === "vertex" ? "active" : ""}" type="button" data-cli-tab="vertex">5. Vertex AI</button>
+      </div>
+
       <div id="cliOut" class="card"></div>
     `;
+
+    el.main.querySelectorAll("[data-cli-tab]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.cliTab = b.dataset.cliTab;
+        el.main.querySelectorAll("[data-cli-tab]").forEach((x) => x.classList.toggle("active", x.dataset.cliTab === state.cliTab));
+        build();
+      });
+    });
 
     function build() {
       const p = document.getElementById("cliProj").value.trim() || "my-gcp-project";
@@ -1155,24 +1569,60 @@
       const m = document.getElementById("cliMach").value;
       const imageFamily = m.startsWith("c4a-") ? "debian-12-arm64" : "debian-12";
       const vm = document.getElementById("cliVm").value.trim() || "app-node-1";
+      const cl = document.getElementById("cliCluster").value.trim() || "prod-autopilot";
       const b = document.getElementById("cliBucket").value.trim() || "acme-datalake-us";
       const ds = document.getElementById("cliDs").value.trim() || "analytics_prod";
 
-      const snippets = [
-        {
-          title: "1. Compute Engine: Private v4 VM + Hyperdisk Balanced + IAP SSH",
-          cmd: `gcloud config set project ${p}\ngcloud compute instances create ${vm} \\\n  --zone=${z} \\\n  --machine-type=${m} \\\n  --create-disk=auto-delete=yes,boot=yes,type=hyperdisk-balanced,size=30,image-family=${imageFamily},image-project=debian-cloud \\\n  --no-address \\\n  --shielded-secure-boot\n\n# SSH without a public IP:\ngcloud compute ssh ${vm} --zone=${z} --tunnel-through-iap`
-        },
-        {
-          title: "2. Cloud Storage: Secure Bucket (UBLA + Hierarchical Namespace) + Sync",
-          cmd: `gcloud storage buckets create gs://${b} \\\n  --project=${p} \\\n  --location=${reg} \\\n  --uniform-bucket-level-access \\\n  --enable-hierarchical-namespace\n\ngcloud storage cp -r ./data gs://${b}/raw/\ngcloud storage du -s --readable-sizes gs://${b}/`
-        },
-        {
-          title: "3. BigQuery: Create Dataset, Dry-Run Cost Check & Switch to Physical Storage",
-          cmd: `bq mk --dataset --location=US ${p}:${ds}\nbq query --use_legacy_sql=false --dry_run \\\n  'SELECT COUNT(*) FROM \`${p}.${ds}.events\` WHERE event_date = "2026-12-01"'\nbq update --storage_billing_model=PHYSICAL ${p}:${ds}`
-        }
-      ];
+      const byTab = {
+        compute: [
+          {
+            title: "Private v4 VM + Hyperdisk Balanced + Zero Public IP + IAP SSH",
+            cmd: `gcloud config set project ${p}\ngcloud compute instances create ${vm} \\\n  --zone=${z} \\\n  --machine-type=${m} \\\n  --create-disk=auto-delete=yes,boot=yes,type=hyperdisk-balanced,size=30,image-family=${imageFamily},image-project=debian-cloud \\\n  --no-address \\\n  --shielded-secure-boot\n\n# Allow IAP SSH & connect without external IP:\ngcloud compute firewall-rules create allow-ssh-from-iap \\\n  --network=default --direction=INGRESS --action=ALLOW --rules=tcp:22 --source-ranges=35.235.240.0/20\ngcloud compute ssh ${vm} --zone=${z} --tunnel-through-iap`
+          },
+          {
+            title: "Fault-Tolerant Spot Worker VM (60–91% Discount)",
+            cmd: `gcloud compute instances create ${vm}-spot \\\n  --zone=${z} \\\n  --machine-type=${m} \\\n  --create-disk=auto-delete=yes,boot=yes,type=hyperdisk-balanced,size=30,image-family=${imageFamily},image-project=debian-cloud \\\n  --provisioning-model=SPOT \\\n  --instance-termination-action=DELETE \\\n  --no-address`
+          }
+        ],
+        k8s: [
+          {
+            title: "Create Private GKE Autopilot Cluster & Connect kubectl",
+            cmd: `gcloud services enable container.googleapis.com --project=${p}\ngcloud container clusters create-auto ${cl} \\\n  --project=${p} \\\n  --region=${reg} \\\n  --release-channel=regular \\\n  --enable-private-nodes\n\ngcloud container clusters get-credentials ${cl} --region=${reg} --project=${p}\nkubectl get nodes -o wide`
+          },
+          {
+            title: "Production Deployment + ClusterIP Service + HPA YAML (Workload Identity Ready)",
+            cmd: `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api-service\nspec:\n  replicas: 2\n  selector:\n    matchLabels: { app: api-service }\n  template:\n    metadata:\n      labels: { app: api-service }\n    spec:\n      serviceAccountName: api-ksa # Bound to IAM via Workload Identity\n      containers:\n        - name: app\n          image: ${reg}-docker.pkg.dev/${p}/apps/api:v1\n          ports: [{ containerPort: 8080 }]\n          resources:\n            requests: { cpu: "250m", memory: "512Mi" }\n            limits: { cpu: "1000m", memory: "1Gi" }\n          readinessProbe:\n            httpGet: { path: /healthz, port: 8080 }\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: api-svc\nspec:\n  type: ClusterIP\n  selector: { app: api-service }\n  ports: [{ port: 80, targetPort: 8080 }]`
+          }
+        ],
+        storage: [
+          {
+            title: "Create Regional HNS + UBLA Bucket + Parallel Sync",
+            cmd: `gcloud storage buckets create gs://${b} \\\n  --project=${p} \\\n  --location=${reg} \\\n  --uniform-bucket-level-access \\\n  --enable-hierarchical-namespace \\\n  --soft-delete-duration=7d\n\ngcloud storage cp -r ./data gs://${b}/raw/\ngcloud storage du -s --readable-sizes gs://${b}/`
+          },
+          {
+            title: "15-Minute Direct Upload/Download Signed URL",
+            cmd: `gcloud storage sign-url gs://${b}/report.pdf \\\n  --duration=15m \\\n  --impersonate-service-account=signer@${p}.iam.gserviceaccount.com`
+          }
+        ],
+        bq: [
+          {
+            title: "Partitioned + Clustered Table DDL & Time Travel Recovery",
+            cmd: `bq mk --dataset --location=US ${p}:${ds}\nbq query --use_legacy_sql=false '\nCREATE TABLE \`${p}.${ds}.events\` (\n  event_id STRING, event_date DATE, country STRING, revenue NUMERIC\n)\nPARTITION BY event_date\nCLUSTER BY country\nOPTIONS (require_partition_filter = TRUE);'`
+          },
+          {
+            title: "Dry-Run Cost Check, Max Bytes Cap & Physical Storage Billing",
+            cmd: `bq query --use_legacy_sql=false --dry_run \\\n  'SELECT country, SUM(revenue) FROM \`${p}.${ds}.events\` WHERE event_date = "2026-12-01" GROUP BY 1'\n\nbq query --use_legacy_sql=false --maximum_bytes_billed=10737418240 \\\n  'SELECT country, SUM(revenue) FROM \`${p}.${ds}.events\` WHERE event_date = "2026-12-01" GROUP BY 1'\n\nbq update --storage_billing_model=PHYSICAL ${p}:${ds}`
+          }
+        ],
+        vertex: [
+          {
+            title: "Vertex AI Python SDK (google-genai) With ADC & Structured Output",
+            cmd: `import os\nfrom google import genai\nfrom google.genai import types\nfrom pydantic import BaseModel\n\nclient = genai.Client(vertexai=True, project="${p}", location="${reg}")\n\nclass Summary(BaseModel):\n    pillar: str\n    recommendation: str\n\nres = client.models.generate_content(\n    model="gemini-2.5-flash",\n    contents="Summarize optimal storage for 50 TB parquet lake in ${reg}.",\n    config=types.GenerateContentConfig(\n        response_mime_type="application/json",\n        response_schema=Summary,\n        temperature=0.1,\n    ),\n)\nprint(res.text)`
+          }
+        ]
+      };
 
+      const snippets = byTab[state.cliTab] || byTab.compute;
       document.getElementById("cliOut").innerHTML = snippets
         .map((s, idx) => {
           const cid = `cli_cmd_${idx}`;
@@ -1188,7 +1638,7 @@
       });
     }
 
-    ["cliProj", "cliZone", "cliMach", "cliVm", "cliBucket", "cliDs"].forEach((id) => {
+    ["cliProj", "cliZone", "cliMach", "cliVm", "cliCluster", "cliBucket", "cliDs"].forEach((id) => {
       const node = document.getElementById(id);
       node.addEventListener("input", build);
       node.addEventListener("change", build);
@@ -1197,76 +1647,126 @@
   }
 
   function renderQuiz() {
-    const questions = data.quiz;
-    if (!questions.length) {
+    const allQuestions = data.quiz || [];
+    if (!allQuestions.length) {
       el.main.innerHTML = `<div class="card"><p>No quiz questions available.</p></div>`;
       return;
     }
-    const total = questions.length;
+
+    const pillars = ["All", "01 — Compute Engine", "02 — Kubernetes (GKE)", "03 — Cloud Storage", "04 — BigQuery", "05 — Vertex AI"];
+    const levels = ["All", "Noob", "Intermediate", "Expert"];
+
+    const filteredEntries = allQuestions
+      .map((q, origIdx) => ({ q, origIdx }))
+      .filter(({ q }) => {
+        const pOk = state.quizPillar === "All" || q.module === state.quizPillar;
+        const lOk = state.quizLevel === "All" || q.level === state.quizLevel;
+        return pOk && lOk;
+      });
+
+    const totalAll = allQuestions.length;
+    const answeredAll = Object.keys(state.quizAnswers).length;
+    const correctAll = allQuestions.filter((q, idx) => state.quizAnswers[idx] === q.answer).length;
+
+    const total = filteredEntries.length;
     if (state.quizIndex >= total) state.quizIndex = 0;
-    const answeredCount = Object.keys(state.quizAnswers).length;
-    const correctCount = questions.filter((q, idx) => state.quizAnswers[idx] === q.answer).length;
-    const q = questions[state.quizIndex];
-    const picked = state.quizAnswers[state.quizIndex];
+
+    const current = total ? filteredEntries[state.quizIndex] : null;
+    const picked = current ? state.quizAnswers[current.origIdx] : undefined;
 
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill yellow">Score: ${correctCount} / ${answeredCount} answered (${total} total)</span>
-        <h1>🧠 GCP Mastery Quiz &amp; Flashcards</h1>
-        <p>Test your knowledge across Serverless, Compute Engine v4, Cloud Storage, BigQuery, Vertex AI, and Multi-Cloud TCO.</p>
+        <span class="pill yellow">Total Score: ${correctAll} / ${answeredAll} answered (${totalAll} total)</span>
+        <h1>🧠 5-Pillar Mastery Quiz &amp; Flashcards</h1>
+        <p>Filter by GCP Pillar and Difficulty across Compute Engine, Kubernetes (GKE), Cloud Storage, BigQuery, and Vertex AI.</p>
       </div>
 
-      <div class="tabs">
-        <button class="tab-btn ${state.quizMode === "quiz" ? "active" : ""}" type="button" id="modeQuiz">Multiple-Choice Quiz</button>
-        <button class="tab-btn ${state.quizMode === "flashcards" ? "active" : ""}" type="button" id="modeCards">Flashcard Mode</button>
-        <button class="btn-ghost" type="button" id="resetQuizBtn">Reset Score</button>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="control-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="qPillar">Filter by Pillar</label>
+            <select id="qPillar">
+              ${pillars.map((p) => `<option value="${escapeHtml(p)}" ${state.quizPillar === p ? "selected" : ""}>${escapeHtml(p === "All" ? "All 5 Pillars (30 Questions)" : p)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label for="qLevel">Filter by Difficulty</label>
+            <select id="qLevel">
+              ${levels.map((l) => `<option value="${escapeHtml(l)}" ${state.quizLevel === l ? "selected" : ""}>${escapeHtml(l === "All" ? "All Difficulties" : l)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn ${state.quizMode === "quiz" ? "active" : ""}" type="button" id="modeQuiz">Multiple-Choice Quiz</button>
+          <button class="tab-btn ${state.quizMode === "flashcards" ? "active" : ""}" type="button" id="modeCards">Flashcard Mode</button>
+          <button class="btn-ghost" type="button" id="resetQuizBtn">Reset Score</button>
+        </div>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <span class="pill">${escapeHtml(q.module)} · ${escapeHtml(q.level)}</span>
-          <span style="font-size:0.85rem;color:var(--muted);">Question ${state.quizIndex + 1} of ${total}</span>
-        </div>
-
         ${
-          state.quizMode === "quiz"
-            ? `
-          <h3 style="margin-top:6px;">${formatInline(q.q)}</h3>
-          <div>
-            ${q.options
-              .map((opt, idx) => {
-                let cls = "quiz-opt";
-                if (picked !== undefined) {
-                  if (idx === q.answer) cls += " correct";
-                  else if (idx === picked) cls += " wrong";
-                }
-                return `<button class="${cls}" type="button" data-opt="${idx}">${formatInline(opt)}</button>`;
-              })
-              .join("")}
-          </div>
-          ${
-            picked !== undefined
-              ? `<div class="alert ${picked === q.answer ? "tip" : "warning"}" style="margin-top:14px;">
-                  <strong>${picked === q.answer ? "Correct!" : "Not quite."}</strong> ${formatInline(q.explain)}
-                </div>`
-              : ""
-          }
-        `
+          !current
+            ? `<p class="empty-cell">No questions match this pillar &amp; difficulty combination. Choose "All" to see more.</p>`
             : `
-          <div class="flashcard-box" id="flashCard" role="button" tabindex="0">
-            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">${state.flippedCard ? "ANSWER" : "QUESTION (Click to flip)"}</div>
-            <h3 style="margin:0;">${formatInline(state.flippedCard ? q.options[q.answer] : q.q)}</h3>
-            ${state.flippedCard ? `<p style="margin-top:10px;color:var(--muted);">${formatInline(q.explain)}</p>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="pill">${escapeHtml(current.q.module)} · ${escapeHtml(current.q.level)}</span>
+            <span style="font-size:0.85rem;color:var(--muted);">Question ${state.quizIndex + 1} of ${total}</span>
+          </div>
+
+          ${
+            state.quizMode === "quiz"
+              ? `
+            <h3 style="margin-top:6px;">${formatInline(current.q.q)}</h3>
+            <div>
+              ${current.q.options
+                .map((opt, idx) => {
+                  let cls = "quiz-opt";
+                  if (picked !== undefined) {
+                    if (idx === current.q.answer) cls += " correct";
+                    else if (idx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" type="button" data-opt="${idx}">${formatInline(opt)}</button>`;
+                })
+                .join("")}
+            </div>
+            ${
+              picked !== undefined
+                ? `<div class="alert ${picked === current.q.answer ? "tip" : "warning"}" style="margin-top:14px;">
+                    <strong>${picked === current.q.answer ? "Correct!" : "Not quite."}</strong> ${formatInline(current.q.explain)}
+                  </div>`
+                : ""
+            }
+          `
+              : `
+            <div class="flashcard-box" id="flashCard" role="button" tabindex="0">
+              <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">${state.flippedCard ? "ANSWER" : "QUESTION (Click to flip)"}</div>
+              <h3 style="margin:0;">${formatInline(state.flippedCard ? current.q.options[current.q.answer] : current.q.q)}</h3>
+              ${state.flippedCard ? `<p style="margin-top:10px;color:var(--muted);">${formatInline(current.q.explain)}</p>` : ""}
+            </div>
+          `
+          }
+
+          <div style="display:flex;justify-content:space-between;margin-top:18px;">
+            <button class="btn-ghost" type="button" id="prevQ" ${state.quizIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <button class="btn-primary" type="button" id="nextQ">${state.quizIndex === total - 1 ? "Finish / Back to 1" : "Next →"}</button>
           </div>
         `
         }
-
-        <div style="display:flex;justify-content:space-between;margin-top:18px;">
-          <button class="btn-ghost" type="button" id="prevQ" ${state.quizIndex === 0 ? "disabled" : ""}>← Previous</button>
-          <button class="btn-primary" type="button" id="nextQ">${state.quizIndex === total - 1 ? "Finish / Back to 1" : "Next →"}</button>
-        </div>
       </div>
     `;
+
+    document.getElementById("qPillar").addEventListener("change", (e) => {
+      state.quizPillar = e.target.value;
+      state.quizIndex = 0;
+      state.flippedCard = false;
+      renderQuiz();
+    });
+    document.getElementById("qLevel").addEventListener("change", (e) => {
+      state.quizLevel = e.target.value;
+      state.quizIndex = 0;
+      state.flippedCard = false;
+      renderQuiz();
+    });
 
     document.getElementById("modeQuiz").addEventListener("click", () => {
       state.quizMode = "quiz";
@@ -1284,41 +1784,43 @@
       renderQuiz();
     });
 
-    if (state.quizMode === "quiz") {
-      el.main.querySelectorAll("[data-opt]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.quizAnswers[state.quizIndex] = Number(btn.dataset.opt);
-          safeStorageSet(STORAGE_KEY_QUIZ, JSON.stringify(state.quizAnswers));
-          renderQuiz();
+    if (current) {
+      if (state.quizMode === "quiz") {
+        el.main.querySelectorAll("[data-opt]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.quizAnswers[current.origIdx] = Number(btn.dataset.opt);
+            safeStorageSet(STORAGE_KEY_QUIZ, JSON.stringify(state.quizAnswers));
+            renderQuiz();
+          });
         });
-      });
-    } else {
-      const card = document.getElementById("flashCard");
-      const flip = () => {
-        state.flippedCard = !state.flippedCard;
-        renderQuiz();
-      };
-      card.addEventListener("click", flip);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          flip();
+      } else {
+        const card = document.getElementById("flashCard");
+        const flip = () => {
+          state.flippedCard = !state.flippedCard;
+          renderQuiz();
+        };
+        card.addEventListener("click", flip);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            flip();
+          }
+        });
+      }
+
+      document.getElementById("prevQ").addEventListener("click", () => {
+        if (state.quizIndex > 0) {
+          state.quizIndex--;
+          state.flippedCard = false;
+          renderQuiz();
         }
       });
-    }
-
-    document.getElementById("prevQ").addEventListener("click", () => {
-      if (state.quizIndex > 0) {
-        state.quizIndex--;
+      document.getElementById("nextQ").addEventListener("click", () => {
+        state.quizIndex = (state.quizIndex + 1) % total;
         state.flippedCard = false;
         renderQuiz();
-      }
-    });
-    document.getElementById("nextQ").addEventListener("click", () => {
-      state.quizIndex = (state.quizIndex + 1) % total;
-      state.flippedCard = false;
-      renderQuiz();
-    });
+      });
+    }
   }
 
   function findClosestHeadingSlug(markdown, matchIndex) {
@@ -1328,26 +1830,62 @@
     return slugifyHeading(headings[headings.length - 1][1].trim());
   }
 
-  // Global Search
+  function cleanSnippet(raw) {
+    return raw
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/\\(\$)/g, "$1")
+      .replace(/[*`#>|]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function highlightQuery(escapedText, rawQuery) {
+    const q = rawQuery.trim();
+    if (!q) return escapedText;
+    const escRx = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return escapedText.replace(new RegExp(`(${escRx})`, "gi"), "<mark>$1</mark>");
+  }
+
+  // Global Search across Sketches, v4 Machines, Modules, and Quiz
   let currentSearchHits = [];
 
   function openSearchHit(hit) {
     el.searchResults.classList.add("hidden");
-    if (hit.kind === "machine") {
+    if (hit.kind === "sketch") {
+      openLightboxByIndex(hit.sketchIdx);
+    } else if (hit.kind === "machine") {
       navigate("v4-finder", { machineQuery: hit.series });
+    } else if (hit.kind === "quiz") {
+      navigate("quiz", { quizPillar: hit.pillar });
     } else {
       navigate("module", { moduleId: hit.id, levelFilter: "all", anchor: hit.anchor });
     }
   }
 
   el.searchInput.addEventListener("input", () => {
-    const q = el.searchInput.value.trim().toLowerCase();
+    const rawQ = el.searchInput.value.trim();
+    const q = rawQ.toLowerCase();
     if (q.length < 2) {
       currentSearchHits = [];
       el.searchResults.classList.add("hidden");
       return;
     }
     const hits = [];
+
+    // 1. Sketches
+    (data.sketches || []).forEach((s, idx) => {
+      if (`${s.pillar} ${s.title} ${s.takeaway}`.toLowerCase().includes(q)) {
+        hits.push({
+          kind: "sketch",
+          sketchIdx: idx,
+          title: `🎨 ${s.title}`,
+          tag: `Sketch · ${s.pillar}`,
+          snippet: s.takeaway
+        });
+      }
+    });
+
+    // 2. v4 Machines
     for (const m of data.machines) {
       const blob = Object.values(m).join(" ").toLowerCase();
       if (blob.includes(q)) {
@@ -1355,46 +1893,66 @@
           kind: "machine",
           series: m.series,
           title: `${m.series} — ${m.category}`,
-          tag: "v4 Finder",
+          tag: "Compute Advisor",
           snippet: `${m.arch} · ${m.maxScale} · ${m.bestFor}`
         });
       }
     }
+
+    // 3. Curriculum modules (first 2 distinct-section matches per module)
     for (const m of curriculum) {
-      const idx = m.markdown.toLowerCase().indexOf(q);
-      if (idx !== -1) {
+      const lower = m.markdown.toLowerCase();
+      let from = 0;
+      let perMod = 0;
+      const seenAnchors = new Set();
+      while (perMod < 2) {
+        const idx = lower.indexOf(q, from);
+        if (idx === -1) break;
+        const anchor = findClosestHeadingSlug(m.markdown, idx);
+        from = idx + Math.max(q.length, 60);
+        if (seenAnchors.has(anchor)) continue;
+        seenAnchors.add(anchor);
         const start = Math.max(0, idx - 45);
-        const snippet = m.markdown
-          .slice(start, start + 150)
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-          .replace(/\\(\$)/g, "$1")
-          .replace(/[*`#>|]/g, "")
-          .replace(/\s+/g, " ")
-          .trim();
         hits.push({
           kind: "module",
           id: m.id,
-          anchor: findClosestHeadingSlug(m.markdown, idx),
+          anchor,
           title: m.title,
           tag: m.badge === "Roadmap" ? "Roadmap" : `Module ${m.badge}`,
-          snippet
+          snippet: cleanSnippet(m.markdown.slice(start, start + 150))
         });
+        perMod++;
       }
     }
-    currentSearchHits = hits.slice(0, 12);
+
+    // 4. Quiz questions
+    for (const qItem of data.quiz || []) {
+      if (`${qItem.q} ${qItem.explain}`.toLowerCase().includes(q)) {
+        hits.push({
+          kind: "quiz",
+          pillar: qItem.module,
+          title: cleanSnippet(qItem.q).slice(0, 82),
+          tag: `Quiz · ${qItem.level}`,
+          snippet: cleanSnippet(qItem.explain).slice(0, 130)
+        });
+        break;
+      }
+    }
+
+    currentSearchHits = hits.slice(0, 14);
 
     if (!currentSearchHits.length) {
-      el.searchResults.innerHTML = `<div class="search-item"><div class="search-item-snippet">No matches found for "${escapeHtml(q)}"</div></div>`;
+      el.searchResults.innerHTML = `<div class="search-item"><div class="search-item-snippet">No matches found for "${escapeHtml(rawQ)}"</div></div>`;
     } else {
       el.searchResults.innerHTML = currentSearchHits
         .map(
           (h, idx) => `
           <div class="search-item" role="option" data-hit-idx="${idx}">
             <div class="search-item-head">
-              <span class="search-item-title">${escapeHtml(h.title)}</span>
+              <span class="search-item-title">${highlightQuery(escapeHtml(h.title), rawQ)}</span>
               <span class="search-item-tag">${escapeHtml(h.tag)}</span>
             </div>
-            <div class="search-item-snippet">...${escapeHtml(h.snippet)}...</div>
+            <div class="search-item-snippet">${highlightQuery(escapeHtml(h.snippet), rawQ)}</div>
           </div>`
         )
         .join("");
@@ -1422,14 +1980,23 @@
     if (!e.target.closest(".topbar-search")) el.searchResults.classList.add("hidden");
   });
 
-  // Brand & Mobile drawer controls
+  // Brand, Mobile drawer & Keyboard shortcuts
   el.brandHome?.addEventListener("click", () => navigate("dashboard"));
   el.menuToggle?.addEventListener("click", () => {
     setMobileMenu(!el.sidebar.classList.contains("open"));
   });
   el.sidebarClose?.addEventListener("click", () => setMobileMenu(false));
   el.sidebarBackdrop?.addEventListener("click", () => setMobileMenu(false));
+
   document.addEventListener("keydown", (e) => {
+    if (!el.lightbox.classList.contains("hidden")) {
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft" && state.lightboxIdx > 0) openLightboxByIndex(state.lightboxIdx - 1);
+      else if (e.key === "ArrowRight" && state.lightboxIdx >= 0 && state.lightboxIdx < (data.sketches || []).length - 1) {
+        openLightboxByIndex(state.lightboxIdx + 1);
+      }
+      return;
+    }
     if (e.key === "Escape") setMobileMenu(false);
   });
 
@@ -1456,6 +2023,7 @@
     renderProgress();
     renderSidebar();
     if (state.view === "dashboard") renderDashboard();
+    else if (state.view === "sketchbook") renderSketchbook();
     else if (state.view === "module") renderModule();
     else if (state.view === "v4-finder") renderV4Finder();
     else if (state.view === "calculator") renderCalculator();

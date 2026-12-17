@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" width="920" height="480" role="img" aria-label="Block (Hyperdisk) vs File (Filestore) vs Object (Cloud Storage)">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="480" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="464" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="213.2" height="25" rx="12.5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#166534">CLOUD STORAGE · SKETCH 1</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">Block (Hyperdisk) vs File (Filestore) vs Object (Cloud Storage)</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Beginners often try to mount Cloud Storage like a local hard drive — knowing the 3 storage types prevents 80% of</text>
+  <text x="24" y="111" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">mistakes.</text>
+  <line x1="24" y1="125" x2="896" y2="125" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="144" width="276" height="240" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="140" width="276" height="240" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><text x="37" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">Block Storage (Hyperdisk / PD)</text><text x="37" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Analogy: Internal laptop SSD</text><text x="37" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Attached to 1 VM (or R/O many)</text><text x="37" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Fixed provisioned GB + IOPS</text><text x="37" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Random byte-level reads/writes</text><text x="37" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- OS boots &amp; live DBs (Postgres)</text><text x="37" y="266.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Not shared over HTTPS to browsers</text>
+<rect x="325" y="144" width="276" height="240" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="322" y="140" width="276" height="240" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><text x="335" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e">File Storage (Filestore / NFS)</text><text x="335" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Analogy: Shared office NAS drive</text><text x="335" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Mounted as /mnt/shared on</text><text x="335" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  many GCE VMs or GKE Pods</text><text x="335" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- POSIX file locks &amp; folders</text><text x="335" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Ideal for CMS, ERP, shared tools</text><text x="335" y="266.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Fixed capacity minimum (expensive)</text>
+<rect x="623" y="144" width="276" height="240" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="620" y="140" width="276" height="240" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><circle cx="638" cy="158" r="10.5" fill="#16a34a" /><text x="638" y="162" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">★</text><text x="655" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">Object Storage (Cloud Storage)</text><text x="633" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Analogy: Infinite valet warehouse</text><text x="633" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Global URL: gs://bucket/obj</text><text x="633" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Scales 1 byte -&gt; Exabytes auto</text><text x="633" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- 11 nines (99.999999999%) durability</text><text x="633" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Accessed via HTTPS REST / gRPC</text><text x="633" y="266.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Immutable objects (overwrite whole)</text>
+
+    <rect x="24" y="396" width="872" height="72" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6" />
+    <rect x="24" y="396" width="7" height="72" rx="3" fill="#16a34a" />
+    <text x="42" y="417" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#166534">GCS Foundation of GCP: Strong Global Consistency</text>
+    <text x="42" y="435" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Unlike older object stores with eventual consistency delays, GCS guarantees immediate read-after-write consistency globally</text>
+    <text x="42" y="451" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">for creates, overwrites, deletes, and IAM.</text>
+  
+</svg>

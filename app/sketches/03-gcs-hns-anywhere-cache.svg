@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" width="920" height="480" role="img" aria-label="High-Performance GCS: Hierarchical Namespace (HNS) &amp; Anywhere Cache">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="480" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="464" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="213.2" height="25" rx="12.5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#166534">CLOUD STORAGE · SKETCH 3</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">High-Performance GCS: Hierarchical Namespace (HNS) &amp; Anywhere Cache</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Two essential switches when feeding 10-100+ GCE/GKE/Vertex AI GPU nodes from Cloud Storage.</text>
+  <line x1="24" y1="108" x2="896" y2="108" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="132" width="424" height="248" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="128" width="424" height="248" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" /><text x="37" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#115e59">Flat Namespace vs Hierarchical Namespace (HNS)</text><text x="37" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">Default Flat Namespace:</text><text x="37" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  '2026/12/a.parquet' is just a string name!</text><text x="37" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Renaming a 1M-file folder = 1M slow copy+deletes</text><text x="37" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="37" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#115e59">With --enable-hierarchical-namespace:</text><text x="37" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Real directory objects + atomic instant mv/rename!</text><text x="37" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Higher QPS limits for Spark, Dataflow &amp; AI Lakes.</text><text x="37" y="287.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  (Must be enabled at bucket creation time!)</text>
+<rect x="475" y="132" width="424" height="248" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="128" width="424" height="248" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><circle cx="490" cy="146" r="10.5" fill="#2563eb" /><text x="490" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">★</text><text x="507" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">Anywhere Cache (Zonal SSD Read Cache)</text><text x="485" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Problem: 50 GPU nodes reading the same 2 TB</text><text x="485" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">dataset repeatedly hits distant regional storage.</text><text x="485" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="485" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Solution: Zonal NVMe SSD cache near your VMs/Pods!</text><text x="485" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  [50 GPU Nodes] &lt;== ultra-fast == [Anywhere Cache]</text><text x="485" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">                                      |</text><text x="485" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">                            [GCS Regional Bucket]</text><text x="485" y="287.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Cuts latency up to 70% &amp; skips repeat egress!</text>
+
+    <rect x="24" y="394" width="872" height="72" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6" />
+    <rect x="24" y="394" width="7" height="72" rx="3" fill="#16a34a" />
+    <text x="42" y="415" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#166534">Bonus Speed Tools: Parallel Composite Uploads + gcsfuse</text>
+    <text x="42" y="433" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">`gcloud storage cp` splits huge checkpoints into parallel chunks automatically. `gcsfuse` mounts buckets as `/mnt/gcs` on</text>
+    <text x="42" y="449" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">GCE/GKE/Vertex AI for legacy scripts.</text>
+  
+</svg>

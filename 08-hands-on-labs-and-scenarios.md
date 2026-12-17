@@ -1,17 +1,16 @@
-# 08 — Hands-On Labs & Architect Case Studies
+# 08 — 5-Pillar Hands-On Labs & Architect Case Studies
 
-> **Goal of this module:** Turn theory into muscle memory! Run 4 practical CLI/Python labs designed to stay inside Free Tier or cost just pennies (with full cleanup scripts!), then test your mastery on 5 real-world Staff Cloud Architect design scenarios.
+> **Goal of this module:** Practice every one of the 5 pillars (**Compute Engine, Kubernetes/GKE, Cloud Storage, BigQuery, Vertex AI**) with safe, low/zero-cost CLI & Python labs (complete with cleanup commands!), then challenge yourself on **5 interactive Staff Cloud Architect design scenarios**.
 
 [← Previous: Master Cheatsheet](./07-master-cheatsheet.md) | [Back to Roadmap](./README.md)
 
 ---
 
 ## Prerequisites for Labs
-1. A Google Cloud Project with Billing enabled (new accounts receive \$300 free credits for 90 days; set a **Billing Budget Alert** at \$5 and \$20 first!).
-2. Either **Google Cloud Shell** (built right into the top-right of Cloud Console — pre-installed with `gcloud`, `bq`, Python!) or local `gcloud` CLI.
+1. A Google Cloud Project with Billing enabled (set a **Billing Budget Alert** at \$5 and \$20 first!).
+2. **Google Cloud Shell** (pre-installed with `gcloud`, `kubectl`, `bq`, Python!) or local `gcloud` CLI.
 
 ```bash
-# Set your project ID once
 export PROJECT_ID="your-gcp-project-id"
 export REGION="us-central1"
 export ZONE="us-central1-a"
@@ -20,9 +19,9 @@ gcloud config set project "$PROJECT_ID"
 
 ---
 
-## Lab 1: Provision a Private `N4` VM + Hyperdisk + IAP SSH (Zero Public IP)
+## Lab 1 (Compute Engine): Private `N4` VM + Hyperdisk + IAP SSH
 
-**What you'll learn:** How real production VMs are deployed without exposing SSH port 22 to the public internet. *(Est. cost: < \$0.05 if deleted right after lab.)*
+**What you'll learn:** Provisioning a modern 4-series VM with Hyperdisk Balanced and connecting securely with zero public IP. *(Est. cost: < \$0.05 if cleaned up after lab.)*
 
 ```bash
 # 1. Enable Compute & IAP APIs
@@ -30,13 +29,9 @@ gcloud services enable compute.googleapis.com iap.googleapis.com
 
 # 2. Allow IAP SSH proxy IP range (35.235.240.0/20) to reach port 22 privately
 gcloud compute firewall-rules create allow-ssh-from-iap \
-  --network=default \
-  --direction=INGRESS \
-  --action=ALLOW \
-  --rules=tcp:22 \
-  --source-ranges=35.235.240.0/20
+  --network=default --direction=INGRESS --action=ALLOW --rules=tcp:22 --source-ranges=35.235.240.0/20
 
-# 3. Launch a private n4-standard-2 VM with Hyperdisk Balanced & no external IP
+# 3. Launch a private n4-standard-2 VM with Hyperdisk Balanced & zero public IP
 gcloud compute instances create lab-n4-vm \
   --zone="$ZONE" \
   --machine-type=n4-standard-2 \
@@ -44,7 +39,7 @@ gcloud compute instances create lab-n4-vm \
   --no-address \
   --shielded-secure-boot
 
-# 4. SSH in securely without a public IP!
+# 4. SSH in securely without any public IP!
 gcloud compute ssh lab-n4-vm --zone="$ZONE" --tunnel-through-iap --command="lscpu | head -n 15 && free -h"
 
 # 5. CLEANUP (Stop billing immediately!)
@@ -54,9 +49,37 @@ gcloud compute firewall-rules delete allow-ssh-from-iap --quiet
 
 ---
 
-## Lab 2: Secure Cloud Storage Bucket + Lifecycle + Autoclass
+## Lab 2 (Kubernetes / GKE): Autopilot Cluster + Deployment + Service + HPA
 
-**What you'll learn:** Enforcing UBLA, uploading files via `gcloud storage`, inspecting storage footprint, and cleaning up. *(Est. cost: \$0.00 within Free Tier.)*
+**What you'll learn:** Launching a zero-ops GKE Autopilot cluster, deploying a containerized app, scaling it with HPA, and cleaning up. *(Est. cost: < \$0.15 if deleted right after lab; 1st Autopilot cluster waives \$0.10/hr fee.)*
+
+```bash
+# 1. Enable Kubernetes Engine API & create a GKE Autopilot cluster
+gcloud services enable container.googleapis.com
+gcloud container clusters create-auto lab-gke-autopilot --region="$REGION"
+
+# 2. Connect kubectl to your cluster
+gcloud container clusters get-credentials lab-gke-autopilot --region="$REGION"
+
+# 3. Deploy NGINX, expose via ClusterIP, and attach an HPA autoscaler
+kubectl create deployment web-demo --image=nginx:alpine --replicas=2
+kubectl set resources deployment/web-demo --requests=cpu=100m,memory=128Mi --limits=cpu=250m,memory=256Mi
+kubectl expose deployment web-demo --port=80 --target-port=80 --type=ClusterIP
+kubectl autoscale deployment web-demo --min=2 --max=6 --cpu-percent=70
+
+# 4. Watch Autopilot provision capacity and verify Pods + HPA
+kubectl get pods -w
+kubectl get hpa web-demo
+
+# 5. CLEANUP (Stop Pod billing immediately!)
+gcloud container clusters delete lab-gke-autopilot --region="$REGION" --quiet
+```
+
+---
+
+## Lab 3 (Cloud Storage): Secure Bucket + UBLA + Autoclass
+
+**What you'll learn:** Enforcing UBLA, enabling Autoclass, uploading via `gcloud storage`, inspecting metadata, and cleaning up. *(Est. cost: \$0.00 inside Free Tier.)*
 
 ```bash
 export BUCKET_NAME="${PROJECT_ID}-lab-storage-$(date +%s)"
@@ -68,31 +91,27 @@ gcloud storage buckets create "gs://${BUCKET_NAME}" \
   --uniform-bucket-level-access \
   --enable-autoclass
 
-# 2. Create sample files and upload in parallel
+# 2. Upload sample file in parallel & inspect metadata
 mkdir -p /tmp/gcs_lab && echo '{"event":"signup","plan":"pro"}' > /tmp/gcs_lab/sample.json
 gcloud storage cp -r /tmp/gcs_lab/* "gs://${BUCKET_NAME}/raw/"
-
-# 3. Inspect object metadata & storage class
 gcloud storage ls -L "gs://${BUCKET_NAME}/raw/sample.json"
 
-# 4. CLEANUP
+# 3. CLEANUP
 gcloud storage rm -r "gs://${BUCKET_NAME}"
 rm -rf /tmp/gcs_lab
 ```
 
 ---
 
-## Lab 3: BigQuery Partitioning, Clustering, Dry-Run & Time Travel
+## Lab 4 (BigQuery): Partitioning, Clustering, Dry-Run & Time Travel
 
-**What you'll learn:** Prove to yourself how partitioning slashes scanned bytes, and rescue accidentally deleted rows using Time Travel! *(Est. cost: \$0.00 — stays well inside 1 TiB/mo Free Tier.)*
+**What you'll learn:** Prove how Partitioning cuts scanned bytes, and rescue accidentally deleted rows with Time Travel! *(Est. cost: \$0.00 inside 1 TiB/mo Free Tier.)*
 
 ```bash
 gcloud services enable bigquery.googleapis.com
 
-# 1. Create dataset
+# 1. Create dataset & Partitioned + Clustered table
 bq mk --dataset --location=US "${PROJECT_ID}:lab_analytics"
-
-# 2. Create a Partitioned + Clustered table and insert 2 days of sample rows
 bq query --use_legacy_sql=false "
 CREATE OR REPLACE TABLE \`${PROJECT_ID}.lab_analytics.orders\` (
   order_id STRING,
@@ -110,26 +129,25 @@ INSERT INTO \`${PROJECT_ID}.lab_analytics.orders\` VALUES
   ('o3', '2026-12-02', 'US', 120.00);
 "
 
-# 3. Dry-run a query to inspect bytes scanned BEFORE paying
+# 2. Dry-run query before paying
 bq query --use_legacy_sql=false --dry_run \
   "SELECT country, SUM(amount) FROM \`${PROJECT_ID}.lab_analytics.orders\` WHERE order_date = '2026-12-01' GROUP BY 1"
 
-# 4. Simulate accidental delete & recover with Time Travel!
+# 3. Delete rows & recover using Time Travel!
 bq query --use_legacy_sql=false \
   "DELETE FROM \`${PROJECT_ID}.lab_analytics.orders\` WHERE order_date = '2026-12-01';"
-
 bq query --use_legacy_sql=false \
   "SELECT * FROM \`${PROJECT_ID}.lab_analytics.orders\` FOR SYSTEM_TIME AS OF TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 15 SECOND) WHERE order_date >= '2026-12-01';"
 
-# 5. CLEANUP
+# 4. CLEANUP
 bq rm -r -f -d "${PROJECT_ID}:lab_analytics"
 ```
 
 ---
 
-## Lab 4: Vertex AI Gemini Structured Output via Python
+## Lab 5 (Vertex AI): Gemini Structured Output & Embeddings via Python
 
-**What you'll learn:** Call Gemini via Vertex AI using Application Default Credentials (zero API keys) and enforce strict JSON output. *(Est. cost: < \$0.01.)*
+**What you'll learn:** Call Gemini via Vertex AI using ADC (zero API keys) and enforce strict Pydantic JSON output. *(Est. cost: < \$0.01.)*
 
 ```bash
 gcloud services enable aiplatform.googleapis.com
@@ -150,14 +168,14 @@ client = genai.Client(
 )
 
 class ArchitectureChoice(BaseModel):
-    compute_service: str
-    storage_service: str
-    analytics_service: str
+    compute_pillar: str
+    storage_pillar: str
+    analytics_pillar: str
     why: str
 
 res = client.models.generate_content(
     model="gemini-2.5-flash",
-    contents="We need a serverless REST API storing uploaded PDFs and analyzing usage logs.",
+    contents="We run containerized microservices storing PDFs and analyzing usage logs.",
     config=types.GenerateContentConfig(
         response_mime_type="application/json",
         response_schema=ArchitectureChoice,
@@ -169,43 +187,67 @@ print(res.text)
 
 ---
 
-## 5 Real-World Architect Case Studies
+## 5 Real-World Architect Case Studies (Interactive Challenges)
 
-Try designing each one yourself before reading the Expert Solution!
+Design your own **5-Pillar Architecture** first, then expand each solution to check your design!
 
-### Case Study 1: The Spiky E-Commerce Startup
-- **Problem:** A startup runs a containerized Python API with 0 users from 1 AM–7 AM and 20,000 requests/min during flash sales, plus stores 5 TB of product images.
-- **Expert GCP Architecture:**
-  - **Cloud Run** (scales 0 → N automatically) instead of 24/7 Compute Engine VMs.
-  - **Cloud Storage (`Standard`) + Cloud CDN** for product images (cuts egress bills dramatically).
-  - **Cloud SQL (Postgres)** for live orders + streaming CDC/events into **BigQuery On-Demand** for analytics.
+### Case Study 1: Spiky Containerized E-Commerce Platform + Media Assets
+- **Problem:** A retail startup runs 12 Dockerized microservices (Node/Go) with 5× flash-sale traffic bursts, stores 10 TB of product images uploaded by sellers, and analyzes daily order funnels.
+
+<details>
+<summary>Reveal Expert 5-Pillar Solution</summary>
+
+- **Kubernetes (`GKE Autopilot`):** Containerized microservices with **HPA** + **Gateway API (Container-Native NEGs)** + **Spot Pods** for async workers; **Workload Identity** so Pods never touch JSON keys.
+- **Cloud Storage (`GCS Standard` + Cloud CDN + Signed URLs):** Sellers upload images directly to GCS via 15-min **Signed URLs** (zero API bandwidth bottleneck!), served globally via Cloud CDN.
+- **BigQuery (`On-Demand`):** Order events loaded via **Storage Write API** into a **Partitioned + Clustered** table for near-real-time funnel analytics.
+
+</details>
 
 ### Case Study 2: Migrating a Legacy 12 TB SAP HANA ERP
-- **Problem:** Needs 12 TB of RAM in a single vertical node with ultra-high disk IOPS and predictable 3-year costs.
-- **Expert GCP Architecture:**
-  - **Compute Engine `X4`** (supports 6–32 TB RAM!) + **Hyperdisk Extreme** (decoupled massive IOPS) + **3-Year Resource CUD** (~55%+ savings).
-  - Automated snapshots to **GCS Nearline** + cross-region backup to **GCS Coldline/Archive**.
+- **Problem:** Enterprise ERP requires 12 TB of RAM in a single non-sharded node, massive disk IOPS, zero public internet exposure, and predictable 3-year costs.
+
+<details>
+<summary>Reveal Expert 5-Pillar Solution</summary>
+
+- **Compute Engine (`X4` + `Hyperdisk Extreme` + `3-Year Resource CUD`):** `X4` scales 6–32 TB RAM, **Hyperdisk Extreme** delivers decoupled massive IOPS, and a 3-year Resource CUD cuts bills ~55%+. Admins connect via **IAP (`--tunnel-through-iap`)** with zero public IPs.
+- **Cloud Storage (`Nearline` + `Archive`):** Automated backups & snapshots archived safely with **UBLA** and **Bucket Lock**.
+
+</details>
 
 ### Case Study 3: Petabyte Analytics Team Burning \$15,000/mo on BigQuery
-- **Problem:** 300 analysts run Looker dashboards all day on a 400 TB table; On-Demand bills exploded.
-- **Expert GCP Architecture:**
-  1. Partition all large tables by `DATE` (`require_partition_filter = TRUE`) + `CLUSTER BY` top filter columns.
-  2. Create **Materialized Views** for dashboard KPIs + enable **BI Engine** for sub-second cache hits.
-  3. Switch compute from On-Demand to **BigQuery Enterprise Edition** (baseline slots + autoscaling slots + 1-yr/3-yr slot commitment).
-  4. Check `INFORMATION_SCHEMA.TABLE_STORAGE` and switch compressed datasets to **Physical Storage Billing**.
+- **Problem:** 300 analysts run BI dashboards all day over a 400 TB unpartitioned JSON events table using `SELECT *`, causing runaway On-Demand bills.
 
-### Case Study 4: Enterprise Private Document Q&A (RAG) for 50,000 PDFs
-- **Problem:** Legal team wants an AI chatbot over 50,000 confidential contracts stored in Google Cloud, with strict zero-training guarantees and citations.
-- **Expert GCP Architecture:**
-  - Store PDFs in **GCS (`us-central1`, UBLA + CMEK)**.
-  - Use **Vertex AI Search / Grounding** (fast turnkey hybrid search + ACL enforcement + citations) OR chunk + embed with `text-embedding-005` into **Vertex AI Vector Search** / **BigQuery Vector Search**.
-  - Serve answers with **Gemini Flash + Context Caching** inside **VPC Service Controls** (zero data retention guarantee).
+<details>
+<summary>Reveal Expert 5-Pillar Solution</summary>
 
-### Case Study 5: Training a Custom Vision/LLM Model on Budget
-- **Problem:** ML team wants to fine-tune an open-weights 8B model on 2 TB of images/text stored in GCS without paying \$10,000 in idle GPU bills.
-- **Expert GCP Architecture:**
-  - Enable **Hierarchical Namespace (HNS) + Anywhere Cache** on the GCS `us-central1` training bucket (fast local SSD reads, zero remote egress).
-  - Run **Vertex AI Custom Training** using **Spot VMs** (60–70% cheaper) saving checkpoints to GCS every 15 minutes.
-  - Deploy model behind **Vertex AI Endpoints** on cost-efficient **NVIDIA L4** or **TPU v5e/v6e** with autoscaling, or run offline **Batch Prediction** if real-time latency isn't required.
+- **BigQuery Schema & Caching:** Partition by `DATE` (`require_partition_filter = TRUE`), `CLUSTER BY` top dashboard columns, replace repeated KPI scans with **Materialized Views + BI Engine**, and denormalize child events into `ARRAY<STRUCT>`.
+- **BigQuery Pricing Levers:** Switch from On-Demand to **BigQuery Enterprise Edition** (baseline + autoscaling slots with 1-yr/3-yr CUD), verify compression in `INFORMATION_SCHEMA.TABLE_STORAGE`, and switch to **Physical Storage Billing**.
+- **Cloud Storage (`BigLake`):** Keep cold raw Parquet/Iceberg history in **GCS Regional Coldline** queried seamlessly via BigLake when needed.
+
+</details>
+
+### Case Study 4: Enterprise Private Document Q&A (RAG) for 50,000 Confidential PDFs
+- **Problem:** Legal team wants an AI assistant over 50,000 confidential contracts with strict zero-training guarantees, ACL access enforcement, and page citations.
+
+<details>
+<summary>Reveal Expert 5-Pillar Solution</summary>
+
+- **Cloud Storage (`us-central1`, UBLA + PAP + CMEK):** Stores raw PDFs inside the same region as compute.
+- **Vertex AI (`Vertex AI Search / Grounding` + `Gemini Flash` + `Context Caching`):** Turnkey hybrid semantic + keyword search with document-level ACLs and citations, wrapped inside **VPC Service Controls** (zero data retention guarantee).
+- **Kubernetes (`GKE Autopilot`):** Hosts the internal React/FastAPI portal using **Workload Identity** + Private Internal Load Balancer.
+
+</details>
+
+### Case Study 5: Training & Serving a Custom Open-Weights LLM on Budget
+- **Problem:** ML team wants to fine-tune an open-weights 8B model on 2 TB of training shards in GCS and serve low-latency inference without wasting \$10,000/mo on idle GPUs.
+
+<details>
+<summary>Reveal Expert 5-Pillar Solution</summary>
+
+- **Cloud Storage (`HNS + Anywhere Cache`):** Regional bucket with **Hierarchical Namespace** for fast shard ops and **Anywhere Cache** (local NVMe SSD cache) eliminating repeated GPU data-loading bottlenecks.
+- **Vertex AI (`Custom Training on Spot GPUs` + `GCS Checkpointing`):** Cuts training GPU costs 60–70% while surviving Spot preemptions every 15 minutes.
+- **Kubernetes (`GKE Standard` GPU Pool + `gcsfuse` CSI) or `Vertex AI Endpoints`:** Serves `vLLM` on cost-effective **NVIDIA L4** / **TPU v5e** autoscaling nodes streaming weights directly from GCS Anywhere Cache!
+
+</details>
 
 [← Previous: Master Cheatsheet](./07-master-cheatsheet.md) | [Back to Roadmap](./README.md)

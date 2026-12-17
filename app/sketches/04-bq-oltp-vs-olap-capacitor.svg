@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 485" width="920" height="485" role="img" aria-label="Why BigQuery Is Fast &amp; Cheap: Row (OLTP) vs Columnar Capacitor (OLAP)">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="485" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="469" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="174.2" height="25" rx="12.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">BIGQUERY · SKETCH 1</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">Why BigQuery Is Fast &amp; Cheap: Row (OLTP) vs Columnar Capacitor (OLAP)</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Operational DBs store rows together for instant order lookups; BigQuery stores each column together to skip unread</text>
+  <text x="24" y="111" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">columns.</text>
+  <line x1="24" y1="125" x2="896" y2="125" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="144" width="414" height="246" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="140" width="414" height="246" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" /><text x="37" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e293b">Row-Oriented OLTP (Postgres / Cloud SQL)</text><text x="37" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Great for: 'Find order #99412 &amp; update stock'</text><text x="37" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Disk layout:</text><text x="37" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">[id=1, name='Ana', country='US', price=49, ...100 cols]</text><text x="37" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">[id=2, name='Bob', country='IN', price=85, ...100 cols]</text><text x="37" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="37" y="266.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e293b">Analytics Problem: To run SUM(price) by country,</text><text x="37" y="283" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">it must read ALL 100 columns off disk for 50B rows!</text>
+<rect x="465" y="144" width="434" height="246" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="462" y="140" width="434" height="246" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><circle cx="480" cy="158" r="10.5" fill="#d97706" /><text x="480" y="162" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">★</text><text x="497" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e">Columnar Capacitor (Google BigQuery)</text><text x="475" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Great for: 'SUM(price) across 50 billion rows'</text><text x="475" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Disk layout (each column compressed separately):</text><text x="475" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Col 1 (id):      [1, 2, 3, 4 ...]</text><text x="475" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Col 3 (country): ['US', 'US', 'IN' ...] (tiny RLE!)</text><text x="475" y="250" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Col 4 (price):   [49, 20, 85 ...]</text><text x="475" y="266.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Query: SELECT country, SUM(price)</text><text x="475" y="283" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">BigQuery skips 98 unused columns = 98% less cost!</text>
+
+    <rect x="24" y="404" width="872" height="72" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6" />
+    <rect x="24" y="404" width="7" height="72" rx="3" fill="#dc2626" />
+    <text x="42" y="425" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#991b1b">The #1 Beginner Cost Trap: SELECT * ... LIMIT 5</text>
+    <text x="42" y="443" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Running `SELECT * FROM table LIMIT 5` still scans ALL columns on On-Demand ($6.25/TiB)! Use Table Preview (free) or list only</text>
+    <text x="42" y="459" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">the exact columns you need.</text>
+  
+</svg>

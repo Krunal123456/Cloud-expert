@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 495" width="920" height="495" role="img" aria-label="Custom MLOps Sketch: Stopping Training-Serving Skew &amp; GPU Cost Traps">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="495" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="479" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="182" height="25" rx="12.5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#9f1239">VERTEX AI · SKETCH 4</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">Custom MLOps Sketch: Stopping Training-Serving Skew &amp; GPU Cost Traps</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">How Vertex AI Feature Store, Spot Checkpointing, and Canary Endpoints keep custom PyTorch/XGBoost models accurate and</text>
+  <text x="24" y="111" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">affordable.</text>
+  <line x1="24" y1="125" x2="896" y2="125" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="144" width="424" height="134" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="140" width="424" height="134" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><text x="37" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">1. Feature Store Fixes Training-Serving Skew</text><text x="37" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Without it: SQL computes 'avg_7d_spend' one way for</text><text x="37" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">training, Python computes it slightly differently live!</text><text x="37" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Feature Store computes ONCE in BigQuery -&gt; serves</text><text x="37" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">identically to batch training &amp; &lt;10ms online endpoints!</text>
+<rect x="475" y="144" width="424" height="134" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="140" width="424" height="134" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><text x="485" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">2. Spot GPU/TPU Training + GCS Checkpoints</text><text x="485" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Renting A4 (B200) or TPU v5e/v6e on Spot saves 60-70%!</text><text x="485" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Save model checkpoints to GCS (with Anywhere Cache)</text><text x="485" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">every 15 min -&gt; if preempted, Vertex AI resumes from</text><text x="485" y="233.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">the last checkpoint instead of restarting at epoch 0!</text>
+<rect x="27" y="294" width="424" height="110" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="290" width="424" height="110" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><text x="37" y="314" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">3. Pipelines + Model Registry + Canary Deploy</text><text x="37" y="334" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Kubeflow Pipelines track lineage (dataset + git SHA).</text><text x="37" y="350.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Model Endpoints split live traffic (95% v1 / 5% v2) and</text><text x="37" y="367" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">alert on feature drift before accuracy silently drops!</text>
+<rect x="475" y="294" width="424" height="110" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="290" width="424" height="110" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2" /><text x="485" y="314" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#991b1b">4. Top Idle Cost Traps to Eliminate</text><text x="485" y="334" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Workbench GPUs left on overnight -&gt; Set 60m Idle Stop!</text><text x="485" y="350.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Unused Endpoints / Vector Search nodes -&gt; Undeploy!</text><text x="485" y="367" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Tabular classification -&gt; Try BQML before heavy AutoML!</text>
+
+    <rect x="24" y="416" width="872" height="72" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6" />
+    <rect x="24" y="416" width="7" height="72" rx="3" fill="#0d9488" />
+    <text x="42" y="437" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#115e59">Modern SDK Rule: Use `google-genai` with Application Default Credentials (ADC)</text>
+    <text x="42" y="455" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Never embed API keys in production code — initialize `genai.Client(vertexai=True, project=..., location=...)` using IAM</text>
+    <text x="42" y="471" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Workload/Service Account ADC.</text>
+  
+</svg>

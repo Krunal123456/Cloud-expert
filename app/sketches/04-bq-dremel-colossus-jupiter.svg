@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 495" width="920" height="495" role="img" aria-label="Inside BigQuery: Separated Compute &amp; Storage Over Petabit Fiber">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="495" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="479" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="174.2" height="25" rx="12.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">BIGQUERY · SKETCH 2</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">Inside BigQuery: Separated Compute &amp; Storage Over Petabit Fiber</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">BigQuery scales from 0 to thousands of CPUs in milliseconds because Dremel compute slots sit separate from Colossus</text>
+  <text x="24" y="111" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">disks.</text>
+  <line x1="24" y1="125" x2="896" y2="125" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="148" width="174" height="110" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="144" width="174" height="110" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" /><text x="111" y="168" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e293b" text-anchor="middle">Your SQL Query</text><text x="111" y="188" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">SELECT country,</text><text x="111" y="204.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">SUM(price)...</text><text x="111" y="221" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155" text-anchor="middle">(GoogleSQL)</text>
+<line x1="198" y1="199" x2="250" y2="199" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-amber)" /><rect x="197.5" y="180" width="53" height="18" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="1.2" /><text x="224" y="193" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#d97706" text-anchor="middle">Submit</text>
+<rect x="255" y="140" width="312" height="166" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="252" y="136" width="312" height="166" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><text x="265" y="160" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e">Dremel Execution Tree (Compute)</text><text x="265" y="180" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Root Node: Final aggregation</text><text x="265" y="196.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">    ^      ^</text><text x="265" y="213" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Mixers: Combine partial sums</text><text x="265" y="229.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  ^    ^    ^</text><text x="265" y="246" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Leaf Slots: Scan &amp; filter columns</text><text x="265" y="262.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">(100s-2,000+ parallel workers!)</text>
+<rect x="255" y="328" width="312" height="82" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="252" y="324" width="312" height="82" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><text x="265" y="348" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">Borg Cluster Manager</text><text x="265" y="368" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Hands out temporary Slots (vCPU + RAM)</text><text x="265" y="384.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">for 3 seconds, then reclaims them!</text><text x="265" y="401" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">On-Demand idle cost = $0</text>
+<line x1="408" y1="324" x2="408" y2="304" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arrow-indigo)" /><rect x="416.75" y="303" width="98.5" height="18" rx="9" fill="#ffffff" stroke="#6d28d9" stroke-width="1.2" /><text x="466" y="316" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#6d28d9" text-anchor="middle">Assigns Slots</text>
+<line x1="564" y1="199" x2="646" y2="199" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-blue)" /><rect x="549.25" y="180" width="111.5" height="18" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.2" /><text x="605" y="193" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb" text-anchor="middle">Jupiter 1+ Tbps</text>
+<rect x="651" y="140" width="248" height="270" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="648" y="136" width="248" height="270" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><text x="661" y="160" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">Colossus Storage</text><text x="661" y="180" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Google's distributed filesystem</text><text x="661" y="196.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Stores Capacitor columnar</text><text x="661" y="213" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">files redundantly across</text><text x="661" y="229.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">failure domains.</text><text x="661" y="246" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155"></text><text x="661" y="262.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">BigLake / Omni Extension:</text><text x="661" y="279" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Dremel can also query</text><text x="661" y="295.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Iceberg &amp; Parquet directly</text><text x="661" y="312" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">inside Cloud Storage (GCS),</text><text x="661" y="328.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">AWS S3, or Azure Blob!</text>
+
+    <rect x="24" y="422" width="872" height="72" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" />
+    <rect x="24" y="422" width="7" height="72" rx="3" fill="#d97706" />
+    <text x="42" y="443" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#92400e">Batch Load vs Streaming Ingestion</text>
+    <text x="42" y="461" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Loading Parquet/CSV/Avro from GCS (`bq load`) is FREE! Real-time row streaming uses Storage Write API (first 2 TB/month free,</text>
+    <text x="42" y="477" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">exactly-once gRPC).</text>
+  
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 505" width="920" height="505" role="img" aria-label="GKE Autopilot vs GKE Standard (Plus GPU/TPU AI Workloads)">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="505" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="489" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="236.6" height="25" rx="12.5" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#5b21b6">KUBERNETES (GKE) · SKETCH 5</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">GKE Autopilot vs GKE Standard (Plus GPU/TPU AI Workloads)</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Choose Autopilot for zero-node-ops serverless Kubernetes, or Standard when you need deep node and hardware control.</text>
+  <line x1="24" y1="108" x2="896" y2="108" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="132" width="424" height="276" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="128" width="424" height="276" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><circle cx="42" cy="146" r="10.5" fill="#6d28d9" /><text x="42" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">A</text><text x="59" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">GKE Autopilot (Recommended Default)</text><text x="37" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Billing: Per Pod CPU + RAM + Ephemeral Storage</text><text x="37" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  (Unallocated node slack = $0 wasted!)</text><text x="37" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Node Ops: 100% Google-managed, auto-provisioned,</text><text x="37" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Shielded, CIS-hardened, auto-upgraded</text><text x="37" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Supports: Spot Pods, GPU Pods (L4/A100/H100),</text><text x="37" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  Workload Identity, Dataplane V2</text><text x="37" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Trade-off: Strict security guardrails (no privileged</text><text x="37" y="287.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  root host access / custom kernel modules)</text><text x="37" y="304" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#5b21b6">Ideal for: 90% of microservices, APIs &amp; batch jobs</text>
+<rect x="475" y="132" width="424" height="276" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="128" width="424" height="276" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2" /><circle cx="490" cy="146" r="10.5" fill="#2563eb" /><text x="490" y="150" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">S</text><text x="507" y="152" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#1e40af">GKE Standard (Full Node Control)</text><text x="485" y="172" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Billing: Per GCE VM Node-hour (even if empty!)</text><text x="485" y="188.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Node Pools: Pick exact N4, C4A (Axion ARM),</text><text x="485" y="205" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  C4D, A4 (Blackwell B200), or Cloud TPU slices</text><text x="485" y="221.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Supports: Custom DaemonSets, privileged host</text><text x="485" y="238" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  toggles, custom sysctls, bare-metal tuning</text><text x="485" y="254.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Power Features: Multi-cluster Ingress, Ray on GKE,</text><text x="485" y="271" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">  vLLM + gcsfuse model loading from Anywhere Cache</text><text x="485" y="287.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Trade-off: You manage node pool sizing &amp; bin-packing</text><text x="485" y="304" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#1e40af">Ideal for: Giant AI clusters, platform teams, custom OS</text>
+
+    <rect x="24" y="420" width="872" height="72" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6" />
+    <rect x="24" y="420" width="7" height="72" rx="3" fill="#16a34a" />
+    <text x="42" y="441" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#166534">Zero-Secrets Golden Rule: Workload Identity Federation for GKE</text>
+    <text x="42" y="459" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Never store GCP JSON service account keys in Kubernetes Secrets! Bind a K8s ServiceAccount directly to a GCP IAM</text>
+    <text x="42" y="475" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">ServiceAccount so Pods receive short-lived tokens automatically.</text>
+  
+</svg>

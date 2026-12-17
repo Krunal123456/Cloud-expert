@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GCP Mastery Studio — Noob to Expert</title>
-  <meta name="description" content="Interactive Google Cloud Platform Mastery Studio — Compute Engine v4 machines, Cloud Storage, BigQuery, Vertex AI, Multi-Cloud Cost Calculator, CLI Builder, and Mastery Quiz." />
-  <meta property="og:title" content="GCP Mastery Studio — Noob to Expert" />
-  <meta property="og:description" content="Interactive Google Cloud curriculum, v4 Machine Finder, Multi-Cloud TCO Cost Calculator, CLI Command Builder, and Mastery Quiz." />
+  <title>GCP 5-Pillar Mastery Studio — Compute Engine, Kubernetes, Cloud Storage, BigQuery, Vertex AI</title>
+  <meta name="description" content="Visual sketch-guided Google Cloud Mastery Studio focused on Compute Engine v4, Kubernetes (GKE), Cloud Storage, BigQuery, and Vertex AI." />
+  <meta property="og:title" content="GCP 5-Pillar Mastery Studio" />
+  <meta property="og:description" content="22 whiteboard sketches, interactive Compute & GKE Advisor, 5-Pillar Multi-Cloud Cost Calculator, CLI/YAML Builder, and 30-Question Quiz." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='10' r='6' fill='%234285f4'/%3E%3Ccircle cx='22' cy='10' r='6' fill='%23ea4335'/%3E%3Ccircle cx='10' cy='22' r='6' fill='%23fbbc04'/%3E%3Ccircle cx='22' cy='22' r='6' fill='%2334a853'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
@@ -17,7 +17,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <button id="menuToggle" class="btn-ghost menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">☰</button>
-        <button id="brandHome" class="brand" type="button" aria-label="Go to Home & Learning Path">
+        <button id="brandHome" class="brand" type="button" aria-label="Go to Home & 5-Pillar Path">
           <div class="brand-logo" aria-hidden="true">
             <span class="dot blue"></span>
             <span class="dot red"></span>
@@ -25,14 +25,14 @@
             <span class="dot green"></span>
           </div>
           <div class="brand-copy">
-            <div class="brand-title">GCP Mastery Studio</div>
-            <div class="brand-sub">Noob → Expert Interactive Platform</div>
+            <div class="brand-title">GCP 5-Pillar Mastery Studio</div>
+            <div class="brand-sub">GCE · Kubernetes · GCS · BigQuery · Vertex AI</div>
           </div>
         </button>
       </div>
 
       <div class="topbar-search">
-        <input id="globalSearch" type="search" placeholder="Search curriculum or v4 machines (e.g. serverless, N4, C4A, Hyperdisk, Slots, RAG)..." autocomplete="off" aria-label="Search curriculum and v4 machines" />
+        <input id="globalSearch" type="search" placeholder="Search sketches, GCE v4, GKE Autopilot, GCS, BigQuery, Vertex AI..." autocomplete="off" aria-label="Search curriculum, sketches, machines, and quiz" />
         <div id="searchResults" class="search-dropdown hidden" role="listbox"></div>
       </div>
 
@@ -54,16 +54,18 @@
           <span class="sidebar-mobile-title">Navigation</span>
           <button id="sidebarClose" class="btn-ghost sidebar-close-btn" type="button" aria-label="Close navigation menu">✕</button>
         </div>
-        <div class="nav-section-label">Interactive Tools</div>
+
+        <div class="nav-section-label">Visual &amp; Interactive Tools</div>
         <nav class="nav-group">
-          <button class="nav-item active" type="button" data-view="dashboard">🏠 Home & Learning Path</button>
-          <button class="nav-item" type="button" data-view="v4-finder">⚙️ v4 Machine & Service Finder</button>
-          <button class="nav-item" type="button" data-view="calculator">💰 Multi-Cloud Cost Calculator</button>
-          <button class="nav-item" type="button" data-view="cli-builder">⌨️ CLI Command Builder</button>
-          <button class="nav-item" type="button" data-view="quiz">🧠 Mastery Quiz & Flashcards</button>
+          <button class="nav-item active" type="button" data-view="dashboard">🏠 Home &amp; 5-Pillar Path</button>
+          <button class="nav-item" type="button" data-view="sketchbook">🎨 Visual Sketchbook (22)</button>
+          <button class="nav-item" type="button" data-view="v4-finder">⚙️ Compute &amp; GKE Advisor</button>
+          <button class="nav-item" type="button" data-view="calculator">💰 5-Pillar Cost Calculator</button>
+          <button class="nav-item" type="button" data-view="cli-builder">⌨️ CLI &amp; YAML Builder</button>
+          <button class="nav-item" type="button" data-view="quiz">🧠 30-Q Quiz &amp; Flashcards</button>
         </nav>
 
-        <div class="nav-section-label">Curriculum Modules</div>
+        <div class="nav-section-label">5-Pillar Curriculum</div>
         <nav id="moduleNav" class="nav-group"></nav>
       </aside>
 
@@ -74,8 +76,32 @@
     </div>
   </div>
 
+  <!-- Zoomable Sketch Lightbox -->
+  <div id="sketchLightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="lightbox-backdrop" id="lbBackdrop"></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <div>
+          <span id="lbPillar" class="pill">Visual Sketch</span>
+          <h3 id="lbTitle" style="margin:4px 0 0;"></h3>
+        </div>
+        <button id="lbClose" class="btn-ghost" type="button" aria-label="Close sketch zoom">✕</button>
+      </div>
+      <div class="lightbox-body" id="lbStage"></div>
+      <div class="lightbox-foot">
+        <p id="lbTakeaway" class="lightbox-takeaway"></p>
+        <div class="lightbox-actions">
+          <button id="lbPrev" class="btn-ghost" type="button">← Prev</button>
+          <button id="lbNext" class="btn-ghost" type="button">Next →</button>
+          <button id="lbOpenMod" class="btn-primary" type="button">Open Module →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="./data/curriculum.js"></script>
   <script src="./data/interactive-data.js"></script>
+  <script src="./data/sketches.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

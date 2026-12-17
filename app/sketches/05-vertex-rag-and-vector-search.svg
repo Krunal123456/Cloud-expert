@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 490" width="920" height="490" role="img" aria-label="How Enterprise RAG &amp; Vector Search Work (Plus Small vs Large Cost Rule)">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#e2e8f0" />
+    </pattern>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6d28d9" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#e11d48" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0d9488" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="920" height="490" rx="18" fill="#fbfdff" stroke="#cbd5e1" stroke-width="2" />
+  <rect x="8" y="8" width="904" height="474" rx="14" fill="url(#dots)" />
+  <rect x="24" y="18" width="182" height="25" rx="12.5" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5" />
+  <text x="36" y="34" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#9f1239">VERTEX AI · SKETCH 2</text>
+  <text x="24" y="70" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20.5" font-weight="800" fill="#0f172a">How Enterprise RAG &amp; Vector Search Work (Plus Small vs Large Cost Rule)</text>
+  <text x="24" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#475569">Ground Gemini in your private company documents with citations — and pick the right vector database for your scale.</text>
+  <line x1="24" y1="108" x2="896" y2="108" stroke="#e2e8f0" stroke-width="1.5" />
+  <rect x="27" y="144" width="154" height="114" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="140" width="154" height="114" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><circle cx="42" cy="158" r="10.5" fill="#16a34a" /><text x="42" y="162" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">1</text><text x="59" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">1. Private Docs</text><text x="37" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">PDFs in GCS</text><text x="37" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Rows in BigQuery</text><text x="37" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">(UBLA + CMEK)</text>
+<line x1="178" y1="197" x2="206" y2="197" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arrow-rose)" />
+<rect x="211" y="144" width="174" height="114" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="208" y="140" width="174" height="114" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2" /><circle cx="226" cy="158" r="10.5" fill="#0d9488" /><text x="226" y="162" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">2</text><text x="243" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#115e59">2. Chunk &amp; Embed</text><text x="221" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">text-embedding-005</text><text x="221" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Converts meaning</text><text x="221" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">to 768-D vectors</text>
+<line x1="382" y1="197" x2="410" y2="197" stroke="#6d28d9" stroke-width="2.2" marker-end="url(#arrow-indigo)" />
+<rect x="415" y="144" width="224" height="114" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="412" y="140" width="224" height="114" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2" /><circle cx="430" cy="158" r="10.5" fill="#6d28d9" /><text x="430" y="162" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">3</text><text x="447" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#5b21b6">3. Vector Retrieval</text><text x="425" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Hybrid: Semantic ScaNN</text><text x="425" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">+ keyword/BM25 filters</text><text x="425" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Top-K relevant chunks</text>
+<line x1="636" y1="197" x2="664" y2="197" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arrow-rose)" />
+<rect x="669" y="144" width="230" height="114" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="666" y="140" width="230" height="114" rx="12" fill="#fff1f2" stroke="#e11d48" stroke-width="2" /><circle cx="684" cy="158" r="10.5" fill="#e11d48" /><text x="684" y="162" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">4</text><text x="701" y="164" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#9f1239">4. Grounded Answer</text><text x="679" y="184" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Prompt + Top-K chunks</text><text x="679" y="200.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">-&gt; Gemini 2.5 Flash</text><text x="679" y="217" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Cited, accurate reply!</text>
+<rect x="27" y="284" width="424" height="116" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="24" y="280" width="424" height="116" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2" /><text x="37" y="304" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#166534">Small / Medium Scale (&lt; 100K - 1M docs)</text><text x="37" y="324" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#166534">Use BigQuery VECTOR_SEARCH or Turnkey Vertex AI Search</text><text x="37" y="340.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- No 24/7 dedicated index node bills at 0 queries!</text><text x="37" y="357" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Vertex AI Search handles chunking + ACLs out of the box</text>
+<rect x="475" y="284" width="424" height="116" rx="12" fill="#e2e8f0" opacity="0.6" /><rect x="472" y="280" width="424" height="116" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" /><text x="485" y="304" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13.8" font-weight="700" fill="#92400e">Massive / Low-Latency Scale (Millions - Billions)</text><text x="485" y="324" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="700" fill="#92400e">Use Vertex AI Vector Search (ScaNN Engine)</text><text x="485" y="340.5" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Millisecond search across billions + streaming updates</text><text x="485" y="357" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">- Note: Index Endpoints bill 24/7 per node-hour (even idle!)</text>
+
+    <rect x="24" y="412" width="872" height="72" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" />
+    <rect x="24" y="412" width="7" height="72" rx="3" fill="#e11d48" />
+    <text x="42" y="433" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.6" font-weight="700" fill="#9f1239">Hallucination &amp; Leakage Prevention</text>
+    <text x="42" y="451" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Use `response_schema` (Pydantic JSON) for reliable app outputs, and wrap GCS + BigQuery + Vertex AI inside VPC Service</text>
+    <text x="42" y="467" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.8" font-weight="500" fill="#334155">Controls.</text>
+  
+</svg>

@@ -110,3 +110,50 @@ test("dist/ contains clean static output and inline SVG bundle with no backend s
     assert.ok(svgs[sk.file] && svgs[sk.file].startsWith("<svg"), `Inline SVG bundle missing ${sk.file}`);
   }
 });
+
+test("dist/product-encyclopedia.js and dist/playgrounds.js cover all 5 GCP pillars and 15 Break & Fix challenges", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/data/product-encyclopedia.js")));
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/playgrounds.js")));
+
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./data/product-encyclopedia.js"), "dist/index.html missing product-encyclopedia.js");
+  assert.ok(indexHtml.includes("./playgrounds.js"), "dist/index.html missing playgrounds.js");
+
+  const { GCP_PRODUCT_ENCYCLOPEDIA: enc } = loadWindowScript("dist/data/product-encyclopedia.js");
+  assert.ok(enc && Array.isArray(enc.products) && Array.isArray(enc.challenges));
+
+  const expectedPillars = ["compute", "kubernetes", "storage", "bigquery", "vertex"];
+  assert.deepEqual(
+    enc.products.map((p) => p.id),
+    expectedPillars,
+    "Products must cover all 5 pillars in order"
+  );
+
+  const seenCardIds = new Set();
+  for (const prod of enc.products) {
+    assert.ok(Array.isArray(prod.cards) && prod.cards.length >= 7, `${prod.id} must have >=7 cards, got ${prod.cards?.length}`);
+    for (const card of prod.cards) {
+      assert.ok(card.id && !seenCardIds.has(card.id), `Duplicate or missing card id: ${card.id}`);
+      seenCardIds.add(card.id);
+      assert.ok(["Noob", "Intermediate", "Expert"].includes(card.level), `Invalid card level on ${card.id}`);
+      assert.ok(card.title && card.analogy && Array.isArray(card.details) && card.details.length > 0, `Incomplete card ${card.id}`);
+      assert.ok(card.flagsOrSyntax && card.pricingImpact && card.trap, `Missing metadata/trap on ${card.id}`);
+    }
+  }
+
+  assert.equal(enc.challenges.length, 15, "Expected 15 Break & Fix challenges");
+  const challengeCounts = {};
+  for (const ch of enc.challenges) {
+    assert.ok(expectedPillars.includes(ch.playgroundId), `Unknown playgroundId on challenge ${ch.id}`);
+    challengeCounts[ch.playgroundId] = (challengeCounts[ch.playgroundId] || 0) + 1;
+    assert.ok(Array.isArray(ch.options) && ch.options.length >= 3, `Challenge ${ch.id} needs >=3 options`);
+    assert.ok(ch.answer >= 0 && ch.answer < ch.options.length, `Invalid answer index on challenge ${ch.id}`);
+    assert.ok(ch.symptom && ch.question && ch.explain, `Incomplete challenge ${ch.id}`);
+  }
+  for (const pid of expectedPillars) {
+    assert.equal(challengeCounts[pid], 3, `Expected 3 challenges for ${pid}, got ${challengeCounts[pid]}`);
+  }
+
+  const { GCP_PLAYGROUNDS: pg } = loadWindowScript("dist/playgrounds.js");
+  assert.ok(pg && typeof pg.render === "function", "GCP_PLAYGROUNDS.render must be a function");
+});

@@ -2,10 +2,14 @@
   const curriculum = window.GCP_CURRICULUM || [];
   const data = window.GCP_INTERACTIVE_DATA || { machines: [], sketches: [], quiz: [] };
   const sketchSvgs = window.GCP_SKETCH_SVGS || {};
+  const encyclopedia = window.GCP_PRODUCT_ENCYCLOPEDIA || { products: [], challenges: [] };
+  const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
   const STORAGE_KEY_DONE = "gcp_mastery_done_v1";
   const STORAGE_KEY_THEME = "gcp_mastery_theme_v1";
   const STORAGE_KEY_QUIZ = "gcp_mastery_quiz_v1";
+  const STORAGE_KEY_EXPLORER = "gcp_mastery_details_v1";
+  const STORAGE_KEY_CHALLENGES = "gcp_mastery_challenges_v1";
 
   function safeStorageGet(key, fallback) {
     try {
@@ -46,7 +50,7 @@
   const savedTheme = safeStorageGet(STORAGE_KEY_THEME, "light") === "dark" ? "dark" : "light";
 
   let state = {
-    view: "dashboard", // dashboard | sketchbook | module | v4-finder | calculator | cli-builder | quiz
+    view: "dashboard", // dashboard | playground | explorer | challenges | sketchbook | module | v4-finder | calculator | cli-builder | quiz
     moduleId: curriculum[0]?.id || "01-compute",
     levelFilter: "all",
     pendingAnchor: "",
@@ -54,6 +58,30 @@
     machineQuery: "",
     calcTab: "compute",
     cliTab: "compute",
+    playPillar: "compute",
+    explorerPillar: "compute",
+    explorerLevel: "All",
+    explorerQuery: "",
+    explorerOnlyUnmastered: false,
+    masteredDetails: new Set(
+      (() => {
+        try {
+          const parsed = JSON.parse(safeStorageGet(STORAGE_KEY_EXPLORER, "[]"));
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      })()
+    ),
+    challengePillar: "all",
+    challengeAnswers: (() => {
+      try {
+        const parsed = JSON.parse(safeStorageGet(STORAGE_KEY_CHALLENGES, "{}"));
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        return {};
+      }
+    })(),
     quizPillar: "All",
     quizLevel: "All",
     quizIndex: 0,
@@ -160,7 +188,25 @@
   }
 
   // URL hash state routing
-  const VALID_VIEWS = new Set(["dashboard", "sketchbook", "v4-finder", "calculator", "cli-builder", "quiz"]);
+  const PILLAR_IDS = ["compute", "kubernetes", "storage", "bigquery", "vertex"];
+  const MODULE_TO_PILLAR = {
+    "01-compute": "compute",
+    "02-kubernetes": "kubernetes",
+    "03-storage": "storage",
+    "04-bigquery": "bigquery",
+    "05-vertex": "vertex"
+  };
+  const VALID_VIEWS = new Set([
+    "dashboard",
+    "playground",
+    "explorer",
+    "challenges",
+    "sketchbook",
+    "v4-finder",
+    "calculator",
+    "cli-builder",
+    "quiz"
+  ]);
 
   function buildHash() {
     if (state.view === "dashboard") return "#/";
@@ -168,6 +214,17 @@
       return state.pendingAnchor
         ? `#/module/${encodeURIComponent(state.moduleId)}/${encodeURIComponent(state.pendingAnchor)}`
         : `#/module/${encodeURIComponent(state.moduleId)}`;
+    }
+    if (state.view === "playground") {
+      return `#/playground/${encodeURIComponent(state.playPillar || "compute")}`;
+    }
+    if (state.view === "explorer") {
+      return `#/explorer/${encodeURIComponent(state.explorerPillar || "compute")}`;
+    }
+    if (state.view === "challenges") {
+      return state.challengePillar && state.challengePillar !== "all"
+        ? `#/challenges/${encodeURIComponent(state.challengePillar)}`
+        : "#/challenges";
     }
     return `#/${state.view}`;
   }
@@ -206,6 +263,24 @@
         return;
       }
     }
+    if (parts[0] === "playground") {
+      state.view = "playground";
+      state.playPillar = PILLAR_IDS.includes(parts[1]) ? parts[1] : "compute";
+      state.pendingAnchor = "";
+      return;
+    }
+    if (parts[0] === "explorer") {
+      state.view = "explorer";
+      state.explorerPillar = parts[1] === "all" || PILLAR_IDS.includes(parts[1]) ? parts[1] : "compute";
+      state.pendingAnchor = "";
+      return;
+    }
+    if (parts[0] === "challenges") {
+      state.view = "challenges";
+      state.challengePillar = PILLAR_IDS.includes(parts[1]) ? parts[1] : "all";
+      state.pendingAnchor = "";
+      return;
+    }
     if (VALID_VIEWS.has(parts[0])) {
       state.view = parts[0];
       state.pendingAnchor = "";
@@ -221,6 +296,23 @@
     state.pendingAnchor = opts.anchor || "";
     if (opts.machineQuery !== undefined) state.machineQuery = opts.machineQuery;
     if (opts.sketchFilter !== undefined) state.sketchFilter = opts.sketchFilter;
+    if (opts.playPillar !== undefined) {
+      state.playPillar = PILLAR_IDS.includes(opts.playPillar) ? opts.playPillar : "compute";
+    }
+    if (opts.explorerPillar !== undefined) {
+      state.explorerPillar =
+        opts.explorerPillar === "all" || PILLAR_IDS.includes(opts.explorerPillar)
+          ? opts.explorerPillar
+          : "compute";
+    }
+    if (opts.explorerLevel !== undefined) state.explorerLevel = opts.explorerLevel;
+    if (opts.explorerQuery !== undefined) state.explorerQuery = opts.explorerQuery;
+    if (opts.challengePillar !== undefined) {
+      state.challengePillar =
+        opts.challengePillar === "all" || PILLAR_IDS.includes(opts.challengePillar)
+          ? opts.challengePillar
+          : "all";
+    }
     if (opts.quizPillar !== undefined) {
       state.quizPillar = opts.quizPillar;
       state.quizIndex = 0;
@@ -790,6 +882,34 @@
           .join("")}
       </div>
 
+      <h2>🎮 5-Pillar Play &amp; Learn Studio</h2>
+      <div class="studio-banner">
+        <button class="studio-tile" type="button" data-jump="playground">
+          <div>
+            <span class="pill">5 Live Simulators</span>
+            <h3>🎮 Play &amp; Learn Labs</h3>
+            <p>Tweak GCE v4 knobs, inject GKE OOM/unready spikes, test GCS 90-day Archive traps, prune BigQuery Capacitor columns, &amp; tune Vertex AI RAG.</p>
+          </div>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--blue);">Launch Simulators →</span>
+        </button>
+        <button class="studio-tile" type="button" data-jump="explorer">
+          <div>
+            <span class="pill green">${(encyclopedia.products || []).reduce((acc, p) => acc + (p.cards || []).length, 0)} Complete Cards</span>
+            <h3>📚 Every Detail Explorer</h3>
+            <p>Zero-omission reference across every SKU, flag, pricing rule, security guardrail &amp; production trap — track per-detail mastery.</p>
+          </div>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--green);">${state.masteredDetails.size} Mastered · Explore All →</span>
+        </button>
+        <button class="studio-tile" type="button" data-jump="challenges">
+          <div>
+            <span class="pill yellow">${(encyclopedia.challenges || []).length} Scenarios</span>
+            <h3>🏆 Break &amp; Fix Challenges</h3>
+            <p>Diagnose real billing shocks, crash-looping Pods, early deletion penalties &amp; RAG hallucinations, then verify in Live Playgrounds.</p>
+          </div>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--yellow);">Solve Challenges →</span>
+        </button>
+      </div>
+
       <h2>Visual &amp; Interactive Engineering Tools</h2>
       <div class="grid-3" style="margin-bottom: 26px;">
         <div class="card clickable" data-jump="sketchbook" role="button" tabindex="0">
@@ -946,6 +1066,7 @@
     ];
     const visibleFilters = allFilters.filter(([k]) => k === "all" || available.has(k));
     const tocHeadings = (mod.headings || []).filter((h) => !/^table of contents$/i.test(h));
+    const modPillar = MODULE_TO_PILLAR[mod.id] || "";
 
     el.main.innerHTML = `
       <div class="reader-toolbar">
@@ -961,7 +1082,16 @@
               : `<span class="pill">${escapeHtml(mod.level)} · ${mod.readMinutes} min read</span>`
           }
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${
+            modPillar
+              ? `
+            <button id="modPlayBtn" type="button" class="btn-primary">🎮 Play Interactive Lab</button>
+            <button id="modExploreBtn" type="button" class="btn-ghost">📚 Every Detail</button>
+            <button id="modChallengeBtn" type="button" class="btn-ghost">🏆 Challenges</button>
+          `
+              : ""
+          }
           <button id="toggleDoneBtn" type="button" class="${done ? "btn-primary" : "btn-ghost"}">
             ${done ? "✓ Completed" : "Mark Module Complete"}
           </button>
@@ -989,6 +1119,16 @@
         <div>${nextMod ? `<button class="btn-primary" type="button" id="nextModBtn">Next: ${escapeHtml(nextMod.shortTitle)} →</button>` : ""}</div>
       </div>
     `;
+
+    document.getElementById("modPlayBtn")?.addEventListener("click", () => {
+      navigate("playground", { playPillar: modPillar });
+    });
+    document.getElementById("modExploreBtn")?.addEventListener("click", () => {
+      navigate("explorer", { explorerPillar: modPillar });
+    });
+    document.getElementById("modChallengeBtn")?.addEventListener("click", () => {
+      navigate("challenges", { challengePillar: modPillar });
+    });
 
     el.main.querySelectorAll(".filter-pill").forEach((b) => {
       b.addEventListener("click", () => {
@@ -1823,6 +1963,452 @@
     }
   }
 
+  function getPillarProducts() {
+    if (Array.isArray(encyclopedia.products) && encyclopedia.products.length) {
+      return encyclopedia.products;
+    }
+    return [
+      { id: "compute", name: "Compute Engine", badge: "Pillar 1", moduleId: "01-compute", tagline: "GCE v4 Silicon, Titanium, Hyperdisk & Pricing", cards: [] },
+      { id: "kubernetes", name: "Kubernetes (GKE)", badge: "Pillar 2", moduleId: "02-kubernetes", tagline: "Autopilot vs Standard, HPA/VPA/NAP & Networking", cards: [] },
+      { id: "storage", name: "Cloud Storage", badge: "Pillar 3", moduleId: "03-storage", tagline: "Storage Classes, Autoclass, HNS & Anywhere Cache", cards: [] },
+      { id: "bigquery", name: "BigQuery", badge: "Pillar 4", moduleId: "04-bigquery", tagline: "Capacitor, Dremel, Partitioning & Physical Storage", cards: [] },
+      { id: "vertex", name: "Vertex AI", badge: "Pillar 5", moduleId: "05-vertex", tagline: "Gemini, RAG Vector Search, Model Garden & Spot Training", cards: [] }
+    ];
+  }
+
+  function renderPlayground() {
+    const products = getPillarProducts();
+    const activePillar = PILLAR_IDS.includes(state.playPillar) ? state.playPillar : "compute";
+    const activeProd = products.find((p) => p.id === activePillar) || products[0];
+
+    el.main.innerHTML = `
+      <div class="hero">
+        <span class="pill">Interactive Live Simulators · Zero Cloud Cost</span>
+        <h1>🎮 Play &amp; Learn Labs</h1>
+        <p>${escapeHtml(activeProd.tagline || "Toggle real production knobs, trigger live failure scenarios, spot billing traps before prod, and copy exact gcloud/YAML/SQL/Python code.")}</p>
+      </div>
+
+      <div class="pg-toolbar">
+        <div class="tabs" style="margin-bottom:0;">
+          ${products
+            .map(
+              (p) =>
+                `<button class="tab-btn ${p.id === activePillar ? "active" : ""}" type="button" data-pg-pillar="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`
+            )
+            .join("")}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" id="pgToExplorerBtn">📚 Every Detail (${(activeProd.cards || []).length})</button>
+          <button type="button" class="btn-ghost" id="pgToChallengeBtn">🏆 Challenges</button>
+          <button type="button" class="btn-primary" id="pgToModuleBtn">📖 Open Module →</button>
+        </div>
+      </div>
+
+      <div id="playgroundMount"></div>
+    `;
+
+    el.main.querySelectorAll("[data-pg-pillar]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.playPillar = btn.dataset.pgPillar;
+        syncHash();
+        renderPlayground();
+      });
+    });
+
+    document.getElementById("pgToExplorerBtn")?.addEventListener("click", () => {
+      navigate("explorer", { explorerPillar: activePillar });
+    });
+    document.getElementById("pgToChallengeBtn")?.addEventListener("click", () => {
+      navigate("challenges", { challengePillar: activePillar });
+    });
+    document.getElementById("pgToModuleBtn")?.addEventListener("click", () => {
+      navigate("module", { moduleId: activeProd.moduleId || "01-compute", levelFilter: "all" });
+    });
+
+    const mount = document.getElementById("playgroundMount");
+    if (playgroundsApi && typeof playgroundsApi.render === "function") {
+      playgroundsApi.render(mount, activePillar, { escapeHtml, copyToClipboard });
+    } else {
+      mount.innerHTML = `<div class="card"><p class="empty-cell">Playground engine failed to load.</p></div>`;
+    }
+  }
+
+  function saveMasteredDetails() {
+    safeStorageSet(STORAGE_KEY_EXPLORER, JSON.stringify([...state.masteredDetails]));
+  }
+
+  function renderExplorer() {
+    const products = getPillarProducts();
+    const allCardsCount = products.reduce((sum, p) => sum + (p.cards || []).length, 0);
+    const activePillar =
+      state.explorerPillar === "all" || PILLAR_IDS.includes(state.explorerPillar)
+        ? state.explorerPillar
+        : "compute";
+    const levels = ["All", "Noob", "Intermediate", "Expert"];
+
+    const countMasteredAll = () =>
+      products.reduce(
+        (sum, p) => sum + (p.cards || []).filter((c) => state.masteredDetails.has(c.id)).length,
+        0
+      );
+
+    el.main.innerHTML = `
+      <div class="hero">
+        <div class="exp-header-card" style="margin-bottom:0;">
+          <div>
+            <span class="pill green" id="expTotalBadge">${countMasteredAll()} / ${allCardsCount} Details Mastered</span>
+            <h1>📚 Every Detail Explorer</h1>
+            <p>Zero-omission deep dive across every SKU, Kubernetes object, GCS rule, BigQuery storage engine detail, and Vertex AI knob — complete with syntax, billing impact, and traps.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="expToPgBtn">🎮 Open Live Playground</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" id="expPillarTabs">
+        <button class="tab-btn ${activePillar === "all" ? "active" : ""}" type="button" data-exp-pillar="all">All 5 Pillars (${allCardsCount})</button>
+        ${products
+          .map(
+            (p) =>
+              `<button class="tab-btn ${activePillar === p.id ? "active" : ""}" type="button" data-exp-pillar="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${(p.cards || []).length})</button>`
+          )
+          .join("")}
+      </div>
+
+      <div class="exp-filter-bar">
+        <input id="expSearchInput" class="exp-search-input" type="search" placeholder="Filter every flag, SKU, pricing rule, or trap..." value="${escapeHtml(state.explorerQuery)}" aria-label="Filter product details" />
+        <div class="filter-pills" id="expLevelPills">
+          ${levels
+            .map(
+              (lvl) =>
+                `<button class="filter-pill ${state.explorerLevel === lvl ? "active" : ""}" type="button" data-exp-lvl="${escapeHtml(lvl)}">${escapeHtml(lvl)}</button>`
+            )
+            .join("")}
+        </div>
+        <label class="exp-master-label ${state.explorerOnlyUnmastered ? "done" : ""}" id="expUnmasteredWrap">
+          <input type="checkbox" id="expUnmasteredChk" ${state.explorerOnlyUnmastered ? "checked" : ""} />
+          Unmastered only
+        </label>
+        <button type="button" class="btn-ghost" id="expClearFiltersBtn">Reset Filters</button>
+      </div>
+
+      <div id="expSummaryBar" style="margin-bottom:12px;font-size:0.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
+      <div class="exp-grid" id="expGridMount"></div>
+    `;
+
+    function renderExplorerCards() {
+      const targetProducts =
+        activePillar === "all" ? products : products.filter((p) => p.id === activePillar);
+      const q = (state.explorerQuery || "").trim().toLowerCase();
+      const allInScope = [];
+      for (const prod of targetProducts) {
+        for (const card of prod.cards || []) {
+          allInScope.push({ prod, card });
+        }
+      }
+
+      const filtered = allInScope.filter(({ prod, card }) => {
+        if (state.explorerLevel !== "All" && card.level !== state.explorerLevel) return false;
+        if (state.explorerOnlyUnmastered && state.masteredDetails.has(card.id)) return false;
+        if (q) {
+          const blob = [
+            prod.name,
+            card.category,
+            card.level,
+            card.title,
+            card.analogy,
+            ...(card.details || []),
+            card.flagsOrSyntax,
+            card.pricingImpact,
+            card.trap
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const masteredInScope = allInScope.filter(({ card }) => state.masteredDetails.has(card.id)).length;
+      const totalBadge = document.getElementById("expTotalBadge");
+      if (totalBadge) {
+        totalBadge.textContent = `${countMasteredAll()} / ${allCardsCount} Details Mastered`;
+      }
+
+      const summaryBar = document.getElementById("expSummaryBar");
+      if (summaryBar) {
+        summaryBar.innerHTML = `
+          <span>Showing <strong>${filtered.length}</strong> of ${allInScope.length} details</span>
+          <span>Scope mastery: <strong>${masteredInScope} / ${allInScope.length}</strong></span>
+        `;
+      }
+
+      const grid = document.getElementById("expGridMount");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p class="empty-cell">No product details match the current filters. Try clearing your filter query.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(({ prod, card }, idx) => {
+          const done = state.masteredDetails.has(card.id);
+          const lvlCls = card.level === "Noob" ? "green" : card.level === "Intermediate" ? "yellow" : "red";
+          return `
+            <article class="card exp-card ${done ? "mastered" : ""}">
+              <div class="exp-card-head">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="pill ${lvlCls}">${escapeHtml(card.level)}</span>
+                  <span class="pill">${escapeHtml(prod.name)} · ${escapeHtml(card.category)}</span>
+                </div>
+                <label class="exp-master-label ${done ? "done" : ""}">
+                  <input type="checkbox" data-master-id="${escapeHtml(card.id)}" ${done ? "checked" : ""} />
+                  <span>${done ? "✓ Mastered" : "Mark Mastered"}</span>
+                </label>
+              </div>
+              <h3 style="margin:2px 0;">${escapeHtml(card.title)}</h3>
+              <div class="exp-analogy"><strong>💡 Whiteboard Analogy:</strong> ${escapeHtml(card.analogy)}</div>
+              <ul class="exp-details-list">
+                ${(card.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+              </ul>
+              <div class="exp-meta-grid">
+                <div class="exp-meta-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                    <strong>⌨️ Flags / Syntax</strong>
+                    <button type="button" class="btn-ghost" style="padding:2px 8px;font-size:0.74rem;" data-exp-copy="${idx}">Copy</button>
+                  </div>
+                  <code style="word-break:break-word;display:block;">${escapeHtml(card.flagsOrSyntax || "")}</code>
+                </div>
+                <div class="exp-meta-box">
+                  <strong>💰 Pricing Impact</strong>
+                  <div style="margin-top:4px;">${escapeHtml(card.pricingImpact || "")}</div>
+                </div>
+              </div>
+              <div class="exp-trap"><strong>⚠️ Production Trap:</strong> ${escapeHtml(card.trap || "")}</div>
+              <div class="exp-card-foot">
+                <button type="button" class="btn-primary" data-exp-play="${escapeHtml(prod.id)}">🎮 Test in Playground</button>
+                <button type="button" class="btn-ghost" data-exp-mod="${escapeHtml(prod.moduleId)}">📖 Open Module</button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-master-id]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const id = chk.dataset.masterId;
+          if (chk.checked) state.masteredDetails.add(id);
+          else state.masteredDetails.delete(id);
+          saveMasteredDetails();
+          renderExplorerCards();
+        });
+      });
+
+      grid.querySelectorAll("[data-exp-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = filtered[Number(btn.dataset.expCopy)];
+          if (item) copyToClipboard(item.card.flagsOrSyntax || "", btn);
+        });
+      });
+
+      grid.querySelectorAll("[data-exp-play]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          navigate("playground", { playPillar: btn.dataset.expPlay });
+        });
+      });
+
+      grid.querySelectorAll("[data-exp-mod]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          navigate("module", { moduleId: btn.dataset.expMod, levelFilter: "all" });
+        });
+      });
+    }
+
+    el.main.querySelectorAll("[data-exp-pillar]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.explorerPillar = btn.dataset.expPillar;
+        syncHash();
+        renderExplorer();
+      });
+    });
+
+    document.getElementById("expToPgBtn")?.addEventListener("click", () => {
+      navigate("playground", { playPillar: activePillar === "all" ? "compute" : activePillar });
+    });
+
+    const expSearchInput = document.getElementById("expSearchInput");
+    expSearchInput?.addEventListener("input", () => {
+      state.explorerQuery = expSearchInput.value;
+      renderExplorerCards();
+    });
+
+    el.main.querySelectorAll("[data-exp-lvl]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.explorerLevel = btn.dataset.expLvl;
+        el.main.querySelectorAll("[data-exp-lvl]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.expLvl === state.explorerLevel);
+        });
+        renderExplorerCards();
+      });
+    });
+
+    const unmasteredChk = document.getElementById("expUnmasteredChk");
+    unmasteredChk?.addEventListener("change", () => {
+      state.explorerOnlyUnmastered = unmasteredChk.checked;
+      document.getElementById("expUnmasteredWrap")?.classList.toggle("done", state.explorerOnlyUnmastered);
+      renderExplorerCards();
+    });
+
+    document.getElementById("expClearFiltersBtn")?.addEventListener("click", () => {
+      state.explorerLevel = "All";
+      state.explorerQuery = "";
+      state.explorerOnlyUnmastered = false;
+      renderExplorer();
+    });
+
+    renderExplorerCards();
+  }
+
+  function saveChallengeAnswers() {
+    safeStorageSet(STORAGE_KEY_CHALLENGES, JSON.stringify(state.challengeAnswers));
+  }
+
+  function renderChallenges() {
+    const products = getPillarProducts();
+    const challenges = encyclopedia.challenges || [];
+    const activePillar = PILLAR_IDS.includes(state.challengePillar) ? state.challengePillar : "all";
+
+    const pillarStats = products.map((p) => {
+      const items = challenges.filter((c) => c.playgroundId === p.id);
+      const solved = items.filter((c) => state.challengeAnswers[c.id] === c.answer).length;
+      const mastered = items.length > 0 && solved === items.length;
+      return { prod: p, items, solved, total: items.length, mastered };
+    });
+
+    const masteredPillars = pillarStats.filter((s) => s.mastered).length;
+    const totalSolved = challenges.filter((c) => state.challengeAnswers[c.id] === c.answer).length;
+    const filtered =
+      activePillar === "all" ? challenges : challenges.filter((c) => c.playgroundId === activePillar);
+
+    el.main.innerHTML = `
+      <div class="hero">
+        <span class="pill ${masteredPillars === products.length && products.length ? "green" : "yellow"}">
+          🏆 ${masteredPillars} / ${products.length} Pillars Mastered · ${totalSolved} / ${challenges.length} Solved
+        </span>
+        <h1>🏆 Break &amp; Fix Production Challenges</h1>
+        <p>Diagnose real billing shocks, GKE pod stalls, GCS Archive early-deletion traps, BigQuery full-table scans, and Vertex AI RAG failures — then reproduce any scenario live in the Playgrounds.</p>
+      </div>
+
+      <div class="ch-badges-grid">
+        ${pillarStats
+          .map(
+            (s) => `
+          <button class="ch-badge-card ${s.mastered ? "mastered" : ""}" type="button" data-ch-pillar="${escapeHtml(s.prod.id)}">
+            <span class="pill ${s.mastered ? "green" : ""}">${s.mastered ? "✓ Mastered" : `${s.solved} / ${s.total} Solved`}</span>
+            <strong>${escapeHtml(s.prod.name)}</strong>
+            <span class="sub">${s.prod.badge || "Pillar"} Badge</span>
+          </button>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="pg-toolbar">
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn ${activePillar === "all" ? "active" : ""}" type="button" data-ch-pillar="all">All 5 Pillars (${challenges.length})</button>
+          ${pillarStats
+            .map(
+              (s) =>
+                `<button class="tab-btn ${activePillar === s.prod.id ? "active" : ""}" type="button" data-ch-pillar="${escapeHtml(s.prod.id)}">${escapeHtml(s.prod.name)} (${s.total})</button>`
+            )
+            .join("")}
+        </div>
+        <button type="button" class="btn-ghost" id="resetChallengesBtn">Reset Challenges</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        ${
+          !filtered.length
+            ? `<div class="card"><p class="empty-cell">No challenges available for this pillar yet.</p></div>`
+            : filtered
+                .map((c, idx) => {
+                  const picked = state.challengeAnswers[c.id];
+                  const isSolved = picked === c.answer;
+                  const diffCls = c.difficulty === "Noob" ? "green" : c.difficulty === "Intermediate" ? "yellow" : "red";
+                  return `
+                    <article class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <span class="pill">${escapeHtml(c.pillar)}</span>
+                          <span class="pill ${diffCls}">${escapeHtml(c.difficulty)}</span>
+                        </div>
+                        <span class="pill ${isSolved ? "green" : picked !== undefined ? "red" : ""}">
+                          ${isSolved ? "✓ Fixed & Verified" : picked !== undefined ? "✗ Retry Fix" : `Challenge #${idx + 1}`}
+                        </span>
+                      </div>
+                      <h3 style="margin:4px 0 6px;">${escapeHtml(c.title)}</h3>
+                      <div class="ch-symptom"><strong>🚨 Symptom:</strong> ${escapeHtml(c.symptom)}</div>
+                      <p style="font-weight:600;margin:8px 0 10px;">${escapeHtml(c.question)}</p>
+                      <div>
+                        ${(c.options || [])
+                          .map((opt, optIdx) => {
+                            let cls = "quiz-opt";
+                            if (picked !== undefined) {
+                              if (optIdx === c.answer) cls += " correct";
+                              else if (optIdx === picked) cls += " wrong";
+                            }
+                            return `<button class="${cls}" type="button" data-ch-id="${escapeHtml(c.id)}" data-ch-opt="${optIdx}">${escapeHtml(opt)}</button>`;
+                          })
+                          .join("")}
+                      </div>
+                      ${
+                        picked !== undefined
+                          ? `<div class="alert ${isSolved ? "tip" : "warning"}" style="margin-top:12px;">
+                              <strong>${isSolved ? "Fixed!" : "Not quite."}</strong> ${escapeHtml(c.explain)}
+                            </div>`
+                          : ""
+                      }
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                        <button type="button" class="btn-primary" data-ch-play="${escapeHtml(c.playgroundId)}">🎮 Reproduce in Live Playground</button>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join("")
+        }
+      </div>
+    `;
+
+    el.main.querySelectorAll("[data-ch-pillar]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.challengePillar = btn.dataset.chPillar;
+        syncHash();
+        renderChallenges();
+      });
+    });
+
+    el.main.querySelectorAll("[data-ch-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.chId;
+        state.challengeAnswers[id] = Number(btn.dataset.chOpt);
+        saveChallengeAnswers();
+        renderChallenges();
+      });
+    });
+
+    el.main.querySelectorAll("[data-ch-play]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        navigate("playground", { playPillar: btn.dataset.chPlay });
+      });
+    });
+
+    document.getElementById("resetChallengesBtn")?.addEventListener("click", () => {
+      state.challengeAnswers = {};
+      safeStorageRemove(STORAGE_KEY_CHALLENGES);
+      renderChallenges();
+    });
+  }
+
   function findClosestHeadingSlug(markdown, matchIndex) {
     const before = markdown.slice(0, matchIndex);
     const headings = [...before.matchAll(/^#{1,4}\s+(.+)$/gm)];
@@ -1853,6 +2439,14 @@
     el.searchResults.classList.add("hidden");
     if (hit.kind === "sketch") {
       openLightboxByIndex(hit.sketchIdx);
+    } else if (hit.kind === "explorer") {
+      navigate("explorer", {
+        explorerPillar: hit.pillar,
+        explorerLevel: "All",
+        explorerQuery: hit.query || ""
+      });
+    } else if (hit.kind === "challenge") {
+      navigate("challenges", { challengePillar: hit.pillar });
     } else if (hit.kind === "machine") {
       navigate("v4-finder", { machineQuery: hit.series });
     } else if (hit.kind === "quiz") {
@@ -1885,7 +2479,54 @@
       }
     });
 
-    // 2. v4 Machines
+    // 2. Every-Detail Explorer Cards (up to 4 direct feature/flag matches)
+    let expCount = 0;
+    for (const prod of encyclopedia.products || []) {
+      for (const card of prod.cards || []) {
+        if (expCount >= 4) break;
+        const blob = [
+          prod.name,
+          card.category,
+          card.title,
+          card.analogy,
+          ...(card.details || []),
+          card.flagsOrSyntax,
+          card.pricingImpact,
+          card.trap
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (blob.includes(q)) {
+          hits.push({
+            kind: "explorer",
+            pillar: prod.id,
+            query: card.title,
+            title: `📚 ${card.title}`,
+            tag: `Explorer · ${prod.name}`,
+            snippet: `${card.analogy} — ${card.trap}`
+          });
+          expCount++;
+        }
+      }
+    }
+
+    // 3. Break & Fix Challenges (up to 2 matches)
+    let chCount = 0;
+    for (const ch of encyclopedia.challenges || []) {
+      if (chCount >= 2) break;
+      if (`${ch.pillar} ${ch.title} ${ch.symptom} ${ch.question} ${ch.explain}`.toLowerCase().includes(q)) {
+        hits.push({
+          kind: "challenge",
+          pillar: ch.playgroundId,
+          title: `🏆 ${ch.title}`,
+          tag: `Challenge · ${ch.pillar}`,
+          snippet: ch.symptom
+        });
+        chCount++;
+      }
+    }
+
+    // 4. v4 Machines
     for (const m of data.machines) {
       const blob = Object.values(m).join(" ").toLowerCase();
       if (blob.includes(q)) {
@@ -1899,7 +2540,7 @@
       }
     }
 
-    // 3. Curriculum modules (first 2 distinct-section matches per module)
+    // 5. Curriculum modules (first 2 distinct-section matches per module)
     for (const m of curriculum) {
       const lower = m.markdown.toLowerCase();
       let from = 0;
@@ -1925,7 +2566,7 @@
       }
     }
 
-    // 4. Quiz questions
+    // 6. Quiz questions
     for (const qItem of data.quiz || []) {
       if (`${qItem.q} ${qItem.explain}`.toLowerCase().includes(q)) {
         hits.push({
@@ -2023,6 +2664,9 @@
     renderProgress();
     renderSidebar();
     if (state.view === "dashboard") renderDashboard();
+    else if (state.view === "playground") renderPlayground();
+    else if (state.view === "explorer") renderExplorer();
+    else if (state.view === "challenges") renderChallenges();
     else if (state.view === "sketchbook") renderSketchbook();
     else if (state.view === "module") renderModule();
     else if (state.view === "v4-finder") renderV4Finder();

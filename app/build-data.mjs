@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -136,9 +137,11 @@ const publicAssets = [
   "index.html",
   "styles.css",
   "app.js",
+  "playgrounds.js",
   path.join("data", "curriculum.js"),
   path.join("data", "interactive-data.js"),
-  path.join("data", "sketches.js")
+  path.join("data", "sketches.js"),
+  path.join("data", "product-encyclopedia.js")
 ];
 
 const sketchMap = {};
@@ -164,6 +167,10 @@ for (const relAsset of publicAssets) {
   const dest = path.join(distDir, relAsset);
   if (!fs.existsSync(src)) {
     throw new Error(`Missing public asset: ${src}`);
+  }
+  if (relAsset.endsWith(".js")) {
+    const code = fs.readFileSync(src, "utf8");
+    new vm.Script(code, { filename: relAsset });
   }
   fs.copyFileSync(src, dest);
 }

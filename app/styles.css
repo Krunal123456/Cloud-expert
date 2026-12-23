@@ -72,7 +72,9 @@ code {
   border-radius: 5px;
   font-size: 0.85em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
 }
+pre code { overflow-wrap: normal; }
 
 mark {
   background: var(--yellow-soft);
@@ -670,12 +672,38 @@ details.case-reveal .case-reveal-body { margin-top: 10px; padding-top: 10px; bor
   background: var(--yellow-soft); margin: 10px 0 12px; font-size: 0.89rem;
 }
 
+/* Resource Hub */
+.res-note {
+  padding: 10px 14px; border-radius: 10px; border-left: 4px solid var(--blue);
+  background: var(--blue-soft); font-size: 0.85rem; margin-bottom: 16px; line-height: 1.45;
+}
+.res-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 16px;
+}
+.res-card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  border-top: 3px solid var(--blue); overflow-wrap: anywhere;
+}
+.res-card.track-agents-awt { border-top-color: var(--indigo); }
+.res-card.track-pricing-finops { border-top-color: var(--green); }
+.res-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.res-tag {
+  font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-weight: 600;
+}
+.res-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px;
+}
+.res-actions a.btn-primary {
+  text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+}
+
 @media (max-width: 900px) {
   .hero { padding: 18px 16px; }
   .hero h1 { font-size: 1.38rem; }
   .card { padding: 15px 14px; }
-  .card, .hero, .tabs, .pill, .quiz-opt, .ch-symptom { max-width: 100%; overflow-wrap: anywhere; }
-  .pg-grid, .exp-grid, .exp-meta-grid, .ch-badges-grid, .studio-banner {
+  .card, .hero, .tabs, .pill, .quiz-opt, .ch-symptom, .res-note { max-width: 100%; overflow-wrap: anywhere; }
+  .pg-grid, .exp-grid, .exp-meta-grid, .ch-badges-grid, .studio-banner, .res-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .k8s-pod-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }

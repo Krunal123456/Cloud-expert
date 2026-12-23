@@ -3,6 +3,7 @@
   const data = window.GCP_INTERACTIVE_DATA || { machines: [], sketches: [], quiz: [] };
   const sketchSvgs = window.GCP_SKETCH_SVGS || {};
   const encyclopedia = window.GCP_PRODUCT_ENCYCLOPEDIA || { products: [], challenges: [] };
+  const resourcesData = window.GCP_RESOURCES || { tracks: [], items: [] };
   const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
   const STORAGE_KEY_DONE = "gcp_mastery_done_v1";
@@ -50,7 +51,7 @@
   const savedTheme = safeStorageGet(STORAGE_KEY_THEME, "light") === "dark" ? "dark" : "light";
 
   let state = {
-    view: "dashboard", // dashboard | playground | explorer | challenges | sketchbook | module | v4-finder | calculator | cli-builder | quiz
+    view: "dashboard", // dashboard | playground | explorer | challenges | resources | sketchbook | module | v4-finder | calculator | cli-builder | quiz
     moduleId: curriculum[0]?.id || "01-compute",
     levelFilter: "all",
     pendingAnchor: "",
@@ -59,6 +60,9 @@
     calcTab: "compute",
     cliTab: "compute",
     playPillar: "compute",
+    resourceTrack: "all",
+    resourceType: "All",
+    resourceQuery: "",
     explorerPillar: "compute",
     explorerLevel: "All",
     explorerQuery: "",
@@ -189,6 +193,7 @@
 
   // URL hash state routing
   const PILLAR_IDS = ["compute", "kubernetes", "storage", "bigquery", "vertex"];
+  const RESOURCE_TRACK_IDS = ["ai-stack", "agents-awt", "pricing-finops"];
   const MODULE_TO_PILLAR = {
     "01-compute": "compute",
     "02-kubernetes": "kubernetes",
@@ -201,6 +206,7 @@
     "playground",
     "explorer",
     "challenges",
+    "resources",
     "sketchbook",
     "v4-finder",
     "calculator",
@@ -225,6 +231,11 @@
       return state.challengePillar && state.challengePillar !== "all"
         ? `#/challenges/${encodeURIComponent(state.challengePillar)}`
         : "#/challenges";
+    }
+    if (state.view === "resources") {
+      return state.resourceTrack && state.resourceTrack !== "all"
+        ? `#/resources/${encodeURIComponent(state.resourceTrack)}`
+        : "#/resources";
     }
     return `#/${state.view}`;
   }
@@ -281,6 +292,12 @@
       state.pendingAnchor = "";
       return;
     }
+    if (parts[0] === "resources") {
+      state.view = "resources";
+      state.resourceTrack = RESOURCE_TRACK_IDS.includes(parts[1]) ? parts[1] : "all";
+      state.pendingAnchor = "";
+      return;
+    }
     if (VALID_VIEWS.has(parts[0])) {
       state.view = parts[0];
       state.pendingAnchor = "";
@@ -313,6 +330,16 @@
           ? opts.challengePillar
           : "all";
     }
+    if (opts.resourceTrack !== undefined) {
+      state.resourceTrack =
+        opts.resourceTrack === "all" || RESOURCE_TRACK_IDS.includes(opts.resourceTrack)
+          ? opts.resourceTrack
+          : "all";
+    }
+    if (opts.resourceType !== undefined) state.resourceType = opts.resourceType;
+    if (opts.resourceQuery !== undefined) state.resourceQuery = opts.resourceQuery;
+    if (opts.calcTab !== undefined) state.calcTab = opts.calcTab;
+    if (opts.cliTab !== undefined) state.cliTab = opts.cliTab;
     if (opts.quizPillar !== undefined) {
       state.quizPillar = opts.quizPillar;
       state.quizIndex = 0;
@@ -907,6 +934,14 @@
             <p>Diagnose real billing shocks, crash-looping Pods, early deletion penalties &amp; RAG hallucinations, then verify in Live Playgrounds.</p>
           </div>
           <span style="font-size:0.82rem;font-weight:700;color:var(--yellow);">Solve Challenges →</span>
+        </button>
+        <button class="studio-tile" type="button" data-jump="resources">
+          <div>
+            <span class="pill indigo">${(resourcesData.items || []).length} Public Docs</span>
+            <h3>🔗 Resource Hub</h3>
+            <p>Unified AI Stack, Gemini Enterprise &amp; Agents, and Pricing/Capacity guides linked to official public Google Cloud docs.</p>
+          </div>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--indigo);">Open Resource Hub →</span>
         </button>
       </div>
 
@@ -2409,6 +2444,180 @@
     });
   }
 
+  function renderResources() {
+    const tracks = resourcesData.tracks || [];
+    const items = resourcesData.items || [];
+    const activeTrack =
+      state.resourceTrack === "all" || RESOURCE_TRACK_IDS.includes(state.resourceTrack)
+        ? state.resourceTrack
+        : "all";
+    const types = ["All", ...new Set(items.map((it) => it.type))];
+    const activeType = types.includes(state.resourceType) ? state.resourceType : "All";
+    const trackMeta = new Map(tracks.map((t) => [t.id, t]));
+    const activeTrackObj = activeTrack === "all" ? null : trackMeta.get(activeTrack);
+
+    const toolLabelMap = {
+      playground: "🎮 Open Lab",
+      explorer: "📚 Explorer",
+      challenges: "🏆 Challenges",
+      calculator: "💰 Cost Calc",
+      "cli-builder": "⌨️ CLI Builder"
+    };
+
+    el.main.innerHTML = `
+      <div class="hero">
+        <span class="pill indigo">Public-Safe Curated Library · ${items.length} Official Guides &amp; Tools</span>
+        <h1>🔗 Resource Hub</h1>
+        <p>${escapeHtml(activeTrackObj ? activeTrackObj.tagline : "Curated public Google Cloud & Workspace documentation across Unified AI Stack, Gemini Enterprise & Agents, and Pricing, Capacity & Commercials.")}</p>
+      </div>
+
+      <div class="res-note">
+        <strong>🛡️ Public Repository Notice:</strong> This hub links strictly to <strong>official public Google Cloud &amp; Workspace documentation</strong> and built-in modules (<code>09</code>–<code>11</code>). Internal sales decks, battlecards, corporate portals, and <code>go/</code> links are intentionally excluded from this public repo.
+      </div>
+
+      <div class="tabs" id="resTrackTabs">
+        <button class="tab-btn ${activeTrack === "all" ? "active" : ""}" type="button" data-res-track="all">All 3 Tracks (${items.length})</button>
+        ${tracks
+          .map((t) => {
+            const count = items.filter((it) => it.track === t.id).length;
+            return `<button class="tab-btn ${activeTrack === t.id ? "active" : ""}" type="button" data-res-track="${escapeHtml(t.id)}">${escapeHtml(t.name)} (${count})</button>`;
+          })
+          .join("")}
+      </div>
+
+      <div class="exp-filter-bar">
+        <input id="resSearchInput" class="exp-search-input" type="search" placeholder="Filter by topic, model, protocol, or pricing concept..." value="${escapeHtml(state.resourceQuery)}" aria-label="Filter resource hub" />
+        <div class="filter-pills" id="resTypePills">
+          ${types
+            .map(
+              (tp) =>
+                `<button class="filter-pill ${activeType === tp ? "active" : ""}" type="button" data-res-type="${escapeHtml(tp)}">${escapeHtml(tp)}</button>`
+            )
+            .join("")}
+        </div>
+        <button type="button" class="btn-ghost" id="resResetBtn">Reset Filters</button>
+      </div>
+
+      <div id="resSummaryBar" style="margin-bottom:12px;font-size:0.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
+      <div class="res-grid" id="resGridMount"></div>
+    `;
+
+    function renderResourceCards() {
+      const q = (state.resourceQuery || "").trim().toLowerCase();
+      const filtered = items.filter((it) => {
+        if (activeTrack !== "all" && it.track !== activeTrack) return false;
+        if (state.resourceType !== "All" && it.type !== state.resourceType) return false;
+        if (q) {
+          const tName = trackMeta.get(it.track)?.name || "";
+          const blob = [it.title, it.summary, it.type, it.docLabel, tName, ...(it.tags || [])]
+            .join(" ")
+            .toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const summary = document.getElementById("resSummaryBar");
+      if (summary) {
+        summary.innerHTML = `<span>Showing <strong>${filtered.length}</strong> of ${items.length} public resources</span>`;
+      }
+
+      const grid = document.getElementById("resGridMount");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p class="empty-cell">No resources match your current filters. Click "Reset Filters" to view all ${items.length} entries.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((it) => {
+          const track = trackMeta.get(it.track);
+          const pillCls = it.track === "agents-awt" ? "indigo" : it.track === "pricing-finops" ? "green" : "";
+          const safeUrl = /^https:\/\//.test(it.docUrl || "") ? it.docUrl : "#";
+          const toolLabel = toolLabelMap[it.toolView] || "Open Tool";
+          return `
+            <article class="card res-card track-${escapeHtml(it.track)}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="pill ${pillCls}">${escapeHtml(track ? track.badge : it.track)} · ${escapeHtml(it.type)}</span>
+                <span style="font-size:0.76rem;color:var(--muted);font-weight:600;">Public Docs</span>
+              </div>
+              <h3 style="margin:2px 0;">${escapeHtml(it.title)}</h3>
+              <p style="margin:0;font-size:0.88rem;color:var(--muted);">${escapeHtml(it.summary)}</p>
+              <div class="res-tags">
+                ${(it.tags || []).map((tg) => `<span class="res-tag">${escapeHtml(tg)}</span>`).join("")}
+              </div>
+              <div class="res-actions">
+                <a class="btn-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.docLabel || "Official Docs")} ↗</a>
+                <button type="button" class="btn-ghost" data-res-mod="${escapeHtml(it.moduleId)}" data-res-anchor="${escapeHtml(it.moduleAnchor || "")}">📖 Read Module</button>
+                ${
+                  it.toolView
+                    ? `<button type="button" class="btn-ghost" data-res-tool="${escapeHtml(it.toolView)}" data-res-arg="${escapeHtml(it.toolArg || "")}">${escapeHtml(toolLabel)}</button>`
+                    : ""
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-res-mod]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          navigate("module", {
+            moduleId: btn.dataset.resMod,
+            levelFilter: "all",
+            anchor: btn.dataset.resAnchor || ""
+          });
+        });
+      });
+
+      grid.querySelectorAll("[data-res-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const view = btn.dataset.resTool;
+          const arg = btn.dataset.resArg;
+          if (view === "playground") navigate("playground", { playPillar: arg || "vertex" });
+          else if (view === "explorer") navigate("explorer", { explorerPillar: arg || "vertex" });
+          else if (view === "challenges") navigate("challenges", { challengePillar: arg || "compute" });
+          else if (view === "calculator") navigate("calculator", { calcTab: arg || "compute" });
+          else if (view === "cli-builder") navigate("cli-builder", { cliTab: arg || "vertex" });
+          else navigate(view);
+        });
+      });
+    }
+
+    el.main.querySelectorAll("[data-res-track]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.resourceTrack = btn.dataset.resTrack;
+        syncHash();
+        renderResources();
+      });
+    });
+
+    const resSearchInput = document.getElementById("resSearchInput");
+    resSearchInput?.addEventListener("input", () => {
+      state.resourceQuery = resSearchInput.value;
+      renderResourceCards();
+    });
+
+    el.main.querySelectorAll("[data-res-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.resourceType = btn.dataset.resType;
+        el.main.querySelectorAll("[data-res-type]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.resType === state.resourceType);
+        });
+        renderResourceCards();
+      });
+    });
+
+    document.getElementById("resResetBtn")?.addEventListener("click", () => {
+      state.resourceTrack = "all";
+      state.resourceType = "All";
+      state.resourceQuery = "";
+      syncHash();
+      renderResources();
+    });
+
+    renderResourceCards();
+  }
+
   function findClosestHeadingSlug(markdown, matchIndex) {
     const before = markdown.slice(0, matchIndex);
     const headings = [...before.matchAll(/^#{1,4}\s+(.+)$/gm)];
@@ -2439,6 +2648,12 @@
     el.searchResults.classList.add("hidden");
     if (hit.kind === "sketch") {
       openLightboxByIndex(hit.sketchIdx);
+    } else if (hit.kind === "resource") {
+      navigate("resources", {
+        resourceTrack: hit.track,
+        resourceType: "All",
+        resourceQuery: hit.query || ""
+      });
     } else if (hit.kind === "explorer") {
       navigate("explorer", {
         explorerPillar: hit.pillar,
@@ -2478,6 +2693,24 @@
         });
       }
     });
+
+    // 1b. Public-Safe Resource Hub (up to 3 matches)
+    let resCount = 0;
+    for (const r of resourcesData.items || []) {
+      if (resCount >= 3) break;
+      const blob = [r.title, r.summary, r.type, ...(r.tags || [])].join(" ").toLowerCase();
+      if (blob.includes(q)) {
+        hits.push({
+          kind: "resource",
+          track: r.track,
+          query: r.title,
+          title: `🔗 ${r.title}`,
+          tag: `Resource Hub · ${r.type}`,
+          snippet: r.summary
+        });
+        resCount++;
+      }
+    }
 
     // 2. Every-Detail Explorer Cards (up to 4 direct feature/flag matches)
     let expCount = 0;
@@ -2667,6 +2900,7 @@
     else if (state.view === "playground") renderPlayground();
     else if (state.view === "explorer") renderExplorer();
     else if (state.view === "challenges") renderChallenges();
+    else if (state.view === "resources") renderResources();
     else if (state.view === "sketchbook") renderSketchbook();
     else if (state.view === "module") renderModule();
     else if (state.view === "v4-finder") renderV4Finder();

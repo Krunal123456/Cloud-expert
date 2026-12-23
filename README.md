@@ -43,6 +43,12 @@ npm start
 | **06** | [5-Pillar Architecture & Cost Comparison](./06-architecture-and-cost-comparison.md) | 1 Master Sketch | How all 5 pillars connect end-to-end, GCP vs AWS vs Azure across the 5 pillars (including **GKE vs EKS vs AKS**), 5 worked TCO math scenarios, and the 7 hidden cloud cost traps. |
 | **07** | [5-Pillar Master Cheatsheet](./07-master-cheatsheet.md) | Quick Ref | One-page decision trees, v4 machine + GKE + GCS + BigQuery + Vertex AI quick cards, and `gcloud` / `kubectl` / `bq` CLI cheatsheet. |
 | **08** | [Hands-On Labs & Architect Case Studies](./08-hands-on-labs-and-scenarios.md) | 5 Labs | 5 safe low/zero-cost labs (1 per pillar, with cleanup scripts) + 5 interactive Staff Cloud Architect design challenges. |
+| **09** | [Unified AI Stack & Multi-Model Positioning](./09-unified-ai-stack.md) | Track 1 | AI Hypercomputer, Model Garden (Gemini, Claude, OpenAI, open weights), partner enablement & objective Vertex AI vs Bedrock vs Azure OpenAI comparison. |
+| **10** | [Gemini Enterprise & Agent Platform](./10-gemini-enterprise-agents.md) | Track 2 | Gemini Enterprise ACL-aware connectors, Agent Runtime, ADK, A2A, MCP, Agent Gateway, Workspace Studio, Enterprise/SMB AWT use cases & demo playbook. |
+| **11** | [GCP Pricing Calculator, Capacity & Cost Estimation](./11-pricing-capacity-commercials.md) | Track 3 | Pricing Calculator, Cost Estimator Agent (Preview), public Pricing 101 math (Compute, Storage, Egress, BigQuery), CUDs vs Reservations & FinOps checklist. |
+
+> [!TIP]
+> **Public-Safe Resource Hub:** Open the **Resource Hub** tab inside the web studio to browse **17 curated public Google Cloud & Workspace documentation cards** across Unified AI Stack, Gemini Enterprise & Agents, and Pricing/Capacity — internal/corp links are intentionally omitted from this public repository.
 
 ---
 

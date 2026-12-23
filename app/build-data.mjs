@@ -90,6 +90,33 @@ const modulesMeta = [
     icon: "terminal",
     level: "Hands-On",
     summary: "5 safe low/zero-cost labs (1 per pillar) with cleanup scripts + 5 interactive Architect challenges."
+  },
+  {
+    id: "09-ai-stack",
+    file: "09-unified-ai-stack.md",
+    badge: "09",
+    shortTitle: "Unified AI Stack",
+    icon: "layers",
+    level: "Noob → Expert",
+    summary: "AI Hypercomputer, Model Garden (Gemini, Claude, OpenAI, open weights) & AWS/Azure comparison."
+  },
+  {
+    id: "10-agents",
+    file: "10-gemini-enterprise-agents.md",
+    badge: "10",
+    shortTitle: "Gemini Enterprise & Agents",
+    icon: "bot",
+    level: "Noob → Expert",
+    summary: "Gemini Enterprise, ADK, A2A, MCP, Agent Gateway, Workspace Studio & AWT use cases."
+  },
+  {
+    id: "11-pricing",
+    file: "11-pricing-capacity-commercials.md",
+    badge: "11",
+    shortTitle: "Pricing & Cost Estimation",
+    icon: "calculator",
+    level: "FinOps",
+    summary: "Pricing Calculator, Cost Estimator Agent, CUDs vs Reservations, egress & FinOps checklist."
   }
 ];
 
@@ -141,7 +168,8 @@ const publicAssets = [
   path.join("data", "curriculum.js"),
   path.join("data", "interactive-data.js"),
   path.join("data", "sketches.js"),
-  path.join("data", "product-encyclopedia.js")
+  path.join("data", "product-encyclopedia.js"),
+  path.join("data", "resources-data.js")
 ];
 
 const sketchMap = {};

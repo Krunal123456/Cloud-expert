@@ -29,9 +29,9 @@ function extractAppParser(curriculum) {
   return new Function("curriculum", src)(curriculum);
 }
 
-test("curriculum builds 9 5-pillar modules with valid rendered HTML and zero broken anchors", () => {
+test("curriculum builds 12 modules with valid rendered HTML and zero broken anchors", () => {
   const { GCP_CURRICULUM: curriculum } = loadWindowScript("dist/data/curriculum.js");
-  assert.equal(curriculum.length, 9);
+  assert.equal(curriculum.length, 12);
 
   const parser = extractAppParser(curriculum);
   let totalSketchesEmbedded = 0;
@@ -156,4 +156,45 @@ test("dist/product-encyclopedia.js and dist/playgrounds.js cover all 5 GCP pilla
 
   const { GCP_PLAYGROUNDS: pg } = loadWindowScript("dist/playgrounds.js");
   assert.ok(pg && typeof pg.render === "function", "GCP_PLAYGROUNDS.render must be a function");
+});
+
+test("dist/data/resources-data.js and Modules 09-11 contain 17 public-safe entries and zero internal/corp URLs", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/data/resources-data.js")));
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./data/resources-data.js"), "dist/index.html missing resources-data.js");
+
+  const { GCP_RESOURCES: res } = loadWindowScript("dist/data/resources-data.js");
+  const { GCP_CURRICULUM: curriculum } = loadWindowScript("dist/data/curriculum.js");
+  const modIds = new Set(curriculum.map((m) => m.id));
+
+  assert.deepEqual(
+    res.tracks.map((t) => t.id),
+    ["ai-stack", "agents-awt", "pricing-finops"]
+  );
+  assert.equal(res.items.length, 17, "Expected 17 public-safe resource cards");
+
+  const allowedHosts = new Set(["cloud.google.com", "docs.cloud.google.com", "workspace.google.com"]);
+  const seenIds = new Set();
+  for (const item of res.items) {
+    assert.ok(item.id && !seenIds.has(item.id), `Duplicate or missing resource id: ${item.id}`);
+    seenIds.add(item.id);
+    assert.ok(modIds.has(item.moduleId), `Resource ${item.id} points to unknown moduleId ${item.moduleId}`);
+    const parsedUrl = new URL(item.docUrl);
+    assert.equal(parsedUrl.protocol, "https:", `Non-HTTPS URL on ${item.id}`);
+    assert.ok(allowedHosts.has(parsedUrl.hostname), `Unexpected host ${parsedUrl.hostname} on ${item.id}`);
+  }
+
+  // Guardrail: ensure zero internal/corp/Drive URLs leak into public files
+  const forbidden = /goto\.google\.com|cloudhub\.app\.lumapps\.com|sites\.google\.com\/corp|docs\.google\.com\/(presentation|document)|drive\.google\.com/i;
+  const filesToScan = [
+    "dist/data/resources-data.js",
+    "09-unified-ai-stack.md",
+    "10-gemini-enterprise-agents.md",
+    "11-pricing-capacity-commercials.md",
+    "README.md"
+  ];
+  for (const rel of filesToScan) {
+    const raw = fs.readFileSync(path.join(rootDir, rel), "utf8");
+    assert.equal(forbidden.test(raw), false, `Forbidden internal/corp URL found in ${rel}`);
+  }
 });

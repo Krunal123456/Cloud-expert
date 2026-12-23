@@ -6,11 +6,16 @@
   const resourcesData = window.GCP_RESOURCES || { tracks: [], items: [] };
   const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
+  const iconsApi = window.GCP_ICONS || null;
+  const icon = (name, size = 16, cls = "") =>
+    iconsApi && typeof iconsApi.svg === "function" ? iconsApi.svg(name, size, cls) : "";
+
   const STORAGE_KEY_DONE = "gcp_mastery_done_v1";
   const STORAGE_KEY_THEME = "gcp_mastery_theme_v1";
   const STORAGE_KEY_QUIZ = "gcp_mastery_quiz_v1";
   const STORAGE_KEY_EXPLORER = "gcp_mastery_details_v1";
   const STORAGE_KEY_CHALLENGES = "gcp_mastery_challenges_v1";
+  const STORAGE_KEY_NAV = "gcp_mastery_nav_v1";
 
   function safeStorageGet(key, fallback) {
     try {
@@ -48,6 +53,7 @@
 
   const savedDone = safeJsonParse(safeStorageGet(STORAGE_KEY_DONE, "[]"), []);
   const savedQuiz = safeJsonParse(safeStorageGet(STORAGE_KEY_QUIZ, "{}"), {});
+  const savedNav = safeJsonParse(safeStorageGet(STORAGE_KEY_NAV, "{}"), {});
   const savedTheme = safeStorageGet(STORAGE_KEY_THEME, "light") === "dark" ? "dark" : "light";
 
   let state = {
@@ -86,6 +92,7 @@
         return {};
       }
     })(),
+    navCollapsed: Array.isArray(savedNav) ? {} : savedNav,
     quizPillar: "All",
     quizLevel: "All",
     quizIndex: 0,
@@ -98,10 +105,17 @@
   };
 
   const el = {
-    moduleNav: document.getElementById("moduleNav"),
+    moduleNavPillars: document.getElementById("moduleNavPillars"),
+    moduleNavTracks: document.getElementById("moduleNavTracks"),
     main: document.getElementById("mainContent"),
     searchInput: document.getElementById("globalSearch"),
     searchResults: document.getElementById("searchResults"),
+    cmdOpenBtn: document.getElementById("cmdOpenBtn"),
+    cmdPalette: document.getElementById("cmdPalette"),
+    cmdBackdrop: document.getElementById("cmdBackdrop"),
+    cmdInput: document.getElementById("cmdInput"),
+    cmdResults: document.getElementById("cmdResults"),
+    cmdCloseBtn: document.getElementById("cmdCloseBtn"),
     progressText: document.getElementById("progressText"),
     progressFill: document.getElementById("progressFill"),
     themeToggle: document.getElementById("themeToggle"),
@@ -125,7 +139,8 @@
   function applyTheme(theme) {
     state.theme = theme === "dark" ? "dark" : "light";
     document.body.setAttribute("data-theme", state.theme);
-    el.themeToggle.textContent = state.theme === "light" ? "🌙 Theme" : "☀️ Theme";
+    el.themeToggle.innerHTML = state.theme === "light" ? icon("moon", 16) : icon("sun", 16);
+    el.themeToggle.setAttribute("aria-label", state.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
     el.themeToggle.setAttribute("aria-pressed", String(state.theme === "dark"));
   }
 
@@ -365,29 +380,70 @@
     el.progressFill.style.width = total ? `${Math.round((count / total) * 100)}%` : "0%";
   }
 
-  function renderSidebar() {
-    document.querySelectorAll(".sidebar .nav-item[data-view]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.view === state.view);
+  function getModDotClass(modId) {
+    if (modId === "01-compute") return "compute";
+    if (modId === "02-kubernetes") return "kubernetes";
+    if (modId === "03-storage") return "storage";
+    if (modId === "04-bigquery") return "bigquery";
+    if (modId === "05-vertex") return "vertex";
+    if (modId === "09-ai-stack" || modId === "10-agents" || modId === "11-pricing") return "track";
+    return "neutral";
+  }
+
+  function hydrateSidebarIconsAndGroups() {
+    document.querySelectorAll(".sidebar .nav-item[data-icon]").forEach((btn) => {
+      if (btn.dataset.iconHydrated === "1") return;
+      const icName = btn.dataset.icon;
+      const badge = btn.querySelector(".nav-badge");
+      const labelHtml = badge ? btn.innerHTML.replace(badge.outerHTML, "").trim() : btn.innerHTML.trim();
+      btn.innerHTML = `<span class="nav-item-main">${icon(icName, 15)}<span>${labelHtml}</span></span>${badge ? badge.outerHTML : ""}`;
+      btn.dataset.iconHydrated = "1";
     });
 
-    el.moduleNav.innerHTML = curriculum
+    document.querySelectorAll(".sidebar-section[data-nav-group]").forEach((sec) => {
+      const gid = sec.dataset.navGroup;
+      const collapsed = Boolean(state.navCollapsed && state.navCollapsed[gid]);
+      sec.classList.toggle("collapsed", collapsed);
+      const toggle = sec.querySelector("[data-toggle-group]");
+      if (toggle) toggle.setAttribute("aria-expanded", String(!collapsed));
+    });
+  }
+
+  function renderModList(container, mods) {
+    if (!container) return;
+    container.innerHTML = mods
       .map((m) => {
         const active = state.view === "module" && state.moduleId === m.id;
         const done = state.doneModules.has(m.id);
+        const dotCls = getModDotClass(m.id);
+        const label = m.badge === "Roadmap" ? "5-Pillar Roadmap" : `${m.badge}. ${m.shortTitle}`;
         return `
           <button class="nav-item ${active ? "active" : ""} ${done ? "done" : ""}" type="button" data-module="${escapeHtml(m.id)}">
-            <span>${escapeHtml(m.badge === "Roadmap" ? "🗺️ 5-Pillar Roadmap" : `${m.badge}. ${m.shortTitle}`)}</span>
-            <span class="nav-badge">${done ? "✓" : `${m.readMinutes}m`}</span>
+            <span class="nav-item-main"><span class="p-dot ${dotCls}"></span><span>${escapeHtml(label)}</span></span>
+            <span class="nav-badge">${done ? icon("check", 11) : `${m.readMinutes}m`}</span>
           </button>
         `;
       })
       .join("");
 
-    el.moduleNav.querySelectorAll("button[data-module]").forEach((btn) => {
+    container.querySelectorAll("button[data-module]").forEach((btn) => {
       btn.addEventListener("click", () => {
         navigate("module", { moduleId: btn.dataset.module, levelFilter: "all" });
       });
     });
+  }
+
+  function renderSidebar() {
+    hydrateSidebarIconsAndGroups();
+    document.querySelectorAll(".sidebar .nav-item[data-view]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.view === state.view);
+    });
+
+    const coreIds = new Set(["readme", "01-compute", "02-kubernetes", "03-storage", "04-bigquery", "05-vertex"]);
+    const coreMods = curriculum.filter((m) => coreIds.has(m.id));
+    const trackMods = curriculum.filter((m) => !coreIds.has(m.id));
+    renderModList(el.moduleNavPillars, coreMods);
+    renderModList(el.moduleNavTracks, trackMods);
   }
 
   // Lightweight GFM Markdown Renderer
@@ -881,118 +937,208 @@
 
   // Views
   function renderDashboard() {
-    const pillars = [
-      { id: "01-compute", badge: "Pillar 1", title: "Compute Engine", sub: "N4/C4/C4A/X4 · Titanium · Hyperdisk", cls: "" },
-      { id: "02-kubernetes", badge: "Pillar 2", title: "Kubernetes (GKE)", sub: "Autopilot/Standard · Pods · HPA/NAP", cls: "indigo" },
-      { id: "03-storage", badge: "Pillar 3", title: "Cloud Storage", sub: "Classes · Autoclass · HNS · Cache", cls: "green" },
-      { id: "04-bigquery", badge: "Pillar 4", title: "BigQuery", sub: "Capacitor · Dremel · Slots · Physical", cls: "yellow" },
-      { id: "05-vertex", badge: "Pillar 5", title: "Vertex AI", sub: "Gemini · RAG · Agents · Spot Training", cls: "red" }
+    const products = getPillarProducts();
+    const totalCards = products.reduce((acc, p) => acc + (p.cards || []).length, 0);
+    const totalChallenges = (encyclopedia.challenges || []).length;
+    const solvedChallenges = (encyclopedia.challenges || []).filter((c) => state.challengeAnswers[c.id] === c.answer).length;
+    const masteredPillars = products.filter((p) => {
+      const items = (encyclopedia.challenges || []).filter((c) => c.playgroundId === p.id);
+      return items.length > 0 && items.every((c) => state.challengeAnswers[c.id] === c.answer);
+    }).length;
+    const doneCount = [...state.doneModules].filter((id) => curriculum.some((m) => m.id === id)).length;
+    const totalResources = (resourcesData.items || []).length;
+    const totalSketches = (data.sketches || []).length;
+
+    const pillarButtons = [
+      { id: "compute", label: "Compute", cls: "compute" },
+      { id: "kubernetes", label: "GKE", cls: "kubernetes" },
+      { id: "storage", label: "Storage", cls: "storage" },
+      { id: "bigquery", label: "BigQuery", cls: "bigquery" },
+      { id: "vertex", label: "Vertex AI", cls: "vertex" }
     ];
 
     el.main.innerHTML = `
-      <div class="hero">
-        <span class="pill">5 Core Pillars · Taught Visually With ${(data.sketches || []).length} Sketches</span>
-        <h1>Master Google Cloud's 5 Core Pillars</h1>
-        <p>Focused strictly on <strong>Compute Engine (v4)</strong>, <strong>Kubernetes (GKE)</strong>, <strong>Cloud Storage</strong>, <strong>BigQuery</strong>, and <strong>Vertex AI</strong> — taught from zero-jargon whiteboard sketches to Staff Architect TCO math and hands-on labs.</p>
-      </div>
+      <section class="hero home-hero">
+        <span class="pill blue">${icon("sparkles", 13)}<span>5 Core Pillars · ${curriculum.length} Modules · ${totalSketches} Sketches</span></span>
+        <h1>Master Google Cloud from first sketch to production math.</h1>
+        <p>Hands-on visual reference across <strong>Compute Engine (v4)</strong>, <strong>Kubernetes (GKE)</strong>, <strong>Cloud Storage</strong>, <strong>BigQuery</strong>, and <strong>Vertex AI</strong> — extended with Gemini Enterprise Agents and FinOps estimation.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" type="button" data-jump="playground">${icon("play", 14)}<span>Launch Play &amp; Learn Labs</span></button>
+          <button class="btn-ghost" type="button" data-open-mod="01-compute">${icon("book-open", 14)}<span>Start Module 01</span></button>
+          <button class="btn-ghost" type="button" id="homeCmdBtn">${icon("search", 14)}<span>Quick Search</span> <kbd>⌘K</kbd></button>
+        </div>
+      </section>
 
-      <div class="pillar-strip">
-        ${pillars
-          .map(
-            (p) => `
-          <button class="pillar-chip" type="button" data-open-mod="${p.id}">
-            <span class="pill ${p.cls}">${p.badge}</span>
-            <strong>${p.title}</strong>
-            <span class="sub">${p.sub}</span>
-          </button>`
-          )
-          .join("")}
-      </div>
-
-      <h2>🎮 5-Pillar Play &amp; Learn Studio</h2>
-      <div class="studio-banner">
-        <button class="studio-tile" type="button" data-jump="playground">
-          <div>
-            <span class="pill">5 Live Simulators</span>
-            <h3>🎮 Play &amp; Learn Labs</h3>
-            <p>Tweak GCE v4 knobs, inject GKE OOM/unready spikes, test GCS 90-day Archive traps, prune BigQuery Capacitor columns, &amp; tune Vertex AI RAG.</p>
-          </div>
-          <span style="font-size:0.82rem;font-weight:700;color:var(--blue);">Launch Simulators →</span>
-        </button>
-        <button class="studio-tile" type="button" data-jump="explorer">
-          <div>
-            <span class="pill green">${(encyclopedia.products || []).reduce((acc, p) => acc + (p.cards || []).length, 0)} Complete Cards</span>
-            <h3>📚 Every Detail Explorer</h3>
-            <p>Zero-omission reference across every SKU, flag, pricing rule, security guardrail &amp; production trap — track per-detail mastery.</p>
-          </div>
-          <span style="font-size:0.82rem;font-weight:700;color:var(--green);">${state.masteredDetails.size} Mastered · Explore All →</span>
-        </button>
-        <button class="studio-tile" type="button" data-jump="challenges">
-          <div>
-            <span class="pill yellow">${(encyclopedia.challenges || []).length} Scenarios</span>
-            <h3>🏆 Break &amp; Fix Challenges</h3>
-            <p>Diagnose real billing shocks, crash-looping Pods, early deletion penalties &amp; RAG hallucinations, then verify in Live Playgrounds.</p>
-          </div>
-          <span style="font-size:0.82rem;font-weight:700;color:var(--yellow);">Solve Challenges →</span>
-        </button>
-        <button class="studio-tile" type="button" data-jump="resources">
-          <div>
-            <span class="pill indigo">${(resourcesData.items || []).length} Public Docs</span>
-            <h3>🔗 Resource Hub</h3>
-            <p>Unified AI Stack, Gemini Enterprise &amp; Agents, and Pricing/Capacity guides linked to official public Google Cloud docs.</p>
-          </div>
-          <span style="font-size:0.82rem;font-weight:700;color:var(--indigo);">Open Resource Hub →</span>
-        </button>
-      </div>
-
-      <h2>Visual &amp; Interactive Engineering Tools</h2>
-      <div class="grid-3" style="margin-bottom: 26px;">
-        <div class="card clickable" data-jump="sketchbook" role="button" tabindex="0">
-          <span class="pill indigo">${(data.sketches || []).length} Whiteboard Sketches</span>
-          <h3>🎨 Visual Sketchbook</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Browse &amp; zoom every concept sketch across Compute Engine, Kubernetes, GCS, BigQuery &amp; Vertex AI.</p>
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <span class="kpi-label">${icon("book-open", 13)}<span>Modules</span></span>
+          <strong class="kpi-num">${doneCount} / ${curriculum.length}</strong>
+          <span class="kpi-sub">${curriculum.length - doneCount} remaining</span>
         </div>
-        <div class="card clickable" data-jump="v4-finder" role="button" tabindex="0">
-          <span class="pill">GCE v4 &amp; GKE Wizard</span>
-          <h3>⚙️ Compute &amp; GKE Advisor</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Pick the exact GCE v4 silicon (N4, C4A, M4, X4, A4, TPU) or GKE Autopilot vs Standard setup.</p>
+        <div class="kpi-card">
+          <span class="kpi-label">${icon("layers", 13)}<span>Details Mastered</span></span>
+          <strong class="kpi-num">${state.masteredDetails.size} / ${totalCards}</strong>
+          <span class="kpi-sub">Every knob &amp; trap</span>
         </div>
-        <div class="card clickable" data-jump="calculator" role="button" tabindex="0">
-          <span class="pill green">5-Pillar TCO Math</span>
-          <h3>💰 5-Pillar Cost Calculator</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Compare GCP vs AWS vs Azure across Compute VMs, GKE vs EKS/AKS, GCS, BigQuery &amp; Vertex AI.</p>
+        <div class="kpi-card">
+          <span class="kpi-label">${icon("shield-alert", 13)}<span>Challenges</span></span>
+          <strong class="kpi-num">${solvedChallenges} / ${totalChallenges}</strong>
+          <span class="kpi-sub">${masteredPillars} / ${products.length} pillars mastered</span>
         </div>
-        <div class="card clickable" data-jump="cli-builder" role="button" tabindex="0">
-          <span class="pill">Copy-Ready</span>
-          <h3>⌨️ CLI &amp; YAML Builder</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Generate safe <code>gcloud</code>, <code>kubectl</code> YAML, <code>bq</code>, and <code>google-genai</code> snippets.</p>
-        </div>
-        <div class="card clickable" data-jump="quiz" role="button" tabindex="0">
-          <span class="pill yellow">${data.quiz.length} Questions</span>
-          <h3>🧠 30-Q Quiz &amp; Flashcards</h3>
-          <p style="color:var(--muted);font-size:0.88rem;">Filter by pillar and difficulty (Noob → Expert) with instant explanations and score tracking.</p>
+        <div class="kpi-card">
+          <span class="kpi-label">${icon("link", 13)}<span>Public Guides</span></span>
+          <strong class="kpi-num">${totalResources}</strong>
+          <span class="kpi-sub">3 official docs tracks</span>
         </div>
       </div>
 
-      <h2>5-Pillar Curriculum Modules</h2>
-      <div class="grid-3">
+      <div class="section-head">
+        <h2>Interactive Studio</h2>
+        <span>Zero cloud cost · Runs locally</span>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card bento-span-6">
+          <div class="bento-card-head">
+            <span class="bento-icon-box blue">${icon("play", 16)}</span>
+            <span class="pill blue">5 Live Simulators</span>
+          </div>
+          <h3>Play &amp; Learn Labs</h3>
+          <p>Toggle real SKUs, inject GKE OOM/readiness failures, trigger GCS Archive Day-10 traps, prune BigQuery Capacitor scans, and test Vertex AI Vector cost traps.</p>
+          <div class="mini-pillar-row">
+            ${pillarButtons
+              .map(
+                (p) =>
+                  `<button class="mini-pillar-btn" type="button" data-open-pg="${p.id}"><span class="p-dot ${p.cls}"></span><span>${p.label}</span></button>`
+              )
+              .join("")}
+          </div>
+          <button class="bento-foot" type="button" style="background:none;border:none;padding:6px 0 0;cursor:pointer;" data-jump="playground">
+            <span>Open Playground Studio</span>${icon("arrow-right", 14)}
+          </button>
+        </div>
+
+        <div class="bento-card bento-span-6 clickable" data-jump="explorer" role="button" tabindex="0">
+          <div class="bento-card-head">
+            <span class="bento-icon-box green">${icon("layers", 16)}</span>
+            <span class="pill green">${state.masteredDetails.size} / ${totalCards} Mastered</span>
+          </div>
+          <h3>Every Detail Explorer</h3>
+          <p>Zero-omission reference covering every SKU, flag, pricing rule, security guardrail, and production pitfall with instant filter search and persistent mastery tracking.</p>
+          <div class="progress-bar" style="height:6px;margin-top:4px;">
+            <div class="progress-fill" style="width:${totalCards ? Math.round((state.masteredDetails.size / totalCards) * 100) : 0}%;"></div>
+          </div>
+          <div class="mini-pillar-row">
+            ${products
+              .map(
+                (p) =>
+                  `<span class="pill"><span class="p-dot ${escapeHtml(p.id)}"></span>${escapeHtml(p.id === "kubernetes" ? "GKE" : p.id === "compute" ? "GCE" : p.id === "storage" ? "GCS" : p.id === "bigquery" ? "BQ" : "Vertex")} · ${(p.cards || []).length}</span>`
+              )
+              .join("")}
+          </div>
+          <span class="bento-foot"><span>Explore all ${totalCards} cards</span>${icon("arrow-right", 14)}</span>
+        </div>
+
+        <div class="bento-card bento-span-4 clickable" data-jump="challenges" role="button" tabindex="0">
+          <div class="bento-card-head">
+            <span class="bento-icon-box yellow">${icon("shield-alert", 16)}</span>
+            <span class="pill yellow">${totalChallenges} Scenarios</span>
+          </div>
+          <h3>Break &amp; Fix Challenges</h3>
+          <p>Diagnose billing shocks, CrashLoopBackOff pods, early-deletion penalties, and RAG hallucinations — then verify live.</p>
+          <span class="bento-foot"><span>Solve challenges</span>${icon("arrow-right", 14)}</span>
+        </div>
+
+        <div class="bento-card bento-span-4 clickable" data-jump="resources" role="button" tabindex="0">
+          <div class="bento-card-head">
+            <span class="bento-icon-box indigo">${icon("link", 16)}</span>
+            <span class="pill indigo">${totalResources} Public Docs</span>
+          </div>
+          <h3>Resource Hub</h3>
+          <p>Curated official Google Cloud &amp; Workspace documentation for Unified AI Stack, Agents, and FinOps estimation.</p>
+          <span class="bento-foot"><span>Browse library</span>${icon("arrow-right", 14)}</span>
+        </div>
+
+        <div class="bento-card bento-span-4 clickable" data-jump="sketchbook" role="button" tabindex="0">
+          <div class="bento-card-head">
+            <span class="bento-icon-box red">${icon("pen-tool", 16)}</span>
+            <span class="pill">${totalSketches} Diagrams</span>
+          </div>
+          <h3>Visual Sketchbook</h3>
+          <p>Zoomable whiteboard-style SVG architecture diagrams mapping every core concept across the 5 pillars.</p>
+          <span class="bento-foot"><span>Open sketchbook</span>${icon("arrow-right", 14)}</span>
+        </div>
+      </div>
+
+      <div class="utility-strip">
+        <button class="utility-tile" type="button" data-jump="v4-finder">
+          <span class="utility-tile-left">
+            <span class="bento-icon-box">${icon("cpu", 15)}</span>
+            <span><strong>Compute &amp; GKE Advisor</strong><span class="sub">v4 silicon &amp; Autopilot picker</span></span>
+          </span>
+          ${icon("chevron-right", 14)}
+        </button>
+        <button class="utility-tile" type="button" data-jump="calculator">
+          <span class="utility-tile-left">
+            <span class="bento-icon-box">${icon("dollar", 15)}</span>
+            <span><strong>Cost Calculator</strong><span class="sub">GCP vs AWS vs Azure TCO</span></span>
+          </span>
+          ${icon("chevron-right", 14)}
+        </button>
+        <button class="utility-tile" type="button" data-jump="cli-builder">
+          <span class="utility-tile-left">
+            <span class="bento-icon-box">${icon("terminal", 15)}</span>
+            <span><strong>CLI &amp; YAML Builder</strong><span class="sub">Copy-ready safe snippets</span></span>
+          </span>
+          ${icon("chevron-right", 14)}
+        </button>
+        <button class="utility-tile" type="button" data-jump="quiz">
+          <span class="utility-tile-left">
+            <span class="bento-icon-box">${icon("brain", 15)}</span>
+            <span><strong>Quiz &amp; Flashcards</strong><span class="sub">${data.quiz.length} graded questions</span></span>
+          </span>
+          ${icon("chevron-right", 14)}
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2>Curriculum Index</h2>
+        <span>${curriculum.length} modules · ${curriculum.reduce((sum, m) => sum + (m.readMinutes || 0), 0)} min total</span>
+      </div>
+
+      <div class="curriculum-index">
         ${curriculum
           .map((m) => {
             const done = state.doneModules.has(m.id);
+            const dotCls = getModDotClass(m.id);
             return `
-              <div class="card clickable" data-open-mod="${escapeHtml(m.id)}" role="button" tabindex="0">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                  <span class="pill ${done ? "green" : ""}">${done ? "✓ Completed" : escapeHtml(m.level)}</span>
-                  <span style="font-size:0.78rem;color:var(--muted);">${m.readMinutes} min read</span>
-                </div>
-                <h3 style="margin:4px 0 6px;">${escapeHtml(m.badge === "Roadmap" ? m.shortTitle : `${m.badge}. ${m.shortTitle}`)}</h3>
-                <p style="margin:0;font-size:0.86rem;color:var(--muted);">${escapeHtml(m.summary)}</p>
-              </div>
+              <button class="mod-row ${done ? "done" : ""}" type="button" data-open-mod="${escapeHtml(m.id)}">
+                <span class="mod-row-left">
+                  <span class="mod-index-num">${done ? icon("check", 12) : escapeHtml(m.badge === "Roadmap" ? "00" : m.badge)}</span>
+                  <span class="mod-row-body">
+                    <span class="mod-row-title"><span class="p-dot ${dotCls}"></span><span>${escapeHtml(m.shortTitle)}</span></span>
+                    <span class="mod-row-desc">${escapeHtml(m.summary)}</span>
+                  </span>
+                </span>
+                <span class="mod-row-meta">
+                  <span class="pill ${done ? "green" : ""}">${done ? "Done" : escapeHtml(m.level)}</span>
+                  <span class="mod-index-time">${m.readMinutes} min</span>
+                </span>
+              </button>
             `;
           })
           .join("")}
       </div>
     `;
+
+    document.getElementById("homeCmdBtn")?.addEventListener("click", () => openCmdPalette());
+
+    el.main.querySelectorAll("[data-open-pg]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        navigate("playground", { playPillar: btn.dataset.openPg });
+      });
+    });
 
     el.main.querySelectorAll("[data-jump]").forEach((c) => {
       const go = () => navigate(c.dataset.jump);
@@ -1024,12 +1170,12 @@
 
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill indigo">${sketches.length} Visual Whiteboard Sketches</span>
-        <h1>🎨 5-Pillar Visual Sketchbook</h1>
+        <span class="pill indigo">${icon("pen-tool", 13)}<span>${sketches.length} Visual Whiteboard Sketches</span></span>
+        <h1>5-Pillar Visual Sketchbook</h1>
         <p>Learn every architecture, pricing lever, and gotcha visually — click any sketch to zoom in and read its 30-second takeaway.</p>
       </div>
 
-      <div class="filter-pills" style="margin-bottom: 18px;">
+      <div class="filter-pills" style="margin-bottom: 16px;">
         ${pillars
           .map((p) => {
             const count = p === "All" ? sketches.length : sketches.filter((s) => s.pillar === p).length;
@@ -1077,7 +1223,14 @@
     });
   }
 
+  let activeTocObserver = null;
+
   function renderModule() {
+    if (activeTocObserver) {
+      activeTocObserver.disconnect();
+      activeTocObserver = null;
+    }
+
     const modIndex = curriculum.findIndex((m) => m.id === state.moduleId);
     const mod = modIndex >= 0 ? curriculum[modIndex] : curriculum[0];
     if (!mod) return;
@@ -1102,6 +1255,7 @@
     const visibleFilters = allFilters.filter(([k]) => k === "all" || available.has(k));
     const tocHeadings = (mod.headings || []).filter((h) => !/^table of contents$/i.test(h));
     const modPillar = MODULE_TO_PILLAR[mod.id] || "";
+    const shortHeading = (h) => h.replace(/^Level \d+(?:\s*\([^)]+\))?:\s*/i, "").replace(/`/g, "");
 
     el.main.innerHTML = `
       <div class="reader-toolbar">
@@ -1117,18 +1271,18 @@
               : `<span class="pill">${escapeHtml(mod.level)} · ${mod.readMinutes} min read</span>`
           }
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
           ${
             modPillar
               ? `
-            <button id="modPlayBtn" type="button" class="btn-primary">🎮 Play Interactive Lab</button>
-            <button id="modExploreBtn" type="button" class="btn-ghost">📚 Every Detail</button>
-            <button id="modChallengeBtn" type="button" class="btn-ghost">🏆 Challenges</button>
+            <button id="modPlayBtn" type="button" class="btn-primary">${icon("play", 13)}<span>Play Interactive Lab</span></button>
+            <button id="modExploreBtn" type="button" class="btn-ghost">${icon("layers", 13)}<span>Every Detail</span></button>
+            <button id="modChallengeBtn" type="button" class="btn-ghost">${icon("shield-alert", 13)}<span>Challenges</span></button>
           `
               : ""
           }
           <button id="toggleDoneBtn" type="button" class="${done ? "btn-primary" : "btn-ghost"}">
-            ${done ? "✓ Completed" : "Mark Module Complete"}
+            ${done ? `${icon("check", 13)}<span>Completed</span>` : "Mark Complete"}
           </button>
         </div>
       </div>
@@ -1140,20 +1294,58 @@
               ${tocHeadings
                 .map(
                   (h) =>
-                    `<button class="toc-jump-btn" type="button" data-toc-slug="${escapeHtml(slugifyHeading(h))}">${escapeHtml(h.replace(/^Level \d+(?:\s*\([^)]+\))?:\s*/i, "").replace(/`/g, ""))}</button>`
+                    `<button class="toc-jump-btn" type="button" data-toc-slug="${escapeHtml(slugifyHeading(h))}">${escapeHtml(shortHeading(h))}</button>`
                 )
                 .join("")}
             </div>`
           : ""
       }
 
-      <article class="md-body">${renderMarkdown(filteredMd)}</article>
+      <div class="reader-layout">
+        <div>
+          <article class="md-body">${renderMarkdown(filteredMd)}</article>
 
-      <div class="module-footer-nav">
-        <div>${prevMod ? `<button class="btn-ghost" type="button" id="prevModBtn">← ${escapeHtml(prevMod.shortTitle)}</button>` : ""}</div>
-        <div>${nextMod ? `<button class="btn-primary" type="button" id="nextModBtn">Next: ${escapeHtml(nextMod.shortTitle)} →</button>` : ""}</div>
+          <div class="module-footer-nav">
+            <div>${prevMod ? `<button class="btn-ghost" type="button" id="prevModBtn">${icon("arrow-left", 14)}<span>${escapeHtml(prevMod.shortTitle)}</span></button>` : ""}</div>
+            <div>${nextMod ? `<button class="btn-primary" type="button" id="nextModBtn"><span>Next: ${escapeHtml(nextMod.shortTitle)}</span>${icon("arrow-right", 14)}</button>` : ""}</div>
+          </div>
+        </div>
+
+        ${
+          tocHeadings.length > 1
+            ? `<aside class="toc-rail" aria-label="On this page">
+                <div class="toc-rail-title">On this page</div>
+                ${tocHeadings
+                  .map(
+                    (h, idx) =>
+                      `<button class="toc-rail-btn ${idx === 0 ? "active" : ""}" type="button" data-toc-slug="${escapeHtml(slugifyHeading(h))}">${escapeHtml(shortHeading(h))}</button>`
+                  )
+                  .join("")}
+              </aside>`
+            : ""
+        }
       </div>
     `;
+
+    // Wire IntersectionObserver for desktop sticky outline rail
+    if (typeof IntersectionObserver !== "undefined" && tocHeadings.length > 1) {
+      const headingEls = tocHeadings
+        .map((h) => document.getElementById(slugifyHeading(h)))
+        .filter(Boolean);
+      const railBtns = [...el.main.querySelectorAll(".toc-rail-btn")];
+      if (headingEls.length && railBtns.length) {
+        activeTocObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.filter((e) => e.isIntersecting);
+            if (!visible.length) return;
+            const topId = visible[0].target.id;
+            railBtns.forEach((b) => b.classList.toggle("active", b.dataset.tocSlug === topId));
+          },
+          { rootMargin: "-76px 0px -65% 0px", threshold: 0.01 }
+        );
+        headingEls.forEach((node) => activeTocObserver.observe(node));
+      }
+    }
 
     document.getElementById("modPlayBtn")?.addEventListener("click", () => {
       navigate("playground", { playPillar: modPillar });
@@ -1248,7 +1440,7 @@
     el.main.innerHTML = `
       <div class="hero">
         <span class="pill">Compute Engine v4 &amp; Kubernetes (GKE) Advisor</span>
-        <h1>⚙️ Compute Engine &amp; GKE Advisor</h1>
+        <h1>Compute Engine &amp; GKE Advisor</h1>
         <p>Pick the optimal Compute Engine family (<code>N4</code>, <code>C4</code>, <code>C4A</code>, <code>C4D</code>, <code>M4</code>, <code>X4</code>, <code>H4D</code>, <code>A4</code>, <code>TPU</code>) or <strong>GKE Autopilot vs Standard</strong> mode, matching Hyperdisk/GCS storage, and discount lever.</p>
       </div>
 
@@ -1454,7 +1646,7 @@
     el.main.innerHTML = `
       <div class="hero">
         <span class="pill green">5-Pillar Interactive TCO Estimator (US Benchmark Rates)</span>
-        <h1>💰 5-Pillar Multi-Cloud Cost Calculator</h1>
+        <h1>5-Pillar Multi-Cloud Cost Calculator</h1>
         <p>Compare monthly costs across <strong>Compute Engine, Kubernetes (GKE), Cloud Storage, BigQuery, and Vertex AI</strong> vs AWS, Azure, Snowflake &amp; Cloudflare R2.</p>
       </div>
 
@@ -1852,7 +2044,7 @@
     el.main.innerHTML = `
       <div class="hero">
         <span class="pill yellow">Total Score: ${correctAll} / ${answeredAll} answered (${totalAll} total)</span>
-        <h1>🧠 5-Pillar Mastery Quiz &amp; Flashcards</h1>
+        <h1>5-Pillar Mastery Quiz &amp; Flashcards</h1>
         <p>Filter by GCP Pillar and Difficulty across Compute Engine, Kubernetes (GKE), Cloud Storage, BigQuery, and Vertex AI.</p>
       </div>
 
@@ -2018,8 +2210,8 @@
 
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill">Interactive Live Simulators · Zero Cloud Cost</span>
-        <h1>🎮 Play &amp; Learn Labs</h1>
+        <span class="pill blue">${icon("play", 13)}<span>Interactive Live Simulators · Zero Cloud Cost</span></span>
+        <h1>Play &amp; Learn Labs</h1>
         <p>${escapeHtml(activeProd.tagline || "Toggle real production knobs, trigger live failure scenarios, spot billing traps before prod, and copy exact gcloud/YAML/SQL/Python code.")}</p>
       </div>
 
@@ -2028,14 +2220,14 @@
           ${products
             .map(
               (p) =>
-                `<button class="tab-btn ${p.id === activePillar ? "active" : ""}" type="button" data-pg-pillar="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`
+                `<button class="tab-btn ${p.id === activePillar ? "active" : ""}" type="button" data-pg-pillar="${escapeHtml(p.id)}"><span class="p-dot ${escapeHtml(p.id)}"></span> ${escapeHtml(p.name)}</button>`
             )
             .join("")}
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-ghost" id="pgToExplorerBtn">📚 Every Detail (${(activeProd.cards || []).length})</button>
-          <button type="button" class="btn-ghost" id="pgToChallengeBtn">🏆 Challenges</button>
-          <button type="button" class="btn-primary" id="pgToModuleBtn">📖 Open Module →</button>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" id="pgToExplorerBtn">${icon("layers", 13)}<span>Every Detail (${(activeProd.cards || []).length})</span></button>
+          <button type="button" class="btn-ghost" id="pgToChallengeBtn">${icon("shield-alert", 13)}<span>Challenges</span></button>
+          <button type="button" class="btn-primary" id="pgToModuleBtn">${icon("book-open", 13)}<span>Open Module</span>${icon("arrow-right", 13)}</button>
         </div>
       </div>
 
@@ -2092,11 +2284,11 @@
         <div class="exp-header-card" style="margin-bottom:0;">
           <div>
             <span class="pill green" id="expTotalBadge">${countMasteredAll()} / ${allCardsCount} Details Mastered</span>
-            <h1>📚 Every Detail Explorer</h1>
+            <h1>Every Detail Explorer</h1>
             <p>Zero-omission deep dive across every SKU, Kubernetes object, GCS rule, BigQuery storage engine detail, and Vertex AI knob — complete with syntax, billing impact, and traps.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-primary" id="expToPgBtn">🎮 Open Live Playground</button>
+            <button type="button" class="btn-primary" id="expToPgBtn">${icon("play", 13)}<span>Open Live Playground</span></button>
           </div>
         </div>
       </div>
@@ -2198,31 +2390,31 @@
                 </div>
                 <label class="exp-master-label ${done ? "done" : ""}">
                   <input type="checkbox" data-master-id="${escapeHtml(card.id)}" ${done ? "checked" : ""} />
-                  <span>${done ? "✓ Mastered" : "Mark Mastered"}</span>
+                  <span>${done ? `${icon("check", 12)} Mastered` : "Mark Mastered"}</span>
                 </label>
               </div>
               <h3 style="margin:2px 0;">${escapeHtml(card.title)}</h3>
-              <div class="exp-analogy"><strong>💡 Whiteboard Analogy:</strong> ${escapeHtml(card.analogy)}</div>
+              <div class="exp-analogy"><strong>${icon("lightbulb", 13)} Whiteboard Analogy:</strong> ${escapeHtml(card.analogy)}</div>
               <ul class="exp-details-list">
                 ${(card.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
               </ul>
               <div class="exp-meta-grid">
                 <div class="exp-meta-box">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                    <strong>⌨️ Flags / Syntax</strong>
-                    <button type="button" class="btn-ghost" style="padding:2px 8px;font-size:0.74rem;" data-exp-copy="${idx}">Copy</button>
+                    <strong>${icon("terminal", 12)} Flags / Syntax</strong>
+                    <button type="button" class="btn-ghost btn-sm" data-exp-copy="${idx}">Copy</button>
                   </div>
                   <code style="word-break:break-word;display:block;">${escapeHtml(card.flagsOrSyntax || "")}</code>
                 </div>
                 <div class="exp-meta-box">
-                  <strong>💰 Pricing Impact</strong>
+                  <strong>${icon("dollar", 12)} Pricing Impact</strong>
                   <div style="margin-top:4px;">${escapeHtml(card.pricingImpact || "")}</div>
                 </div>
               </div>
-              <div class="exp-trap"><strong>⚠️ Production Trap:</strong> ${escapeHtml(card.trap || "")}</div>
+              <div class="exp-trap"><strong>${icon("alert-triangle", 13)} Production Trap:</strong> ${escapeHtml(card.trap || "")}</div>
               <div class="exp-card-foot">
-                <button type="button" class="btn-primary" data-exp-play="${escapeHtml(prod.id)}">🎮 Test in Playground</button>
-                <button type="button" class="btn-ghost" data-exp-mod="${escapeHtml(prod.moduleId)}">📖 Open Module</button>
+                <button type="button" class="btn-primary" data-exp-play="${escapeHtml(prod.id)}">${icon("play", 13)}<span>Test in Playground</span></button>
+                <button type="button" class="btn-ghost" data-exp-mod="${escapeHtml(prod.moduleId)}">${icon("book-open", 13)}<span>Open Module</span></button>
               </div>
             </article>
           `;
@@ -2328,9 +2520,9 @@
     el.main.innerHTML = `
       <div class="hero">
         <span class="pill ${masteredPillars === products.length && products.length ? "green" : "yellow"}">
-          🏆 ${masteredPillars} / ${products.length} Pillars Mastered · ${totalSolved} / ${challenges.length} Solved
+          ${icon("trophy", 13)}<span>${masteredPillars} / ${products.length} Pillars Mastered · ${totalSolved} / ${challenges.length} Solved</span>
         </span>
-        <h1>🏆 Break &amp; Fix Production Challenges</h1>
+        <h1>Break &amp; Fix Production Challenges</h1>
         <p>Diagnose real billing shocks, GKE pod stalls, GCS Archive early-deletion traps, BigQuery full-table scans, and Vertex AI RAG failures — then reproduce any scenario live in the Playgrounds.</p>
       </div>
 
@@ -2339,7 +2531,7 @@
           .map(
             (s) => `
           <button class="ch-badge-card ${s.mastered ? "mastered" : ""}" type="button" data-ch-pillar="${escapeHtml(s.prod.id)}">
-            <span class="pill ${s.mastered ? "green" : ""}">${s.mastered ? "✓ Mastered" : `${s.solved} / ${s.total} Solved`}</span>
+            <span class="pill ${s.mastered ? "green" : ""}"><span class="p-dot ${escapeHtml(s.prod.id)}"></span>${s.mastered ? "Mastered" : `${s.solved} / ${s.total} Solved`}</span>
             <strong>${escapeHtml(s.prod.name)}</strong>
             <span class="sub">${s.prod.badge || "Pillar"} Badge</span>
           </button>
@@ -2361,7 +2553,7 @@
         <button type="button" class="btn-ghost" id="resetChallengesBtn">Reset Challenges</button>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
         ${
           !filtered.length
             ? `<div class="card"><p class="empty-cell">No challenges available for this pillar yet.</p></div>`
@@ -2374,15 +2566,15 @@
                     <article class="card">
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                          <span class="pill">${escapeHtml(c.pillar)}</span>
+                          <span class="pill"><span class="p-dot ${escapeHtml(c.playgroundId)}"></span>${escapeHtml(c.pillar)}</span>
                           <span class="pill ${diffCls}">${escapeHtml(c.difficulty)}</span>
                         </div>
                         <span class="pill ${isSolved ? "green" : picked !== undefined ? "red" : ""}">
-                          ${isSolved ? "✓ Fixed & Verified" : picked !== undefined ? "✗ Retry Fix" : `Challenge #${idx + 1}`}
+                          ${isSolved ? `${icon("check", 12)} Fixed &amp; Verified` : picked !== undefined ? "Retry Fix" : `Challenge #${idx + 1}`}
                         </span>
                       </div>
                       <h3 style="margin:4px 0 6px;">${escapeHtml(c.title)}</h3>
-                      <div class="ch-symptom"><strong>🚨 Symptom:</strong> ${escapeHtml(c.symptom)}</div>
+                      <div class="ch-symptom"><strong>${icon("alert-triangle", 13)} Symptom:</strong> ${escapeHtml(c.symptom)}</div>
                       <p style="font-weight:600;margin:8px 0 10px;">${escapeHtml(c.question)}</p>
                       <div>
                         ${(c.options || [])
@@ -2404,7 +2596,7 @@
                           : ""
                       }
                       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                        <button type="button" class="btn-primary" data-ch-play="${escapeHtml(c.playgroundId)}">🎮 Reproduce in Live Playground</button>
+                        <button type="button" class="btn-primary" data-ch-play="${escapeHtml(c.playgroundId)}">${icon("play", 13)}<span>Reproduce in Live Playground</span></button>
                       </div>
                     </article>
                   `;
@@ -2457,22 +2649,23 @@
     const activeTrackObj = activeTrack === "all" ? null : trackMeta.get(activeTrack);
 
     const toolLabelMap = {
-      playground: "🎮 Open Lab",
-      explorer: "📚 Explorer",
-      challenges: "🏆 Challenges",
-      calculator: "💰 Cost Calc",
-      "cli-builder": "⌨️ CLI Builder"
+      playground: `${icon("play", 13)}<span>Open Lab</span>`,
+      explorer: `${icon("layers", 13)}<span>Explorer</span>`,
+      challenges: `${icon("shield-alert", 13)}<span>Challenges</span>`,
+      calculator: `${icon("dollar", 13)}<span>Cost Calc</span>`,
+      "cli-builder": `${icon("terminal", 13)}<span>CLI Builder</span>`
     };
 
     el.main.innerHTML = `
       <div class="hero">
-        <span class="pill indigo">Public-Safe Curated Library · ${items.length} Official Guides &amp; Tools</span>
-        <h1>🔗 Resource Hub</h1>
+        <span class="pill indigo">${icon("link", 13)}<span>Public-Safe Curated Library · ${items.length} Official Guides &amp; Tools</span></span>
+        <h1>Resource Hub</h1>
         <p>${escapeHtml(activeTrackObj ? activeTrackObj.tagline : "Curated public Google Cloud & Workspace documentation across Unified AI Stack, Gemini Enterprise & Agents, and Pricing, Capacity & Commercials.")}</p>
       </div>
 
       <div class="res-note">
-        <strong>🛡️ Public Repository Notice:</strong> This hub links strictly to <strong>official public Google Cloud &amp; Workspace documentation</strong> and built-in modules (<code>09</code>–<code>11</code>). Internal sales decks, battlecards, corporate portals, and <code>go/</code> links are intentionally excluded from this public repo.
+        ${icon("shield", 16)}
+        <div><strong>Public Repository Notice:</strong> This hub links strictly to <strong>official public Google Cloud &amp; Workspace documentation</strong> and built-in modules (<code>09</code>–<code>11</code>). Internal sales decks, battlecards, corporate portals, and <code>go/</code> links are intentionally excluded from this public repo.</div>
       </div>
 
       <div class="tabs" id="resTrackTabs">
@@ -2498,7 +2691,7 @@
         <button type="button" class="btn-ghost" id="resResetBtn">Reset Filters</button>
       </div>
 
-      <div id="resSummaryBar" style="margin-bottom:12px;font-size:0.86rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
+      <div id="resSummaryBar" style="margin-bottom:12px;font-size:0.84rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
       <div class="res-grid" id="resGridMount"></div>
     `;
 
@@ -2531,26 +2724,26 @@
       grid.innerHTML = filtered
         .map((it) => {
           const track = trackMeta.get(it.track);
-          const pillCls = it.track === "agents-awt" ? "indigo" : it.track === "pricing-finops" ? "green" : "";
+          const pillCls = it.track === "agents-awt" ? "indigo" : it.track === "pricing-finops" ? "green" : "blue";
           const safeUrl = /^https:\/\//.test(it.docUrl || "") ? it.docUrl : "#";
-          const toolLabel = toolLabelMap[it.toolView] || "Open Tool";
+          const toolHtml = toolLabelMap[it.toolView] || "Open Tool";
           return `
             <article class="card res-card track-${escapeHtml(it.track)}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span class="pill ${pillCls}">${escapeHtml(track ? track.badge : it.track)} · ${escapeHtml(it.type)}</span>
-                <span style="font-size:0.76rem;color:var(--muted);font-weight:600;">Public Docs</span>
+                <span style="font-size:0.74rem;color:var(--muted);font-weight:600;">Public Docs</span>
               </div>
               <h3 style="margin:2px 0;">${escapeHtml(it.title)}</h3>
-              <p style="margin:0;font-size:0.88rem;color:var(--muted);">${escapeHtml(it.summary)}</p>
+              <p style="margin:0;font-size:0.86rem;color:var(--muted);">${escapeHtml(it.summary)}</p>
               <div class="res-tags">
                 ${(it.tags || []).map((tg) => `<span class="res-tag">${escapeHtml(tg)}</span>`).join("")}
               </div>
               <div class="res-actions">
-                <a class="btn-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.docLabel || "Official Docs")} ↗</a>
-                <button type="button" class="btn-ghost" data-res-mod="${escapeHtml(it.moduleId)}" data-res-anchor="${escapeHtml(it.moduleAnchor || "")}">📖 Read Module</button>
+                <a class="btn-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(it.docLabel || "Official Docs")}</span>${icon("external-link", 12)}</a>
+                <button type="button" class="btn-ghost" data-res-mod="${escapeHtml(it.moduleId)}" data-res-anchor="${escapeHtml(it.moduleAnchor || "")}">${icon("book-open", 13)}<span>Read Module</span></button>
                 ${
                   it.toolView
-                    ? `<button type="button" class="btn-ghost" data-res-tool="${escapeHtml(it.toolView)}" data-res-arg="${escapeHtml(it.toolArg || "")}">${escapeHtml(toolLabel)}</button>`
+                    ? `<button type="button" class="btn-ghost" data-res-tool="${escapeHtml(it.toolView)}" data-res-arg="${escapeHtml(it.toolArg || "")}">${toolHtml}</button>`
                     : ""
                 }
               </div>
@@ -2646,7 +2839,10 @@
 
   function openSearchHit(hit) {
     el.searchResults.classList.add("hidden");
-    if (hit.kind === "sketch") {
+    closeCmdPalette();
+    if (hit.kind === "view") {
+      navigate(hit.view, hit.opts || {});
+    } else if (hit.kind === "sketch") {
       openLightboxByIndex(hit.sketchIdx);
     } else if (hit.kind === "resource") {
       navigate("resources", {
@@ -2671,14 +2867,9 @@
     }
   }
 
-  el.searchInput.addEventListener("input", () => {
-    const rawQ = el.searchInput.value.trim();
-    const q = rawQ.toLowerCase();
-    if (q.length < 2) {
-      currentSearchHits = [];
-      el.searchResults.classList.add("hidden");
-      return;
-    }
+  function getSearchHits(rawQ) {
+    const q = rawQ.trim().toLowerCase();
+    if (q.length < 2) return [];
     const hits = [];
 
     // 1. Sketches
@@ -2686,15 +2877,16 @@
       if (`${s.pillar} ${s.title} ${s.takeaway}`.toLowerCase().includes(q)) {
         hits.push({
           kind: "sketch",
+          iconName: "pen-tool",
           sketchIdx: idx,
-          title: `🎨 ${s.title}`,
+          title: s.title,
           tag: `Sketch · ${s.pillar}`,
           snippet: s.takeaway
         });
       }
     });
 
-    // 1b. Public-Safe Resource Hub (up to 3 matches)
+    // 2. Public-Safe Resource Hub (up to 3 matches)
     let resCount = 0;
     for (const r of resourcesData.items || []) {
       if (resCount >= 3) break;
@@ -2702,9 +2894,10 @@
       if (blob.includes(q)) {
         hits.push({
           kind: "resource",
+          iconName: "link",
           track: r.track,
           query: r.title,
-          title: `🔗 ${r.title}`,
+          title: r.title,
           tag: `Resource Hub · ${r.type}`,
           snippet: r.summary
         });
@@ -2712,7 +2905,7 @@
       }
     }
 
-    // 2. Every-Detail Explorer Cards (up to 4 direct feature/flag matches)
+    // 3. Every-Detail Explorer Cards (up to 4 direct feature/flag matches)
     let expCount = 0;
     for (const prod of encyclopedia.products || []) {
       for (const card of prod.cards || []) {
@@ -2732,9 +2925,10 @@
         if (blob.includes(q)) {
           hits.push({
             kind: "explorer",
+            iconName: "layers",
             pillar: prod.id,
             query: card.title,
-            title: `📚 ${card.title}`,
+            title: card.title,
             tag: `Explorer · ${prod.name}`,
             snippet: `${card.analogy} — ${card.trap}`
           });
@@ -2743,15 +2937,16 @@
       }
     }
 
-    // 3. Break & Fix Challenges (up to 2 matches)
+    // 4. Break & Fix Challenges (up to 2 matches)
     let chCount = 0;
     for (const ch of encyclopedia.challenges || []) {
       if (chCount >= 2) break;
       if (`${ch.pillar} ${ch.title} ${ch.symptom} ${ch.question} ${ch.explain}`.toLowerCase().includes(q)) {
         hits.push({
           kind: "challenge",
+          iconName: "shield-alert",
           pillar: ch.playgroundId,
-          title: `🏆 ${ch.title}`,
+          title: ch.title,
           tag: `Challenge · ${ch.pillar}`,
           snippet: ch.symptom
         });
@@ -2759,12 +2954,13 @@
       }
     }
 
-    // 4. v4 Machines
+    // 5. v4 Machines
     for (const m of data.machines) {
       const blob = Object.values(m).join(" ").toLowerCase();
       if (blob.includes(q)) {
         hits.push({
           kind: "machine",
+          iconName: "cpu",
           series: m.series,
           title: `${m.series} — ${m.category}`,
           tag: "Compute Advisor",
@@ -2773,7 +2969,7 @@
       }
     }
 
-    // 5. Curriculum modules (first 2 distinct-section matches per module)
+    // 6. Curriculum modules (first 2 distinct-section matches per module)
     for (const m of curriculum) {
       const lower = m.markdown.toLowerCase();
       let from = 0;
@@ -2789,6 +2985,7 @@
         const start = Math.max(0, idx - 45);
         hits.push({
           kind: "module",
+          iconName: "book-open",
           id: m.id,
           anchor,
           title: m.title,
@@ -2799,11 +2996,12 @@
       }
     }
 
-    // 6. Quiz questions
+    // 7. Quiz questions
     for (const qItem of data.quiz || []) {
       if (`${qItem.q} ${qItem.explain}`.toLowerCase().includes(q)) {
         hits.push({
           kind: "quiz",
+          iconName: "brain",
           pillar: qItem.module,
           title: cleanSnippet(qItem.q).slice(0, 82),
           tag: `Quiz · ${qItem.level}`,
@@ -2813,7 +3011,125 @@
       }
     }
 
-    currentSearchHits = hits.slice(0, 14);
+    return hits.slice(0, 16);
+  }
+
+  function getDefaultCmdHits() {
+    return [
+      { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "compute" }, title: "Play & Learn Labs — Compute Engine", tag: "Simulator", snippet: "Test N4/C4/Hyperdisk traps & live migration" },
+      { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "kubernetes" }, title: "Play & Learn Labs — Kubernetes (GKE)", tag: "Simulator", snippet: "Spike HPA replicas, fail readiness & OOM pods" },
+      { kind: "view", iconName: "layers", view: "explorer", opts: { explorerPillar: "all" }, title: "Every Detail Explorer (43 Cards)", tag: "Reference", snippet: "Zero-omission SKU, flag, pricing & trap library" },
+      { kind: "view", iconName: "shield-alert", view: "challenges", opts: { challengePillar: "all" }, title: "Break & Fix Challenges (15 Scenarios)", tag: "Practice", snippet: "Diagnose real incidents & earn 5 pillar badges" },
+      { kind: "view", iconName: "link", view: "resources", opts: { resourceTrack: "all" }, title: "Resource Hub (17 Public Docs)", tag: "Docs", snippet: "Unified AI Stack, Agents & FinOps guides" },
+      { kind: "view", iconName: "dollar", view: "calculator", title: "5-Pillar Multi-Cloud Cost Calculator", tag: "Tool", snippet: "Compare GCP vs AWS vs Azure monthly TCO" },
+      { kind: "module", iconName: "book-open", id: "09-ai-stack", anchor: "", title: "09. Unified AI Stack & Multi-Model", tag: "Module 09", snippet: "AI Hypercomputer, Model Garden & cloud compare" },
+      { kind: "module", iconName: "book-open", id: "10-agents", anchor: "", title: "10. Gemini Enterprise & Agents", tag: "Module 10", snippet: "ADK, A2A, MCP, Agent Gateway & Workspace Studio" },
+      { kind: "module", iconName: "book-open", id: "11-pricing", anchor: "", title: "11. Pricing & Cost Estimation", tag: "Module 11", snippet: "Pricing Calculator, CUDs, Reservations & egress" }
+    ];
+  }
+
+  let cmdHits = [];
+  let cmdActiveIdx = 0;
+
+  function renderCmdResults(rawQ) {
+    if (!el.cmdResults) return;
+    const isDefault = rawQ.trim().length < 2;
+    cmdHits = isDefault ? getDefaultCmdHits() : getSearchHits(rawQ);
+    if (cmdActiveIdx >= cmdHits.length) cmdActiveIdx = 0;
+
+    if (!cmdHits.length) {
+      el.cmdResults.innerHTML = `<div class="empty-cell">No matches for "${escapeHtml(rawQ.trim())}"</div>`;
+      return;
+    }
+
+    const headerLabel = isDefault ? "Quick Jump" : `Results (${cmdHits.length})`;
+    el.cmdResults.innerHTML = `
+      <div class="cmd-group-label">${escapeHtml(headerLabel)}</div>
+      ${cmdHits
+        .map(
+          (h, idx) => `
+          <div class="cmd-row ${idx === cmdActiveIdx ? "active" : ""}" role="option" aria-selected="${idx === cmdActiveIdx}" data-cmd-idx="${idx}">
+            <div class="cmd-row-left">
+              ${icon(h.iconName || "compass", 15)}
+              <div style="min-width:0;">
+                <div class="cmd-row-title">${isDefault ? escapeHtml(h.title) : highlightQuery(escapeHtml(h.title), rawQ)}</div>
+                <div class="cmd-row-sub">${escapeHtml(h.snippet || "")}</div>
+              </div>
+            </div>
+            <span class="search-item-tag">${escapeHtml(h.tag)}</span>
+          </div>`
+        )
+        .join("")}
+    `;
+
+    el.cmdResults.querySelectorAll("[data-cmd-idx]").forEach((row) => {
+      row.addEventListener("mouseenter", () => {
+        cmdActiveIdx = Number(row.dataset.cmdIdx);
+        el.cmdResults.querySelectorAll(".cmd-row").forEach((r, i) => {
+          r.classList.toggle("active", i === cmdActiveIdx);
+          r.setAttribute("aria-selected", String(i === cmdActiveIdx));
+        });
+      });
+      row.addEventListener("click", () => {
+        const hit = cmdHits[Number(row.dataset.cmdIdx)];
+        if (hit) openSearchHit(hit);
+      });
+    });
+  }
+
+  function openCmdPalette(seedQuery = "") {
+    if (!el.cmdPalette || !el.cmdInput) return;
+    el.searchResults?.classList.add("hidden");
+    el.cmdPalette.classList.remove("hidden");
+    cmdActiveIdx = 0;
+    el.cmdInput.value = seedQuery;
+    renderCmdResults(seedQuery);
+    setTimeout(() => el.cmdInput.focus(), 10);
+  }
+
+  function closeCmdPalette() {
+    el.cmdPalette?.classList.add("hidden");
+  }
+
+  el.cmdOpenBtn?.addEventListener("click", () => openCmdPalette(el.searchInput?.value || ""));
+  el.cmdBackdrop?.addEventListener("click", closeCmdPalette);
+  el.cmdCloseBtn?.addEventListener("click", closeCmdPalette);
+  el.cmdInput?.addEventListener("input", () => {
+    cmdActiveIdx = 0;
+    renderCmdResults(el.cmdInput.value);
+  });
+  el.cmdInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeCmdPalette();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (cmdHits.length) {
+        cmdActiveIdx = (cmdActiveIdx + 1) % cmdHits.length;
+        renderCmdResults(el.cmdInput.value);
+        el.cmdResults.querySelector(".cmd-row.active")?.scrollIntoView({ block: "nearest" });
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (cmdHits.length) {
+        cmdActiveIdx = (cmdActiveIdx - 1 + cmdHits.length) % cmdHits.length;
+        renderCmdResults(el.cmdInput.value);
+        el.cmdResults.querySelector(".cmd-row.active")?.scrollIntoView({ block: "nearest" });
+      }
+    } else if (e.key === "Enter" && cmdHits[cmdActiveIdx]) {
+      e.preventDefault();
+      openSearchHit(cmdHits[cmdActiveIdx]);
+    }
+  });
+
+  el.searchInput.addEventListener("input", () => {
+    const rawQ = el.searchInput.value.trim();
+    if (rawQ.length < 2) {
+      currentSearchHits = [];
+      el.searchResults.classList.add("hidden");
+      return;
+    }
+    currentSearchHits = getSearchHits(rawQ);
 
     if (!currentSearchHits.length) {
       el.searchResults.innerHTML = `<div class="search-item"><div class="search-item-snippet">No matches found for "${escapeHtml(rawQ)}"</div></div>`;
@@ -2823,7 +3139,7 @@
           (h, idx) => `
           <div class="search-item" role="option" data-hit-idx="${idx}">
             <div class="search-item-head">
-              <span class="search-item-title">${highlightQuery(escapeHtml(h.title), rawQ)}</span>
+              <span class="search-item-title">${icon(h.iconName || "compass", 14)}<span>${highlightQuery(escapeHtml(h.title), rawQ)}</span></span>
               <span class="search-item-tag">${escapeHtml(h.tag)}</span>
             </div>
             <div class="search-item-snippet">${highlightQuery(escapeHtml(h.snippet), rawQ)}</div>
@@ -2854,7 +3170,7 @@
     if (!e.target.closest(".topbar-search")) el.searchResults.classList.add("hidden");
   });
 
-  // Brand, Mobile drawer & Keyboard shortcuts
+  // Brand, Mobile drawer, Collapsible sidebar groups & Keyboard shortcuts
   el.brandHome?.addEventListener("click", () => navigate("dashboard"));
   el.menuToggle?.addEventListener("click", () => {
     setMobileMenu(!el.sidebar.classList.contains("open"));
@@ -2862,7 +3178,35 @@
   el.sidebarClose?.addEventListener("click", () => setMobileMenu(false));
   el.sidebarBackdrop?.addEventListener("click", () => setMobileMenu(false));
 
+  document.querySelectorAll("[data-toggle-group]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const gid = btn.dataset.toggleGroup;
+      const nextCollapsed = !(state.navCollapsed && state.navCollapsed[gid]);
+      state.navCollapsed = { ...(state.navCollapsed || {}), [gid]: nextCollapsed };
+      safeStorageSet(STORAGE_KEY_NAV, JSON.stringify(state.navCollapsed));
+      hydrateSidebarIconsAndGroups();
+    });
+  });
+
   document.addEventListener("keydown", (e) => {
+    const tag = (e.target?.tagName || "").toLowerCase();
+    const isEditable = tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable;
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (el.cmdPalette && !el.cmdPalette.classList.contains("hidden")) closeCmdPalette();
+      else openCmdPalette();
+      return;
+    }
+    if (e.key === "/" && !isEditable && el.cmdPalette?.classList.contains("hidden") && el.lightbox?.classList.contains("hidden")) {
+      e.preventDefault();
+      openCmdPalette();
+      return;
+    }
+    if (el.cmdPalette && !el.cmdPalette.classList.contains("hidden")) {
+      if (e.key === "Escape") closeCmdPalette();
+      return;
+    }
     if (!el.lightbox.classList.contains("hidden")) {
       if (e.key === "Escape") closeLightbox();
       else if (e.key === "ArrowLeft" && state.lightboxIdx > 0) openLightboxByIndex(state.lightboxIdx - 1);

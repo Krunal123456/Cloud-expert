@@ -163,6 +163,7 @@ fs.mkdirSync(path.join(distDir, "sketches"), { recursive: true });
 const publicAssets = [
   "index.html",
   "styles.css",
+  "icons.js",
   "app.js",
   "playgrounds.js",
   path.join("data", "curriculum.js"),

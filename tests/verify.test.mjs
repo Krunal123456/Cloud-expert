@@ -198,3 +198,32 @@ test("dist/data/resources-data.js and Modules 09-11 contain 17 public-safe entri
     assert.equal(forbidden.test(raw), false, `Forbidden internal/corp URL found in ${rel}`);
   }
 });
+
+test("dist/icons.js exports valid inline SVGs for every icon referenced in app.js and index.html", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/icons.js")));
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./icons.js"), "dist/index.html missing ./icons.js");
+
+  const { GCP_ICONS: icons } = loadWindowScript("dist/icons.js");
+  assert.ok(icons && typeof icons.svg === "function" && typeof icons.has === "function");
+  assert.ok(icons.names.length >= 20, `Expected >=20 icons, got ${icons.names.length}`);
+
+  for (const name of icons.names) {
+    const rendered = icons.svg(name, 16);
+    assert.ok(rendered.startsWith("<svg") && rendered.includes("</svg>"), `Invalid SVG output for icon ${name}`);
+  }
+
+  const appCode = fs.readFileSync(path.join(rootDir, "app/app.js"), "utf8");
+  const usedIcons = new Set();
+  for (const m of appCode.matchAll(/\bicon\(\s*"([^"]+)"/g)) {
+    usedIcons.add(m[1]);
+  }
+  for (const m of appCode.matchAll(/iconName:\s*"([^"]+)"/g)) {
+    usedIcons.add(m[1]);
+  }
+  for (const m of indexHtml.matchAll(/data-icon="([^"]+)"/g)) {
+    usedIcons.add(m[1]);
+  }
+  const missing = [...usedIcons].filter((name) => !icons.has(name));
+  assert.deepEqual(missing, [], `Missing icon definitions in app/icons.js: ${missing.join(", ")}`);
+});

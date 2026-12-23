@@ -3,80 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GCP 5-Pillar Mastery Studio — Compute Engine, Kubernetes, Cloud Storage, BigQuery, Vertex AI</title>
-  <meta name="description" content="Visual sketch-guided Google Cloud Mastery Studio focused on Compute Engine v4, Kubernetes (GKE), Cloud Storage, BigQuery, and Vertex AI." />
-  <meta property="og:title" content="GCP 5-Pillar Mastery Studio" />
-  <meta property="og:description" content="22 whiteboard sketches, interactive Compute & GKE Advisor, 5-Pillar Multi-Cloud Cost Calculator, CLI/YAML Builder, and 30-Question Quiz." />
+  <title>GCP Mastery Studio — Compute, Kubernetes, Storage, BigQuery, Vertex AI</title>
+  <meta name="description" content="Editorial Google Cloud Mastery Studio covering Compute Engine v4, Kubernetes (GKE), Cloud Storage, BigQuery, Vertex AI, AI Agents, and FinOps." />
+  <meta property="og:title" content="GCP Mastery Studio" />
+  <meta property="og:description" content="12 modules, 22 visual sketches, 5 live simulators, 43 product deep-dive cards, 15 break & fix challenges, and 17 public docs guides." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='10' r='6' fill='%234285f4'/%3E%3Ccircle cx='22' cy='10' r='6' fill='%23ea4335'/%3E%3Ccircle cx='10' cy='22' r='6' fill='%23fbbc04'/%3E%3Ccircle cx='22' cy='22' r='6' fill='%2334a853'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Ccircle cx='11' cy='11' r='4.2' fill='%233b82f6'/%3E%3Ccircle cx='21' cy='11' r='4.2' fill='%238b5cf6'/%3E%3Ccircle cx='11' cy='21' r='4.2' fill='%2310b981'/%3E%3Ccircle cx='21' cy='21' r='4.2' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-theme="light">
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Slim Frosted Topbar (56px) -->
     <header class="topbar">
       <div class="topbar-left">
-        <button id="menuToggle" class="btn-ghost menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">☰</button>
-        <button id="brandHome" class="brand" type="button" aria-label="Go to Home & 5-Pillar Path">
-          <div class="brand-logo" aria-hidden="true">
-            <span class="dot blue"></span>
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <div class="brand-copy">
-            <div class="brand-title">GCP 5-Pillar Mastery Studio</div>
-            <div class="brand-sub">GCE · Kubernetes · GCS · BigQuery · Vertex AI</div>
-          </div>
+        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+          <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+        <button id="brandHome" class="brand" type="button" aria-label="Go to Home dashboard">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="currentColor" class="brand-mark-bg"/>
+              <circle cx="11" cy="11" r="4" fill="#3b82f6"/>
+              <circle cx="21" cy="11" r="4" fill="#8b5cf6"/>
+              <circle cx="11" cy="21" r="4" fill="#10b981"/>
+              <circle cx="21" cy="21" r="4" fill="#f59e0b"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title">GCP Mastery Studio</span>
+            <span class="brand-sub">5 Core Pillars · Agents · FinOps</span>
+          </span>
         </button>
       </div>
 
       <div class="topbar-search">
-        <input id="globalSearch" type="search" placeholder="Search sketches, GCE v4, GKE Autopilot, GCS, BigQuery, Vertex AI..." autocomplete="off" aria-label="Search curriculum, sketches, machines, and quiz" />
+        <svg class="ui-icon search-lead-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <input id="globalSearch" type="search" placeholder="Search curriculum, labs, SKUs, docs..." autocomplete="off" aria-label="Search curriculum, sketches, machines, and quiz" />
+        <button id="cmdOpenBtn" class="kbd-trigger" type="button" title="Open Command Palette (Cmd+K / Ctrl+K)" aria-label="Open command palette">
+          <kbd>⌘K</kbd>
+        </button>
         <div id="searchResults" class="search-dropdown hidden" role="listbox"></div>
       </div>
 
       <div class="topbar-actions">
         <div class="progress-pill" title="Modules marked complete">
-          <span id="progressText">0 / 12 completed</span>
+          <span id="progressText" class="progress-meta">0 / 12 completed</span>
           <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
         </div>
-        <button id="themeToggle" class="btn-ghost" type="button" title="Toggle Dark/Light Theme" aria-pressed="false">🌙 Theme</button>
+        <button id="themeToggle" class="icon-btn theme-btn" type="button" title="Toggle Dark/Light Theme" aria-label="Toggle dark mode" aria-pressed="false"></button>
       </div>
     </header>
 
     <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
 
     <div class="main-layout">
-      <!-- Sidebar Navigation -->
+      <!-- Grouped Collapsible Sidebar -->
       <aside id="sidebar" class="sidebar" aria-label="Curriculum and tools navigation">
         <div class="sidebar-mobile-header">
           <span class="sidebar-mobile-title">Navigation</span>
-          <button id="sidebarClose" class="btn-ghost sidebar-close-btn" type="button" aria-label="Close navigation menu">✕</button>
+          <button id="sidebarClose" class="icon-btn sidebar-close-btn" type="button" aria-label="Close navigation menu">
+            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
 
-        <div class="nav-section-label">Visual &amp; Interactive Tools</div>
-        <nav class="nav-group">
-          <button class="nav-item active" type="button" data-view="dashboard">🏠 Home &amp; 5-Pillar Path</button>
-          <button class="nav-item" type="button" data-view="playground">🎮 Play &amp; Learn Labs</button>
-          <button class="nav-item" type="button" data-view="explorer">📚 Every Detail Explorer</button>
-          <button class="nav-item" type="button" data-view="challenges">🏆 Break &amp; Fix Challenges</button>
-          <button class="nav-item" type="button" data-view="resources">🔗 Resource Hub (17)</button>
-          <button class="nav-item" type="button" data-view="sketchbook">🎨 Visual Sketchbook (22)</button>
-          <button class="nav-item" type="button" data-view="v4-finder">⚙️ Compute &amp; GKE Advisor</button>
-          <button class="nav-item" type="button" data-view="calculator">💰 5-Pillar Cost Calculator</button>
-          <button class="nav-item" type="button" data-view="cli-builder">⌨️ CLI &amp; YAML Builder</button>
-          <button class="nav-item" type="button" data-view="quiz">🧠 30-Q Quiz &amp; Flashcards</button>
-        </nav>
+        <div class="sidebar-section" data-nav-group="studio">
+          <button class="sidebar-section-toggle" type="button" data-toggle-group="studio" aria-expanded="true">
+            <span>Studio</span>
+            <svg class="ui-icon chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <nav class="nav-group sidebar-section-body">
+            <button class="nav-item active" type="button" data-view="dashboard" data-icon="home">Home</button>
+            <button class="nav-item" type="button" data-view="playground" data-icon="play">Play &amp; Learn Labs</button>
+            <button class="nav-item" type="button" data-view="explorer" data-icon="layers">Every Detail Explorer</button>
+            <button class="nav-item" type="button" data-view="challenges" data-icon="shield-alert">Break &amp; Fix Challenges</button>
+            <button class="nav-item" type="button" data-view="resources" data-icon="link">Resource Hub <span class="nav-badge">17</span></button>
+          </nav>
+        </div>
 
-        <div class="nav-section-label">Curriculum &amp; Guides</div>
-        <nav id="moduleNav" class="nav-group"></nav>
+        <div class="sidebar-section" data-nav-group="toolbox">
+          <button class="sidebar-section-toggle" type="button" data-toggle-group="toolbox" aria-expanded="true">
+            <span>Toolbox</span>
+            <svg class="ui-icon chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <nav class="nav-group sidebar-section-body">
+            <button class="nav-item" type="button" data-view="sketchbook" data-icon="pen-tool">Visual Sketchbook <span class="nav-badge">22</span></button>
+            <button class="nav-item" type="button" data-view="v4-finder" data-icon="cpu">Compute &amp; GKE Advisor</button>
+            <button class="nav-item" type="button" data-view="calculator" data-icon="dollar">Cost Calculator</button>
+            <button class="nav-item" type="button" data-view="cli-builder" data-icon="terminal">CLI &amp; YAML Builder</button>
+            <button class="nav-item" type="button" data-view="quiz" data-icon="brain">Quiz &amp; Flashcards <span class="nav-badge">30</span></button>
+          </nav>
+        </div>
+
+        <div class="sidebar-section" data-nav-group="pillars">
+          <button class="sidebar-section-toggle" type="button" data-toggle-group="pillars" aria-expanded="true">
+            <span>Core 5 Pillars</span>
+            <svg class="ui-icon chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <nav id="moduleNavPillars" class="nav-group sidebar-section-body"></nav>
+        </div>
+
+        <div class="sidebar-section" data-nav-group="tracks">
+          <button class="sidebar-section-toggle" type="button" data-toggle-group="tracks" aria-expanded="true">
+            <span>Architecture, AI &amp; FinOps</span>
+            <svg class="ui-icon chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <nav id="moduleNavTracks" class="nav-group sidebar-section-body"></nav>
+        </div>
       </aside>
 
       <!-- Main Workspace -->
       <main id="mainContent" class="content-area">
         <!-- Rendered dynamically by app.js -->
       </main>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Cmd+K / Ctrl+K / /) -->
+  <div id="cmdPalette" class="cmd-overlay hidden" role="dialog" aria-modal="true" aria-label="Command palette search">
+    <div class="cmd-backdrop" id="cmdBackdrop"></div>
+    <div class="cmd-panel">
+      <div class="cmd-input-row">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+        <input id="cmdInput" type="search" placeholder="Jump to any module, playground, SKU, challenge, or public doc..." autocomplete="off" aria-label="Command palette search input" />
+        <button id="cmdCloseBtn" class="kbd-esc" type="button" aria-label="Close command palette">ESC</button>
+      </div>
+      <div id="cmdResults" class="cmd-results" role="listbox"></div>
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>ESC</kbd> close</span>
+      </div>
     </div>
   </div>
 
@@ -89,7 +145,9 @@
           <span id="lbPillar" class="pill">Visual Sketch</span>
           <h3 id="lbTitle" style="margin:4px 0 0;"></h3>
         </div>
-        <button id="lbClose" class="btn-ghost" type="button" aria-label="Close sketch zoom">✕</button>
+        <button id="lbClose" class="icon-btn" type="button" aria-label="Close sketch zoom">
+          <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="lightbox-body" id="lbStage"></div>
       <div class="lightbox-foot">
@@ -103,6 +161,7 @@
     </div>
   </div>
 
+  <script src="./icons.js"></script>
   <script src="./data/curriculum.js"></script>
   <script src="./data/interactive-data.js"></script>
   <script src="./data/sketches.js"></script>

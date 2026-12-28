@@ -140,7 +140,8 @@
     state.theme = theme === "dark" ? "dark" : "light";
     document.body.setAttribute("data-theme", state.theme);
     el.themeToggle.innerHTML = state.theme === "light" ? icon("moon", 16) : icon("sun", 16);
-    el.themeToggle.setAttribute("aria-label", state.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+    el.themeToggle.setAttribute("aria-label", state.theme === "light" ? "Switch to Dark Blueprint" : "Switch to Warm Paper");
+    el.themeToggle.setAttribute("title", state.theme === "light" ? "Switch to Dark Blueprint" : "Switch to Warm Paper");
     el.themeToggle.setAttribute("aria-pressed", String(state.theme === "dark"));
   }
 
@@ -411,12 +412,27 @@
 
   function renderModList(container, mods) {
     if (!container) return;
+    const SHORT_MOD_LABELS = {
+      readme: "Roadmap",
+      "01-compute": "Compute",
+      "02-kubernetes": "GKE",
+      "03-storage": "Storage",
+      "04-bigquery": "BigQuery",
+      "05-vertex": "Vertex AI",
+      "06-compare": "Cost & Cloud",
+      "07-cheatsheet": "Cheatsheet",
+      "08-labs": "Case Labs",
+      "09-ai-stack": "AI Stack",
+      "10-agents": "Agents",
+      "11-pricing": "Pricing"
+    };
     container.innerHTML = mods
       .map((m) => {
         const active = state.view === "module" && state.moduleId === m.id;
         const done = state.doneModules.has(m.id);
         const dotCls = getModDotClass(m.id);
-        const label = m.badge === "Roadmap" ? "5-Pillar Roadmap" : `${m.badge}. ${m.shortTitle}`;
+        const shortName = SHORT_MOD_LABELS[m.id] || m.shortTitle;
+        const label = m.badge === "Roadmap" ? shortName : `${m.badge}. ${shortName}`;
         return `
           <button class="nav-item ${active ? "active" : ""} ${done ? "done" : ""}" type="button" data-module="${escapeHtml(m.id)}">
             <span class="nav-item-main"><span class="p-dot ${dotCls}"></span><span>${escapeHtml(label)}</span></span>
@@ -940,203 +956,130 @@
     const products = getPillarProducts();
     const totalCards = products.reduce((acc, p) => acc + (p.cards || []).length, 0);
     const totalChallenges = (encyclopedia.challenges || []).length;
-    const solvedChallenges = (encyclopedia.challenges || []).filter((c) => state.challengeAnswers[c.id] === c.answer).length;
-    const masteredPillars = products.filter((p) => {
-      const items = (encyclopedia.challenges || []).filter((c) => c.playgroundId === p.id);
-      return items.length > 0 && items.every((c) => state.challengeAnswers[c.id] === c.answer);
-    }).length;
-    const doneCount = [...state.doneModules].filter((id) => curriculum.some((m) => m.id === id)).length;
     const totalResources = (resourcesData.items || []).length;
     const totalSketches = (data.sketches || []).length;
 
-    const pillarButtons = [
-      { id: "compute", label: "Compute", cls: "compute" },
-      { id: "kubernetes", label: "GKE", cls: "kubernetes" },
-      { id: "storage", label: "Storage", cls: "storage" },
-      { id: "bigquery", label: "BigQuery", cls: "bigquery" },
-      { id: "vertex", label: "Vertex AI", cls: "vertex" }
-    ];
+    const pillarMeta = {
+      compute: {
+        title: "Compute Engine",
+        tag: "VMs · v4 · Hyperdisk · CUDs",
+        icon: "cpu",
+        sketch: "Compute Engine"
+      },
+      kubernetes: {
+        title: "Kubernetes (GKE)",
+        tag: "Pods · Autopilot · HPA",
+        icon: "box",
+        sketch: "Kubernetes (GKE)"
+      },
+      storage: {
+        title: "Cloud Storage",
+        tag: "Classes · Autoclass · HNS",
+        icon: "database",
+        sketch: "Cloud Storage"
+      },
+      bigquery: {
+        title: "BigQuery",
+        tag: "Capacitor · Slots · Pruning",
+        icon: "bar-chart",
+        sketch: "BigQuery"
+      },
+      vertex: {
+        title: "Vertex AI",
+        tag: "Gemini · RAG · Agents",
+        icon: "sparkles",
+        sketch: "Vertex AI"
+      }
+    };
+
+    const pillarOrder = ["compute", "kubernetes", "storage", "bigquery", "vertex"];
 
     el.main.innerHTML = `
-      <section class="hero home-hero">
-        <span class="pill blue">${icon("sparkles", 13)}<span>5 Core Pillars · ${curriculum.length} Modules · ${totalSketches} Sketches</span></span>
-        <h1>Master Google Cloud from first sketch to production math.</h1>
-        <p>Hands-on visual reference across <strong>Compute Engine (v4)</strong>, <strong>Kubernetes (GKE)</strong>, <strong>Cloud Storage</strong>, <strong>BigQuery</strong>, and <strong>Vertex AI</strong> — extended with Gemini Enterprise Agents and FinOps estimation.</p>
+      <section class="home-hero-open">
+        <span class="pill yellow">Interactive Field Notebook</span>
+        <h1>Learn Google Cloud by playing with sketches.</h1>
+        <p>Pick a pillar. Tweak real knobs. Spot traps before production.</p>
         <div class="hero-actions">
-          <button class="btn-primary" type="button" data-jump="playground">${icon("play", 14)}<span>Launch Play &amp; Learn Labs</span></button>
-          <button class="btn-ghost" type="button" data-open-mod="01-compute">${icon("book-open", 14)}<span>Start Module 01</span></button>
-          <button class="btn-ghost" type="button" id="homeCmdBtn">${icon("search", 14)}<span>Quick Search</span> <kbd>⌘K</kbd></button>
+          <button class="btn-primary" type="button" data-jump="playground">
+            <span>Play First Lab</span>${icon("arrow-right", 15)}
+          </button>
+          <button class="btn-ghost" type="button" data-open-sk="All">
+            <span>Open Sketchbook (${totalSketches})</span>
+          </button>
         </div>
       </section>
 
-      <div class="kpi-strip">
-        <div class="kpi-card">
-          <span class="kpi-label">${icon("book-open", 13)}<span>Modules</span></span>
-          <strong class="kpi-num">${doneCount} / ${curriculum.length}</strong>
-          <span class="kpi-sub">${curriculum.length - doneCount} remaining</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">${icon("layers", 13)}<span>Details Mastered</span></span>
-          <strong class="kpi-num">${state.masteredDetails.size} / ${totalCards}</strong>
-          <span class="kpi-sub">Every knob &amp; trap</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">${icon("shield-alert", 13)}<span>Challenges</span></span>
-          <strong class="kpi-num">${solvedChallenges} / ${totalChallenges}</strong>
-          <span class="kpi-sub">${masteredPillars} / ${products.length} pillars mastered</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">${icon("link", 13)}<span>Public Guides</span></span>
-          <strong class="kpi-num">${totalResources}</strong>
-          <span class="kpi-sub">3 official docs tracks</span>
-        </div>
-      </div>
-
       <div class="section-head">
-        <h2>Interactive Studio</h2>
-        <span>Zero cloud cost · Runs locally</span>
+        <h2>Pick a Pillar</h2>
+        <span>${pillarOrder.length} Core Services</span>
       </div>
 
-      <div class="bento-grid">
-        <div class="bento-card bento-span-6">
-          <div class="bento-card-head">
-            <span class="bento-icon-box blue">${icon("play", 16)}</span>
-            <span class="pill blue">5 Live Simulators</span>
-          </div>
-          <h3>Play &amp; Learn Labs</h3>
-          <p>Toggle real SKUs, inject GKE OOM/readiness failures, trigger GCS Archive Day-10 traps, prune BigQuery Capacitor scans, and test Vertex AI Vector cost traps.</p>
-          <div class="mini-pillar-row">
-            ${pillarButtons
-              .map(
-                (p) =>
-                  `<button class="mini-pillar-btn" type="button" data-open-pg="${p.id}"><span class="p-dot ${p.cls}"></span><span>${p.label}</span></button>`
-              )
-              .join("")}
-          </div>
-          <button class="bento-foot" type="button" style="background:none;border:none;padding:6px 0 0;cursor:pointer;" data-jump="playground">
-            <span>Open Playground Studio</span>${icon("arrow-right", 14)}
-          </button>
-        </div>
-
-        <div class="bento-card bento-span-6 clickable" data-jump="explorer" role="button" tabindex="0">
-          <div class="bento-card-head">
-            <span class="bento-icon-box green">${icon("layers", 16)}</span>
-            <span class="pill green">${state.masteredDetails.size} / ${totalCards} Mastered</span>
-          </div>
-          <h3>Every Detail Explorer</h3>
-          <p>Zero-omission reference covering every SKU, flag, pricing rule, security guardrail, and production pitfall with instant filter search and persistent mastery tracking.</p>
-          <div class="progress-bar" style="height:6px;margin-top:4px;">
-            <div class="progress-fill" style="width:${totalCards ? Math.round((state.masteredDetails.size / totalCards) * 100) : 0}%;"></div>
-          </div>
-          <div class="mini-pillar-row">
-            ${products
-              .map(
-                (p) =>
-                  `<span class="pill"><span class="p-dot ${escapeHtml(p.id)}"></span>${escapeHtml(p.id === "kubernetes" ? "GKE" : p.id === "compute" ? "GCE" : p.id === "storage" ? "GCS" : p.id === "bigquery" ? "BQ" : "Vertex")} · ${(p.cards || []).length}</span>`
-              )
-              .join("")}
-          </div>
-          <span class="bento-foot"><span>Explore all ${totalCards} cards</span>${icon("arrow-right", 14)}</span>
-        </div>
-
-        <div class="bento-card bento-span-4 clickable" data-jump="challenges" role="button" tabindex="0">
-          <div class="bento-card-head">
-            <span class="bento-icon-box yellow">${icon("shield-alert", 16)}</span>
-            <span class="pill yellow">${totalChallenges} Scenarios</span>
-          </div>
-          <h3>Break &amp; Fix Challenges</h3>
-          <p>Diagnose billing shocks, CrashLoopBackOff pods, early-deletion penalties, and RAG hallucinations — then verify live.</p>
-          <span class="bento-foot"><span>Solve challenges</span>${icon("arrow-right", 14)}</span>
-        </div>
-
-        <div class="bento-card bento-span-4 clickable" data-jump="resources" role="button" tabindex="0">
-          <div class="bento-card-head">
-            <span class="bento-icon-box indigo">${icon("link", 16)}</span>
-            <span class="pill indigo">${totalResources} Public Docs</span>
-          </div>
-          <h3>Resource Hub</h3>
-          <p>Curated official Google Cloud &amp; Workspace documentation for Unified AI Stack, Agents, and FinOps estimation.</p>
-          <span class="bento-foot"><span>Browse library</span>${icon("arrow-right", 14)}</span>
-        </div>
-
-        <div class="bento-card bento-span-4 clickable" data-jump="sketchbook" role="button" tabindex="0">
-          <div class="bento-card-head">
-            <span class="bento-icon-box red">${icon("pen-tool", 16)}</span>
-            <span class="pill">${totalSketches} Diagrams</span>
-          </div>
-          <h3>Visual Sketchbook</h3>
-          <p>Zoomable whiteboard-style SVG architecture diagrams mapping every core concept across the 5 pillars.</p>
-          <span class="bento-foot"><span>Open sketchbook</span>${icon("arrow-right", 14)}</span>
-        </div>
-      </div>
-
-      <div class="utility-strip">
-        <button class="utility-tile" type="button" data-jump="v4-finder">
-          <span class="utility-tile-left">
-            <span class="bento-icon-box">${icon("cpu", 15)}</span>
-            <span><strong>Compute &amp; GKE Advisor</strong><span class="sub">v4 silicon &amp; Autopilot picker</span></span>
-          </span>
-          ${icon("chevron-right", 14)}
-        </button>
-        <button class="utility-tile" type="button" data-jump="calculator">
-          <span class="utility-tile-left">
-            <span class="bento-icon-box">${icon("dollar", 15)}</span>
-            <span><strong>Cost Calculator</strong><span class="sub">GCP vs AWS vs Azure TCO</span></span>
-          </span>
-          ${icon("chevron-right", 14)}
-        </button>
-        <button class="utility-tile" type="button" data-jump="cli-builder">
-          <span class="utility-tile-left">
-            <span class="bento-icon-box">${icon("terminal", 15)}</span>
-            <span><strong>CLI &amp; YAML Builder</strong><span class="sub">Copy-ready safe snippets</span></span>
-          </span>
-          ${icon("chevron-right", 14)}
-        </button>
-        <button class="utility-tile" type="button" data-jump="quiz">
-          <span class="utility-tile-left">
-            <span class="bento-icon-box">${icon("brain", 15)}</span>
-            <span><strong>Quiz &amp; Flashcards</strong><span class="sub">${data.quiz.length} graded questions</span></span>
-          </span>
-          ${icon("chevron-right", 14)}
-        </button>
-      </div>
-
-      <div class="section-head">
-        <h2>Curriculum Index</h2>
-        <span>${curriculum.length} modules · ${curriculum.reduce((sum, m) => sum + (m.readMinutes || 0), 0)} min total</span>
-      </div>
-
-      <div class="curriculum-index">
-        ${curriculum
-          .map((m) => {
-            const done = state.doneModules.has(m.id);
-            const dotCls = getModDotClass(m.id);
+      <div class="pillar-cards-grid">
+        ${pillarOrder
+          .map((pid) => {
+            const p = products.find((item) => item.id === pid) || { id: pid, cards: [] };
+            const meta = pillarMeta[pid];
+            const cardCount = (p.cards || []).length;
+            const masteredCount = (p.cards || []).filter((c) => state.masteredDetails.has(c.id)).length;
+            const pct = cardCount ? Math.round((masteredCount / cardCount) * 100) : 0;
             return `
-              <button class="mod-row ${done ? "done" : ""}" type="button" data-open-mod="${escapeHtml(m.id)}">
-                <span class="mod-row-left">
-                  <span class="mod-index-num">${done ? icon("check", 12) : escapeHtml(m.badge === "Roadmap" ? "00" : m.badge)}</span>
-                  <span class="mod-row-body">
-                    <span class="mod-row-title"><span class="p-dot ${dotCls}"></span><span>${escapeHtml(m.shortTitle)}</span></span>
-                    <span class="mod-row-desc">${escapeHtml(m.summary)}</span>
-                  </span>
-                </span>
-                <span class="mod-row-meta">
-                  <span class="pill ${done ? "green" : ""}">${done ? "Done" : escapeHtml(m.level)}</span>
-                  <span class="mod-index-time">${m.readMinutes} min</span>
-                </span>
-              </button>
+              <article class="pillar-card pillar-${pid}">
+                <div class="pillar-card-top">
+                  <span class="pillar-icon-box ${pid}" aria-hidden="true">${icon(meta.icon, 23)}</span>
+                  <span class="pill tabular">${masteredCount > 0 ? `${masteredCount}/${cardCount} done` : `${cardCount} cards`}</span>
+                </div>
+                <div>
+                  <h3>${escapeHtml(meta.title)}</h3>
+                  <div class="pillar-tag">${escapeHtml(meta.tag)}</div>
+                </div>
+                <div class="pillar-meter" title="${masteredCount} of ${cardCount} Explorer cards mastered">
+                  <div class="pillar-meter-fill ${pid}" style="width:${pct}%;"></div>
+                </div>
+                <div class="pillar-card-actions">
+                  <button class="btn-primary btn-pillar-${pid}" type="button" data-open-pg="${pid}">Play Lab</button>
+                  <button class="btn-ghost" type="button" data-open-sk="${escapeHtml(meta.sketch)}">Sketches</button>
+                </div>
+              </article>
             `;
           })
           .join("")}
+
+        <article class="pillar-card pillar-dashed">
+          <div>
+            <span class="pill indigo" style="margin-bottom:10px;">Extra Guides</span>
+            <h3>AI Stack, Agents &amp; FinOps</h3>
+            <div class="pillar-tag">3 public-safe deep dives</div>
+          </div>
+          <div class="track-chip-list">
+            <button class="track-chip-btn" type="button" data-open-mod="09-ai-stack">09 · AI Stack</button>
+            <button class="track-chip-btn" type="button" data-open-mod="10-agents">10 · Agents</button>
+            <button class="track-chip-btn" type="button" data-open-mod="11-pricing">11 · Pricing</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="quick-tools-strip">
+        <span class="quick-tools-label">Tools:</span>
+        <button class="btn-ghost btn-sm" type="button" data-jump="explorer">Explorer (${totalCards})</button>
+        <button class="btn-ghost btn-sm" type="button" data-jump="challenges">Break &amp; Fix (${totalChallenges})</button>
+        <button class="btn-ghost btn-sm" type="button" data-jump="calculator">Cost Calculator</button>
+        <button class="btn-ghost btn-sm" type="button" data-jump="cli-builder">CLI Builder</button>
+        <button class="btn-ghost btn-sm" type="button" data-jump="quiz">Quiz (${data.quiz.length})</button>
+        <button class="btn-ghost btn-sm" type="button" data-jump="resources">Public Docs (${totalResources})</button>
       </div>
     `;
-
-    document.getElementById("homeCmdBtn")?.addEventListener("click", () => openCmdPalette());
 
     el.main.querySelectorAll("[data-open-pg]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         navigate("playground", { playPillar: btn.dataset.openPg });
+      });
+    });
+
+    el.main.querySelectorAll("[data-open-sk]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        navigate("sketchbook", { sketchFilter: btn.dataset.openSk });
       });
     });
 

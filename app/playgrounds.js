@@ -19,6 +19,10 @@
     }
   };
 
+  function pgIcon(name, size = 14) {
+    return window.GCP_ICONS && typeof window.GCP_ICONS.svg === "function" ? window.GCP_ICONS.svg(name, size) : "";
+  }
+
   function bindCopyButtons(root, copyFn) {
     root.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -140,10 +144,10 @@
     container.innerHTML = `
       <div class="pg-presets">
         <span class="pg-preset-label">Quick Scenarios:</span>
-        <button class="btn-ghost pg-preset" data-p="prod-n4">✅ Safe Prod N4 + IAP</button>
-        <button class="btn-ghost pg-preset" data-p="trap-pds">💥 Trigger pd-ssd on N4 Trap</button>
-        <button class="btn-ghost pg-preset" data-p="c4a-spot">⚡ Axion C4A ARM64 Spot</button>
-        <button class="btn-ghost pg-preset" data-p="sap-x4">🏢 SAP HANA X4 + Extreme</button>
+        <button class="btn-ghost pg-preset" data-p="prod-n4">${pgIcon("shield", 14)}<span>Safe Prod N4 + IAP</span></button>
+        <button class="btn-ghost pg-preset" data-p="trap-pds">${pgIcon("alert-triangle", 14)}<span>Trigger pd-ssd on N4 Trap</span></button>
+        <button class="btn-ghost pg-preset" data-p="c4a-spot">${pgIcon("cpu", 14)}<span>Axion C4A ARM64 Spot</span></button>
+        <button class="btn-ghost pg-preset" data-p="sap-x4">${pgIcon("database", 14)}<span>SAP HANA X4 + Extreme</span></button>
       </div>
 
       <div class="pg-grid">
@@ -220,8 +224,8 @@
           </div>
 
           <div class="pg-actions">
-            <button class="btn-primary" type="button" id="simGceMigrate">🔄 Simulate Host Patch (Live Migration)</button>
-            <button class="btn-ghost" type="button" id="simGcePreempt">⚡ Simulate Spot Preemption (30s)</button>
+            <button class="btn-primary" type="button" id="simGceMigrate">${pgIcon("play", 14)}<span>Simulate Host Patch (Live Migration)</span></button>
+            <button class="btn-ghost" type="button" id="simGcePreempt">${pgIcon("alert-triangle", 14)}<span>Simulate Spot Preemption (30s)</span></button>
           </div>
         </div>
 
@@ -239,10 +243,10 @@
           <div class="alert ${errors.length ? "caution" : warnings.length ? "warning" : "tip"}">
             ${
               errors.length
-                ? `<strong>❌ Deployment Blocked:</strong><br/>${errors.map(escapeHtml).join("<br/>")}`
+                ? `<strong>${pgIcon("alert-triangle", 14)} Deployment Blocked:</strong><br/>${errors.map(escapeHtml).join("<br/>")}`
                 : warnings.length
-                ? `<strong>⚠️ Architecture / Cost Trap Detected:</strong><br/>${warnings.map(escapeHtml).join("<br/>")}`
-                : `<strong>✅ Production Best Practice:</strong> ${escapeHtml(cpuEfficiency)}. Zero public IPs, Hyperdisk decoupled, optimal discount applied!`
+                ? `<strong>${pgIcon("alert-triangle", 14)} Architecture / Cost Trap Detected:</strong><br/>${warnings.map(escapeHtml).join("<br/>")}`
+                : `<strong>${pgIcon("check", 14)} Production Best Practice:</strong> ${escapeHtml(cpuEfficiency)}. Zero public IPs, Hyperdisk decoupled, optimal discount applied!`
             }
           </div>
 
@@ -289,18 +293,18 @@
 
     document.getElementById("simGceMigrate").addEventListener("click", () => {
       if (gceState.pricingMode === "spot" || !fam.canLiveMigrate) {
-        gceState.simLog = `⚠️ Host Maintenance on ${gceState.family} (${gceState.pricingMode}): Cannot live-migrate GPU/TPU/HPC/Spot VMs — VM restarts instead!${isLocalSsd ? " Local SSD data WIPED!" : ""}`;
+        gceState.simLog = `[WARN] Host Maintenance on ${gceState.family} (${gceState.pricingMode}): Cannot live-migrate GPU/TPU/HPC/Spot VMs — VM restarts instead!${isLocalSsd ? " Local SSD data WIPED!" : ""}`;
       } else {
-        gceState.simLog = `✅ Live Migration Complete: KVM froze & streamed live RAM of ${gceState.family} over Jupiter to a healthy host in ~12ms — ZERO reboot downtime!`;
+        gceState.simLog = `[OK] Live Migration Complete: KVM froze & streamed live RAM of ${gceState.family} over Jupiter to a healthy host in ~12ms — ZERO reboot downtime!`;
       }
       renderComputeLab(container, { escapeHtml, copyToClipboard });
     });
 
     document.getElementById("simGcePreempt").addEventListener("click", () => {
       if (gceState.pricingMode !== "spot") {
-        gceState.simLog = `ℹ️ Current VM is On-Demand/CUD (not Spot), so Google will NOT preempt it for spare capacity.`;
+        gceState.simLog = `[INFO] Current VM is On-Demand/CUD (not Spot), so Google will NOT preempt it for spare capacity.`;
       } else {
-        gceState.simLog = `⚡ 30-Second Spot Preemption Triggered! Shutdown script drained HTTP requests & saved state.${isLocalSsd ? " ❌ Local SSD wiped permanently!" : " ✅ Hyperdisk survived safely!"}`;
+        gceState.simLog = `[EVENT] 30-Second Spot Preemption Triggered! Shutdown script drained HTTP requests & saved state.${isLocalSsd ? " [FAIL] Local SSD wiped permanently!" : " [OK] Hyperdisk survived safely!"}`;
       }
       renderComputeLab(container, { escapeHtml, copyToClipboard });
     });
@@ -431,10 +435,10 @@
           </div>
 
           <div class="pg-actions">
-            <button class="btn-primary" type="button" id="k8sSpikeBtn">📈 Spike Traffic (HPA)</button>
-            <button class="btn-ghost" type="button" id="k8sBreakBtn">🛑 Fail Health Check on Pod 1</button>
-            <button class="btn-ghost" type="button" id="k8sOomBtn">💥 Trigger 900Mi RAM Spike</button>
-            <button class="btn-ghost" type="button" id="k8sResetBtn">🔄 Reset Healthy</button>
+            <button class="btn-primary" type="button" id="k8sSpikeBtn">${pgIcon("bar-chart", 14)}<span>Spike Traffic (HPA)</span></button>
+            <button class="btn-ghost" type="button" id="k8sBreakBtn">${pgIcon("shield-alert", 14)}<span>Fail Health Check on Pod 1</span></button>
+            <button class="btn-ghost" type="button" id="k8sOomBtn">${pgIcon("alert-triangle", 14)}<span>Trigger 900Mi RAM Spike</span></button>
+            <button class="btn-ghost" type="button" id="k8sResetBtn">${pgIcon("check", 14)}<span>Reset Healthy</span></button>
           </div>
         </div>
 
@@ -468,7 +472,7 @@
           </div>
 
           <div class="alert ${warnings.length ? "warning" : "tip"}" style="margin-top:10px;">
-            ${warnings.length ? `<strong>⚠️ Cluster Alert:</strong><br/>${warnings.map(escapeHtml).join("<br/>")}` : `<strong>✅ Healthy GKE Cluster:</strong> ${escapeHtml(k8sState.eventLog)}`}
+            ${warnings.length ? `<strong>${pgIcon("alert-triangle", 14)} Cluster Alert:</strong><br/>${warnings.map(escapeHtml).join("<br/>")}` : `<strong>${pgIcon("check", 14)} Healthy GKE Cluster:</strong> ${escapeHtml(k8sState.eventLog)}`}
           </div>
 
           <div class="code-wrap">
@@ -612,9 +616,9 @@
     container.innerHTML = `
       <div class="pg-presets">
         <span class="pg-preset-label">Quick Scenarios:</span>
-        <button class="btn-ghost pg-preset" data-p="archive-trap">💥 Archive Day-10 Trap</button>
-        <button class="btn-ghost pg-preset" data-p="ai-lake">🚀 AI Lake (HNS + Anywhere Cache)</button>
-        <button class="btn-ghost pg-preset" data-p="tiny-files">📄 100M Tiny Files Trap</button>
+        <button class="btn-ghost pg-preset" data-p="archive-trap">${pgIcon("alert-triangle", 14)}<span>Archive Day-10 Trap</span></button>
+        <button class="btn-ghost pg-preset" data-p="ai-lake">${pgIcon("sparkles", 14)}<span>AI Lake (HNS + Anywhere Cache)</span></button>
+        <button class="btn-ghost pg-preset" data-p="tiny-files">${pgIcon("database", 14)}<span>100M Tiny Files Trap</span></button>
       </div>
 
       <div class="pg-grid">
@@ -681,7 +685,7 @@
           <p style="font-size:0.85rem;color:var(--muted);"><strong>50-GPU Read Speed:</strong> ${gpuLatency} | <strong>Signed URLs:</strong> ${gcsState.signedUrls ? "Direct browser→GCS (0 API proxy load)" : "Proxied through API"}</p>
 
           <div class="alert ${traps.length ? (earlyPenalty || gcsState.tinyFiles ? "caution" : "warning") : "tip"}">
-            ${traps.length ? `<strong>⚠️ GCS Trap Triggered:</strong><br/>${traps.map(escapeHtml).join("<br/>")}` : `<strong>✅ Clean GCS Setup:</strong> Sub-second first-byte latency, optimal cost tier, and strong IAM guardrails.${gcsState.wormLock ? " WORM Bucket Lock prevents early deletion by anyone!" : ""}`}
+            ${traps.length ? `<strong>${pgIcon("alert-triangle", 14)} GCS Trap Triggered:</strong><br/>${traps.map(escapeHtml).join("<br/>")}` : `<strong>${pgIcon("check", 14)} Clean GCS Setup:</strong> Sub-second first-byte latency, optimal cost tier, and strong IAM guardrails.${gcsState.wormLock ? " WORM Bucket Lock prevents early deletion by anyone!" : ""}`}
           </div>
 
           <div class="code-wrap">
@@ -771,17 +775,17 @@
     };
 
     const traps = [];
-    if (isSelectAll) traps.push(blockedByFilter ? "🛡️ SAVED BY require_partition_filter=TRUE! BigQuery rejected this unpartitioned SELECT * scan before spending $62.50!" : "💸 $62.50 SELECT * LIMIT 5 TRAP! LIMIT does NOT reduce bytes scanned — Capacitor scanned ALL 8 columns across all 10 partitions!");
-    if (isExtractTrap) traps.push("⚠️ Partition Pruning Busted! Wrapping event_date inside EXTRACT(YEAR FROM ...) forced BigQuery to scan ALL 10 partitions!");
-    if (bqState.storageModel === "logical" && bqState.compression > 2) traps.push(`💡 Money Left on Table: At ${bqState.compression}x compression (>2x), switching to Physical Storage saves ~${Math.round((1 - 2 / bqState.compression) * 100)}%!`);
+    if (isSelectAll) traps.push(blockedByFilter ? "[SAVED] require_partition_filter=TRUE! BigQuery rejected this unpartitioned SELECT * scan before spending $62.50!" : "[COST TRAP] $62.50 SELECT * LIMIT 5 TRAP! LIMIT does NOT reduce bytes scanned — Capacitor scanned ALL 8 columns across all 10 partitions!");
+    if (isExtractTrap) traps.push("[TRAP] Partition Pruning Busted! Wrapping event_date inside EXTRACT(YEAR FROM ...) forced BigQuery to scan ALL 10 partitions!");
+    if (bqState.storageModel === "logical" && bqState.compression > 2) traps.push(`[TIP] Money Left on Table: At ${bqState.compression}x compression (>2x), switching to Physical Storage saves ~${Math.round((1 - 2 / bqState.compression) * 100)}%!`);
 
     container.innerHTML = `
       <div class="pg-presets">
         <span class="pg-preset-label">Quick Scenarios:</span>
-        <button class="btn-ghost pg-preset" data-p="limit-trap">💥 SELECT * LIMIT 5 Trap</button>
-        <button class="btn-ghost pg-preset" data-p="surgical">🎯 Pruned + Clustered + Physical</button>
-        <button class="btn-ghost pg-preset" data-p="extract">⚠️ EXTRACT() Pruning Buster</button>
-        <button class="btn-ghost pg-preset" data-p="timetravel">⏪ 7-Day Time Travel Recovery</button>
+        <button class="btn-ghost pg-preset" data-p="limit-trap">${pgIcon("alert-triangle", 14)}<span>SELECT * LIMIT 5 Trap</span></button>
+        <button class="btn-ghost pg-preset" data-p="surgical">${pgIcon("check", 14)}<span>Pruned + Clustered + Physical</span></button>
+        <button class="btn-ghost pg-preset" data-p="extract">${pgIcon("shield-alert", 14)}<span>EXTRACT() Pruning Buster</span></button>
+        <button class="btn-ghost pg-preset" data-p="timetravel">${pgIcon("arrow-left", 14)}<span>7-Day Time Travel Recovery</span></button>
       </div>
 
       <div class="pg-grid">
@@ -860,7 +864,7 @@
           </div>
 
           <div class="alert ${blockedByFilter ? "tip" : traps.length ? "warning" : "tip"}">
-            ${traps.length ? traps.map(escapeHtml).join("<br/>") : "<strong>✅ Optimal BigQuery Pattern:</strong> Capacitor + Partition Pruning + Physical Storage slashed query & storage spend by >95%!"}
+            ${traps.length ? traps.map(escapeHtml).join("<br/>") : `<strong>${pgIcon("check", 14)} Optimal BigQuery Pattern:</strong> Capacitor + Partition Pruning + Physical Storage slashed query & storage spend by >95%!`}
           </div>
 
           <div class="code-wrap">
@@ -930,16 +934,16 @@
 
     const traps = [];
     if (vxState.mode === "rag" && vxState.docsScale === "15k" && vxState.vectorEngine === "dedicated-nodes") {
-      traps.push("💸 Vector Search Idle Node Trap! Deploying 24/7 ScaNN index nodes for 15K docs costs ~$640/mo even at 0 queries — switch to BigQuery VECTOR_SEARCH or Vertex AI Search!");
+      traps.push("[COST TRAP] Vector Search Idle Node Trap! Deploying 24/7 ScaNN index nodes for 15K docs costs ~$640/mo even at 0 queries — switch to BigQuery VECTOR_SEARCH or Vertex AI Search!");
     }
     if (vxState.alwaysGrounding) {
-      traps.push("⚠️ Always-On Grounding Surcharge: Firing Google Search Grounding on every casual turn adds ~$35/1K requests — invoke it selectively via tool calling!");
+      traps.push("[TRAP] Always-On Grounding Surcharge: Firing Google Search Grounding on every casual turn adds ~$35/1K requests — invoke it selectively via tool calling!");
     }
     if (vxState.mode === "custom" && !vxState.featureStore) {
-      traps.push("📉 Training-Serving Skew Alert! Offline SQL features diverge from live Python inference — enable Vertex AI Feature Store for identical <10ms serving!");
+      traps.push("[ALERT] Training-Serving Skew Alert! Offline SQL features diverge from live Python inference — enable Vertex AI Feature Store for identical <10ms serving!");
     }
     if (vxState.mode === "custom" && !vxState.idleShutdown) {
-      traps.push("🔥 Weekend Workbench Bleed: GPU notebooks running 24/7 waste ~$1,270/mo — set Auto-Idle Shutdown to 60 minutes!");
+      traps.push("[COST TRAP] Weekend Workbench Bleed: GPU notebooks running 24/7 waste ~$1,270/mo — set Auto-Idle Shutdown to 60 minutes!");
     }
 
     const pyCode = `from google import genai
@@ -962,10 +966,10 @@ res = client.models.generate_content(
     container.innerHTML = `
       <div class="pg-presets">
         <span class="pg-preset-label">Quick Scenarios:</span>
-        <button class="btn-ghost pg-preset" data-p="smart-rag">✅ Smart 15K RAG (BQ Vector)</button>
-        <button class="btn-ghost pg-preset" data-p="vector-trap">💥 24/7 Vector Node Trap</button>
-        <button class="btn-ghost pg-preset" data-p="batch-cache">⚡ 50%-Off Batch + Cache</button>
-        <button class="btn-ghost pg-preset" data-p="skew-mlops">🧠 Custom MLOps + Spot</button>
+        <button class="btn-ghost pg-preset" data-p="smart-rag">${pgIcon("check", 14)}<span>Smart 15K RAG (BQ Vector)</span></button>
+        <button class="btn-ghost pg-preset" data-p="vector-trap">${pgIcon("alert-triangle", 14)}<span>24/7 Vector Node Trap</span></button>
+        <button class="btn-ghost pg-preset" data-p="batch-cache">${pgIcon("dollar", 14)}<span>50%-Off Batch + Cache</span></button>
+        <button class="btn-ghost pg-preset" data-p="skew-mlops">${pgIcon("cpu", 14)}<span>Custom MLOps + Spot</span></button>
       </div>
 
       <div class="pg-grid">
@@ -1018,8 +1022,8 @@ res = client.models.generate_content(
           </div>
 
           <div class="pg-actions">
-            <button class="btn-primary" type="button" id="simVxPreempt">⚡ Simulate Spot Preemption (Hr 14)</button>
-            <button class="btn-ghost" type="button" id="simVxSkew">📉 Test Feature Skew</button>
+            <button class="btn-primary" type="button" id="simVxPreempt">${pgIcon("alert-triangle", 14)}<span>Simulate Spot Preemption (Hr 14)</span></button>
+            <button class="btn-ghost" type="button" id="simVxSkew">${pgIcon("bar-chart", 14)}<span>Test Feature Skew</span></button>
           </div>
         </div>
 
@@ -1033,7 +1037,7 @@ res = client.models.generate_content(
           </div>
 
           <div class="alert ${traps.length ? "warning" : "tip"}">
-            ${traps.length ? traps.map(escapeHtml).join("<br/>") : "<strong>✅ Optimal Vertex AI Architecture:</strong> Zero idle GPU/vector bleed, schema-enforced JSON, and VPC-SC security!"}
+            ${traps.length ? traps.map(escapeHtml).join("<br/>") : `<strong>${pgIcon("check", 14)} Optimal Vertex AI Architecture:</strong> Zero idle GPU/vector bleed, schema-enforced JSON, and VPC-SC security!`}
           </div>
 
           <div class="pg-sim-log">${escapeHtml(vxState.simMsg)}</div>
@@ -1078,14 +1082,14 @@ res = client.models.generate_content(
 
     document.getElementById("simVxPreempt").addEventListener("click", () => {
       vxState.simMsg = vxState.spotCheckpoints
-        ? "✅ Spot Preemption at Hour 14: Vertex AI resumed cleanly from the 13h 45m GCS Checkpoint (Anywhere Cache) — 65% cheaper with <15m lost!"
-        : "❌ Preemption Lost 14 Hours! Without periodic GCS Checkpointing, training restarts from Epoch 0!";
+        ? "[OK] Spot Preemption at Hour 14: Vertex AI resumed cleanly from the 13h 45m GCS Checkpoint (Anywhere Cache) — 65% cheaper with <15m lost!"
+        : "[FAIL] Preemption Lost 14 Hours! Without periodic GCS Checkpointing, training restarts from Epoch 0!";
       renderVertexLab(container, { escapeHtml, copyToClipboard });
     });
     document.getElementById("simVxSkew").addEventListener("click", () => {
       vxState.simMsg = vxState.featureStore
-        ? "✅ Feature Store Active: BigQuery offline training and <10ms online Endpoint compute identical features — 96% AUC preserved!"
-        : "📉 Training-Serving Skew Detected! Python API calculated user_7d_spend differently than BigQuery SQL — live AUC dropped 96% -> 78%!";
+        ? "[OK] Feature Store Active: BigQuery offline training and <10ms online Endpoint compute identical features — 96% AUC preserved!"
+        : "[ALERT] Training-Serving Skew Detected! Python API calculated user_7d_spend differently than BigQuery SQL — live AUC dropped 96% -> 78%!";
       renderVertexLab(container, { escapeHtml, copyToClipboard });
     });
 

@@ -227,3 +227,26 @@ test("dist/icons.js exports valid inline SVGs for every icon referenced in app.j
   const missing = [...usedIcons].filter((name) => !icons.has(name));
   assert.deepEqual(missing, [], `Missing icon definitions in app/icons.js: ${missing.join(", ")}`);
 });
+
+test("dist/data/simple-guide.js covers all 5 pillars, 3 extra topics, 5 picker goals, and 5 lab intros", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/data/simple-guide.js")));
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./data/simple-guide.js"), "dist/index.html missing ./data/simple-guide.js");
+
+  const { GCP_SIMPLE_GUIDE: sg } = loadWindowScript("dist/data/simple-guide.js");
+  assert.ok(sg && Array.isArray(sg.pillars) && Array.isArray(sg.extras) && Array.isArray(sg.picker));
+  const expectedPillars = ["compute", "kubernetes", "storage", "bigquery", "vertex"];
+  assert.deepEqual(
+    sg.pillars.map((p) => p.id),
+    expectedPillars
+  );
+  for (const p of sg.pillars) {
+    assert.ok(p.oneLiner && p.analogy && p.watchOut && p.steps.length === 3 && p.words.length >= 3, `Incomplete simple pillar ${p.id}`);
+    assert.ok(sg.labIntros[p.id]?.summary && sg.labIntros[p.id]?.terms?.length >= 3, `Incomplete lab intro ${p.id}`);
+  }
+  assert.deepEqual(
+    sg.extras.map((e) => e.id),
+    ["09-ai-stack", "10-agents", "11-pricing"]
+  );
+  assert.equal(sg.picker.length, 5);
+});

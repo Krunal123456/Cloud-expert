@@ -4,6 +4,7 @@
   const sketchSvgs = window.GCP_SKETCH_SVGS || {};
   const encyclopedia = window.GCP_PRODUCT_ENCYCLOPEDIA || { products: [], challenges: [] };
   const resourcesData = window.GCP_RESOURCES || { tracks: [], items: [] };
+  const simpleGuide = window.GCP_SIMPLE_GUIDE || { pillars: [], extras: [], picker: [], labIntros: {} };
   const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
   const iconsApi = window.GCP_ICONS || null;
@@ -16,6 +17,7 @@
   const STORAGE_KEY_EXPLORER = "gcp_mastery_details_v1";
   const STORAGE_KEY_CHALLENGES = "gcp_mastery_challenges_v1";
   const STORAGE_KEY_NAV = "gcp_mastery_nav_v1";
+  const STORAGE_KEY_MODE = "gcp_mastery_mode_v1";
 
   function safeStorageGet(key, fallback) {
     try {
@@ -55,9 +57,11 @@
   const savedQuiz = safeJsonParse(safeStorageGet(STORAGE_KEY_QUIZ, "{}"), {});
   const savedNav = safeJsonParse(safeStorageGet(STORAGE_KEY_NAV, "{}"), {});
   const savedTheme = safeStorageGet(STORAGE_KEY_THEME, "light") === "dark" ? "dark" : "light";
+  const savedMode = safeStorageGet(STORAGE_KEY_MODE, "simple") !== "full";
 
   let state = {
-    view: "dashboard", // dashboard | playground | explorer | challenges | resources | sketchbook | module | v4-finder | calculator | cli-builder | quiz
+    view: "dashboard", // dashboard | simple | playground | explorer | challenges | resources | sketchbook | module | v4-finder | calculator | cli-builder | quiz
+    simpleMode: savedMode,
     moduleId: curriculum[0]?.id || "01-compute",
     levelFilter: "all",
     pendingAnchor: "",
@@ -116,6 +120,8 @@
     cmdInput: document.getElementById("cmdInput"),
     cmdResults: document.getElementById("cmdResults"),
     cmdCloseBtn: document.getElementById("cmdCloseBtn"),
+    modeSimpleBtn: document.getElementById("modeSimpleBtn"),
+    modeFullBtn: document.getElementById("modeFullBtn"),
     progressText: document.getElementById("progressText"),
     progressFill: document.getElementById("progressFill"),
     themeToggle: document.getElementById("themeToggle"),
@@ -146,6 +152,21 @@
   }
 
   applyTheme(state.theme);
+
+  function applyMode(isSimple) {
+    state.simpleMode = Boolean(isSimple);
+    document.body.setAttribute("data-mode", state.simpleMode ? "simple" : "full");
+    if (el.modeSimpleBtn) {
+      el.modeSimpleBtn.classList.toggle("active", state.simpleMode);
+      el.modeSimpleBtn.setAttribute("aria-pressed", String(state.simpleMode));
+    }
+    if (el.modeFullBtn) {
+      el.modeFullBtn.classList.toggle("active", !state.simpleMode);
+      el.modeFullBtn.setAttribute("aria-pressed", String(!state.simpleMode));
+    }
+  }
+
+  applyMode(state.simpleMode);
 
   function setMobileMenu(open) {
     if (!el.sidebar || !el.sidebarBackdrop || !el.menuToggle) return;
@@ -219,6 +240,7 @@
   };
   const VALID_VIEWS = new Set([
     "dashboard",
+    "simple",
     "playground",
     "explorer",
     "challenges",
@@ -444,7 +466,7 @@
 
     container.querySelectorAll("button[data-module]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        navigate("module", { moduleId: btn.dataset.module, levelFilter: "all" });
+        navigate("module", { moduleId: btn.dataset.module, levelFilter: state.simpleMode ? "noob" : "all" });
       });
     });
   }
@@ -959,34 +981,35 @@
     const totalResources = (resourcesData.items || []).length;
     const totalSketches = (data.sketches || []).length;
 
+    const isSimple = state.simpleMode;
     const pillarMeta = {
       compute: {
         title: "Compute Engine",
-        tag: "VMs · v4 · Hyperdisk · CUDs",
+        tag: isSimple ? "Rent computers in the cloud" : "VMs · v4 · Hyperdisk · CUDs",
         icon: "cpu",
         sketch: "Compute Engine"
       },
       kubernetes: {
         title: "Kubernetes (GKE)",
-        tag: "Pods · Autopilot · HPA",
+        tag: isSimple ? "Run & auto-grow your app" : "Pods · Autopilot · HPA",
         icon: "box",
         sketch: "Kubernetes (GKE)"
       },
       storage: {
         title: "Cloud Storage",
-        tag: "Classes · Autoclass · HNS",
+        tag: isSimple ? "Save any file, cheap & safe" : "Classes · Autoclass · HNS",
         icon: "database",
         sketch: "Cloud Storage"
       },
       bigquery: {
         title: "BigQuery",
-        tag: "Capacitor · Slots · Pruning",
+        tag: isSimple ? "Ask questions on huge data" : "Capacitor · Slots · Pruning",
         icon: "bar-chart",
         sketch: "BigQuery"
       },
       vertex: {
         title: "Vertex AI",
-        tag: "Gemini · RAG · Agents",
+        tag: isSimple ? "Add AI & smart search" : "Gemini · RAG · Agents",
         icon: "sparkles",
         sketch: "Vertex AI"
       }
@@ -996,15 +1019,15 @@
 
     el.main.innerHTML = `
       <section class="home-hero-open">
-        <span class="pill yellow">Interactive Field Notebook</span>
-        <h1>Learn Google Cloud by playing with sketches.</h1>
-        <p>Pick a pillar. Tweak real knobs. Spot traps before production.</p>
+        <span class="pill yellow">${isSimple ? "Plain English Mode" : "Full Technical Mode"}</span>
+        <h1>${isSimple ? "Learn Google Cloud in plain English." : "Learn Google Cloud by playing with sketches."}</h1>
+        <p>${isSimple ? "No jargon walls. Pick a topic, read a simple analogy, or play with a live example." : "Pick a pillar. Tweak real knobs. Spot traps before production."}</p>
         <div class="hero-actions">
-          <button class="btn-primary" type="button" data-jump="playground">
-            <span>Play First Lab</span>${icon("arrow-right", 15)}
+          <button class="btn-primary" type="button" data-jump="${isSimple ? "simple" : "playground"}">
+            <span>${isSimple ? "Start Simple Guide" : "Play First Lab"}</span>${icon("arrow-right", 15)}
           </button>
-          <button class="btn-ghost" type="button" data-open-sk="All">
-            <span>Open Sketchbook (${totalSketches})</span>
+          <button class="btn-ghost" type="button" data-jump="${isSimple ? "playground" : "sketchbook"}">
+            <span>${isSimple ? "Try Live Labs" : `Open Sketchbook (${totalSketches})`}</span>
           </button>
         </div>
       </section>
@@ -1047,13 +1070,13 @@
         <article class="pillar-card pillar-dashed">
           <div>
             <span class="pill indigo" style="margin-bottom:10px;">Extra Guides</span>
-            <h3>AI Stack, Agents &amp; FinOps</h3>
-            <div class="pillar-tag">3 public-safe deep dives</div>
+            <h3>${isSimple ? "AI, Helpers &amp; Costs" : "AI Stack, Agents &amp; FinOps"}</h3>
+            <div class="pillar-tag">${isSimple ? "3 short plain-English guides" : "3 public-safe deep dives"}</div>
           </div>
           <div class="track-chip-list">
-            <button class="track-chip-btn" type="button" data-open-mod="09-ai-stack">09 · AI Stack</button>
-            <button class="track-chip-btn" type="button" data-open-mod="10-agents">10 · Agents</button>
-            <button class="track-chip-btn" type="button" data-open-mod="11-pricing">11 · Pricing</button>
+            <button class="track-chip-btn" type="button" data-open-mod="09-ai-stack">${isSimple ? "09 · AI Basics" : "09 · AI Stack"}</button>
+            <button class="track-chip-btn" type="button" data-open-mod="10-agents">${isSimple ? "10 · AI Helpers" : "10 · Agents"}</button>
+            <button class="track-chip-btn" type="button" data-open-mod="11-pricing">${isSimple ? "11 · Costs" : "11 · Pricing"}</button>
           </div>
         </article>
       </div>
@@ -1103,6 +1126,137 @@
           go();
         }
       });
+    });
+  }
+
+  function renderSimpleGuide() {
+    const pillars = simpleGuide.pillars || [];
+    const extras = simpleGuide.extras || [];
+    const picker = simpleGuide.picker || [];
+    let selectedPick = 0;
+
+    function renderPickerAnswer() {
+      const mount = document.getElementById("simplePickerAnswer");
+      if (!mount || !picker[selectedPick]) return;
+      const item = picker[selectedPick];
+      mount.innerHTML = `
+        <div>
+          <span class="pill green" style="margin-bottom:6px;">Best pick</span>
+          <div style="font-size:1.1rem;font-weight:800;color:var(--text);">${escapeHtml(item.pick)}</div>
+          <div style="font-size:0.88rem;color:var(--text-2);margin-top:2px;">${escapeHtml(item.why)}</div>
+        </div>
+        <button class="btn-primary" type="button" data-pick-go="${escapeHtml(item.id)}">
+          <span>Try ${escapeHtml(item.pick)}</span>${icon("arrow-right", 14)}
+        </button>
+      `;
+      mount.querySelector("[data-pick-go]")?.addEventListener("click", () => {
+        navigate("playground", { playPillar: item.id });
+      });
+    }
+
+    el.main.innerHTML = `
+      <section class="home-hero-open">
+        <span class="pill yellow">${icon("compass", 13)}<span>No-Jargon Start Here</span></span>
+        <h1>Google Cloud, explained like you're 5.</h1>
+        <p>Five simple building blocks power almost everything. Read each card in 20 seconds — flip the top bar to <strong>Full</strong> whenever you want specs &amp; commands.</p>
+      </section>
+
+      <div class="section-head">
+        <h2>The 5 Core Building Blocks</h2>
+        <span>Plain English · Zero fluff</span>
+      </div>
+
+      <div class="simple-grid">
+        ${pillars
+          .map(
+            (p) => `
+          <article class="simple-card ${escapeHtml(p.color)}">
+            <div class="simple-card-head">
+              <span class="pillar-icon-box ${escapeHtml(p.color)}" aria-hidden="true">${icon(p.icon, 23)}</span>
+              <div>
+                <h3>${escapeHtml(p.title)}</h3>
+                <div class="simple-card-sub">${escapeHtml(p.simpleName)}</div>
+              </div>
+            </div>
+            <p class="simple-oneliner">${escapeHtml(p.oneLiner)}</p>
+            <div class="simple-analogy"><strong>${icon("lightbulb", 13)} Real-life picture:</strong> ${escapeHtml(p.analogy)}</div>
+            <ol class="simple-steps">
+              ${(p.steps || []).map((st) => `<li>${escapeHtml(st)}</li>`).join("")}
+            </ol>
+            <div class="simple-watchout"><strong>${icon("alert-triangle", 13)} Watch out:</strong> ${escapeHtml(p.watchOut)}</div>
+            <details class="simple-words">
+              <summary>Fancy words decoded (${(p.words || []).length})</summary>
+              <ul class="simple-word-list">
+                ${(p.words || []).map(([w, d]) => `<li><strong>${escapeHtml(w)}:</strong> ${escapeHtml(d)}</li>`).join("")}
+              </ul>
+            </details>
+            <div class="pillar-card-actions">
+              <button class="btn-primary btn-pillar-${escapeHtml(p.color)}" type="button" data-sg-play="${escapeHtml(p.id)}">Try It Live</button>
+              <button class="btn-ghost" type="button" data-sg-sk="${escapeHtml(p.sketchFilter)}">Sketches</button>
+            </div>
+          </article>
+        `
+          )
+          .join("")}
+      </div>
+
+      <div class="section-head" style="margin-top:32px;">
+        <h2>Which One Should I Use?</h2>
+        <span>Click a goal below</span>
+      </div>
+
+      <div class="card">
+        <div class="picker-grid">
+          ${picker
+            .map(
+              (item, idx) =>
+                `<button class="picker-btn ${idx === 0 ? "active" : ""}" type="button" data-pick-idx="${idx}">${escapeHtml(item.q)}</button>`
+            )
+            .join("")}
+        </div>
+        <div id="simplePickerAnswer" class="picker-answer"></div>
+      </div>
+
+      <div class="section-head" style="margin-top:32px;">
+        <h2>3 Extra Topics in Simple Words</h2>
+        <span>AI · Helpers · Costs</span>
+      </div>
+
+      <div class="grid-3">
+        ${extras
+          .map(
+            (ex) => `
+          <article class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <span class="pill indigo" style="align-self:flex-start;">${escapeHtml(ex.badge)} · ${escapeHtml(ex.shortTag)}</span>
+            <h3 style="margin:0;">${escapeHtml(ex.title)}</h3>
+            <p style="margin:0;font-size:0.9rem;font-weight:600;color:var(--text);">${escapeHtml(ex.oneLiner)}</p>
+            <div class="simple-analogy" style="font-size:0.83rem;">${escapeHtml(ex.analogy)}</div>
+            <p style="margin:0;font-size:0.82rem;color:var(--muted);">${escapeHtml(ex.tip)}</p>
+            <button class="btn-ghost btn-sm" style="margin-top:auto;align-self:flex-start;" type="button" data-sg-mod="${escapeHtml(ex.moduleId)}">Read Guide ${icon("arrow-right", 13)}</button>
+          </article>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+
+    renderPickerAnswer();
+
+    el.main.querySelectorAll("[data-pick-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedPick = Number(btn.dataset.pickIdx);
+        el.main.querySelectorAll("[data-pick-idx]").forEach((b, i) => b.classList.toggle("active", i === selectedPick));
+        renderPickerAnswer();
+      });
+    });
+    el.main.querySelectorAll("[data-sg-play]").forEach((btn) => {
+      btn.addEventListener("click", () => navigate("playground", { playPillar: btn.dataset.sgPlay }));
+    });
+    el.main.querySelectorAll("[data-sg-sk]").forEach((btn) => {
+      btn.addEventListener("click", () => navigate("sketchbook", { sketchFilter: btn.dataset.sgSk }));
+    });
+    el.main.querySelectorAll("[data-sg-mod]").forEach((btn) => {
+      btn.addEventListener("click", () => navigate("module", { moduleId: btn.dataset.sgMod, levelFilter: "all" }));
     });
   }
 
@@ -1188,12 +1342,12 @@
     const filteredMd = filterMarkdownByLevel(mod.markdown, state.levelFilter);
 
     const allFilters = [
-      ["all", "All Levels"],
-      ["noob", "Level 0: Noob"],
-      ["arch", "Level 1: Under the Hood"],
-      ["features", "Level 2: Features"],
-      ["expert", "Level 3: Expert"],
-      ["check", "Level 4: Decision/Quiz"]
+      ["all", state.simpleMode ? "Full Guide" : "All Levels"],
+      ["noob", state.simpleMode ? "Start Simple" : "Level 0: Noob"],
+      ["arch", state.simpleMode ? "How It Works" : "Level 1: Under the Hood"],
+      ["features", state.simpleMode ? "Key Features" : "Level 2: Features"],
+      ["expert", state.simpleMode ? "Pro Tips" : "Level 3: Expert"],
+      ["check", state.simpleMode ? "Quick Check" : "Level 4: Decision/Quiz"]
     ];
     const visibleFilters = allFilters.filter(([k]) => k === "all" || available.has(k));
     const tocHeadings = (mod.headings || []).filter((h) => !/^table of contents$/i.test(h));
@@ -2155,7 +2309,7 @@
       <div class="hero">
         <span class="pill blue">${icon("play", 13)}<span>Interactive Live Simulators · Zero Cloud Cost</span></span>
         <h1>Play &amp; Learn Labs</h1>
-        <p>${escapeHtml(activeProd.tagline || "Toggle real production knobs, trigger live failure scenarios, spot billing traps before prod, and copy exact gcloud/YAML/SQL/Python code.")}</p>
+        <p>${escapeHtml(state.simpleMode ? ((simpleGuide.pillars || []).find((p) => p.id === activePillar)?.oneLiner || activeProd.tagline) : (activeProd.tagline || "Toggle real production knobs, trigger live failure scenarios, spot billing traps before prod, and copy exact gcloud/YAML/SQL/Python code."))}</p>
       </div>
 
       <div class="pg-toolbar">
@@ -2173,6 +2327,22 @@
           <button type="button" class="btn-primary" id="pgToModuleBtn">${icon("book-open", 13)}<span>Open Module</span>${icon("arrow-right", 13)}</button>
         </div>
       </div>
+
+      ${(() => {
+        const intro = (simpleGuide.labIntros || {})[activePillar];
+        if (!intro || !state.simpleMode) return "";
+        return `
+          <div class="pg-intro-box">
+            <p>${icon("lightbulb", 14)} <strong>In plain English:</strong> ${escapeHtml(intro.summary)}</p>
+            <details class="simple-words" style="background:var(--surface);">
+              <summary>Fancy words in this lab (${(intro.terms || []).length})</summary>
+              <div class="pg-terms-grid">
+                ${(intro.terms || []).map(([t, d]) => `<div class="pg-term-chip"><strong>${escapeHtml(t)}</strong>${escapeHtml(d)}</div>`).join("")}
+              </div>
+            </details>
+          </div>
+        `;
+      })()}
 
       <div id="playgroundMount"></div>
     `;
@@ -2250,10 +2420,18 @@
         <input id="expSearchInput" class="exp-search-input" type="search" placeholder="Filter every flag, SKU, pricing rule, or trap..." value="${escapeHtml(state.explorerQuery)}" aria-label="Filter product details" />
         <div class="filter-pills" id="expLevelPills">
           ${levels
-            .map(
-              (lvl) =>
-                `<button class="filter-pill ${state.explorerLevel === lvl ? "active" : ""}" type="button" data-exp-lvl="${escapeHtml(lvl)}">${escapeHtml(lvl)}</button>`
-            )
+            .map((lvl) => {
+              const display = state.simpleMode
+                ? lvl === "Noob"
+                  ? "Easy"
+                  : lvl === "Intermediate"
+                  ? "Medium"
+                  : lvl === "Expert"
+                  ? "Deep Dive"
+                  : lvl
+                : lvl;
+              return `<button class="filter-pill ${state.explorerLevel === lvl ? "active" : ""}" type="button" data-exp-lvl="${escapeHtml(lvl)}">${escapeHtml(display)}</button>`;
+            })
             .join("")}
         </div>
         <label class="exp-master-label ${state.explorerOnlyUnmastered ? "done" : ""}" id="expUnmasteredWrap">
@@ -2324,20 +2502,14 @@
         .map(({ prod, card }, idx) => {
           const done = state.masteredDetails.has(card.id);
           const lvlCls = card.level === "Noob" ? "green" : card.level === "Intermediate" ? "yellow" : "red";
-          return `
-            <article class="card exp-card ${done ? "mastered" : ""}">
-              <div class="exp-card-head">
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <span class="pill ${lvlCls}">${escapeHtml(card.level)}</span>
-                  <span class="pill">${escapeHtml(prod.name)} · ${escapeHtml(card.category)}</span>
-                </div>
-                <label class="exp-master-label ${done ? "done" : ""}">
-                  <input type="checkbox" data-master-id="${escapeHtml(card.id)}" ${done ? "checked" : ""} />
-                  <span>${done ? `${icon("check", 12)} Mastered` : "Mark Mastered"}</span>
-                </label>
-              </div>
-              <h3 style="margin:2px 0;">${escapeHtml(card.title)}</h3>
-              <div class="exp-analogy"><strong>${icon("lightbulb", 13)} Whiteboard Analogy:</strong> ${escapeHtml(card.analogy)}</div>
+          const lvlLabel = state.simpleMode
+            ? card.level === "Noob"
+              ? "Easy"
+              : card.level === "Intermediate"
+              ? "Medium"
+              : "Deep Dive"
+            : card.level;
+          const techBlock = `
               <ul class="exp-details-list">
                 ${(card.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
               </ul>
@@ -2353,8 +2525,27 @@
                   <strong>${icon("dollar", 12)} Pricing Impact</strong>
                   <div style="margin-top:4px;">${escapeHtml(card.pricingImpact || "")}</div>
                 </div>
+              </div>`;
+          return `
+            <article class="card exp-card ${done ? "mastered" : ""}">
+              <div class="exp-card-head">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="pill ${lvlCls}">${escapeHtml(lvlLabel)}</span>
+                  <span class="pill">${escapeHtml(prod.name)} · ${escapeHtml(card.category)}</span>
+                </div>
+                <label class="exp-master-label ${done ? "done" : ""}">
+                  <input type="checkbox" data-master-id="${escapeHtml(card.id)}" ${done ? "checked" : ""} />
+                  <span>${done ? `${icon("check", 12)} Mastered` : "Mark Mastered"}</span>
+                </label>
               </div>
-              <div class="exp-trap"><strong>${icon("alert-triangle", 13)} Production Trap:</strong> ${escapeHtml(card.trap || "")}</div>
+              <h3 style="margin:2px 0;">${escapeHtml(card.title)}</h3>
+              <div class="exp-analogy"><strong>${icon("lightbulb", 13)} ${state.simpleMode ? "Simple picture:" : "Whiteboard Analogy:"}</strong> ${escapeHtml(card.analogy)}</div>
+              <div class="exp-trap"><strong>${icon("alert-triangle", 13)} ${state.simpleMode ? "Watch out:" : "Production Trap:"}</strong> ${escapeHtml(card.trap || "")}</div>
+              ${
+                state.simpleMode
+                  ? `<details class="simple-more"><summary>Show tech details &amp; commands</summary><div class="simple-more-body">${techBlock}</div></details>`
+                  : techBlock
+              }
               <div class="exp-card-foot">
                 <button type="button" class="btn-primary" data-exp-play="${escapeHtml(prod.id)}">${icon("play", 13)}<span>Test in Playground</span></button>
                 <button type="button" class="btn-ghost" data-exp-mod="${escapeHtml(prod.moduleId)}">${icon("book-open", 13)}<span>Open Module</span></button>
@@ -3174,6 +3365,23 @@
     safeStorageSet(STORAGE_KEY_THEME, state.theme);
   });
 
+  // Simple / Full complexity mode toggle
+  el.modeSimpleBtn?.addEventListener("click", () => {
+    if (!state.simpleMode) {
+      applyMode(true);
+      safeStorageSet(STORAGE_KEY_MODE, "simple");
+      render();
+    }
+  });
+  el.modeFullBtn?.addEventListener("click", () => {
+    if (state.simpleMode) {
+      applyMode(false);
+      safeStorageSet(STORAGE_KEY_MODE, "full");
+      if (state.view === "module" && state.levelFilter === "noob") state.levelFilter = "all";
+      render();
+    }
+  });
+
   // Hash navigation listener
   window.addEventListener("hashchange", () => {
     applyRouteFromHash();
@@ -3184,6 +3392,7 @@
     renderProgress();
     renderSidebar();
     if (state.view === "dashboard") renderDashboard();
+    else if (state.view === "simple") renderSimpleGuide();
     else if (state.view === "playground") renderPlayground();
     else if (state.view === "explorer") renderExplorer();
     else if (state.view === "challenges") renderChallenges();

@@ -5,6 +5,7 @@
   const encyclopedia = window.GCP_PRODUCT_ENCYCLOPEDIA || { products: [], challenges: [] };
   const resourcesData = window.GCP_RESOURCES || { tracks: [], items: [] };
   const simpleGuide = window.GCP_SIMPLE_GUIDE || { pillars: [], extras: [], picker: [], labIntros: {} };
+  const cloudCompare = window.GCP_CLOUD_COMPARE || { updatedLabel: "", categories: [], rows: [], whenToPick: [] };
   const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
   const iconsApi = window.GCP_ICONS || null;
@@ -62,6 +63,8 @@
   let state = {
     view: "dashboard", // dashboard | simple | playground | explorer | challenges | resources | sketchbook | module | v4-finder | calculator | cli-builder | quiz
     simpleMode: savedMode,
+    compareCat: "all",
+    compareQuery: "",
     moduleId: curriculum[0]?.id || "01-compute",
     levelFilter: "all",
     pendingAnchor: "",
@@ -241,6 +244,7 @@
   const VALID_VIEWS = new Set([
     "dashboard",
     "simple",
+    "compare",
     "playground",
     "explorer",
     "challenges",
@@ -1083,6 +1087,7 @@
 
       <div class="quick-tools-strip">
         <span class="quick-tools-label">Tools:</span>
+        <button class="btn-ghost btn-sm" type="button" data-jump="compare">GCP vs AWS vs Azure (${(cloudCompare.rows || []).length})</button>
         <button class="btn-ghost btn-sm" type="button" data-jump="explorer">Explorer (${totalCards})</button>
         <button class="btn-ghost btn-sm" type="button" data-jump="challenges">Break &amp; Fix (${totalChallenges})</button>
         <button class="btn-ghost btn-sm" type="button" data-jump="calculator">Cost Calculator</button>
@@ -1257,6 +1262,145 @@
     });
     el.main.querySelectorAll("[data-sg-mod]").forEach((btn) => {
       btn.addEventListener("click", () => navigate("module", { moduleId: btn.dataset.sgMod, levelFilter: "all" }));
+    });
+  }
+
+  function renderCompare() {
+    const cats = cloudCompare.categories || [];
+    const rows = cloudCompare.rows || [];
+    const winners = cloudCompare.whenToPick || [];
+    const catMap = new Map(cats.map((c) => [c.id, c.label]));
+    const edgeText = (edge) =>
+      edge === "gcp" ? "GCP edge" : edge === "aws" ? "AWS edge" : edge === "azure" ? "Azure edge" : "All strong";
+
+    el.main.innerHTML = `
+      <section class="home-hero-open">
+        <span class="pill blue">${icon("bar-chart", 13)}<span>Apples-to-Apples · ${escapeHtml(cloudCompare.updatedLabel || "Updated 2026")}</span></span>
+        <h1>GCP vs AWS vs Azure, side by side.</h1>
+        <p>${state.simpleMode ? "Every cloud calls the same thing a different name. Match them up in plain English — flip to Full for deeper technical notes." : "Direct 1-to-1 product mapping across Compute, Kubernetes, Storage, Data, AI/Agents, and Security — updated with late-2026 naming."}</p>
+      </section>
+
+      <div class="cmp-toolbar">
+        <input id="cmpSearchInput" class="exp-search-input" type="search" placeholder="Search any product (e.g. S3, Lambda, Foundry, Entra, BigQuery, EKS)..." value="${escapeHtml(state.compareQuery)}" aria-label="Filter cloud product comparison" />
+        <div class="filter-pills" id="cmpCatPills">
+          <button class="filter-pill ${state.compareCat === "all" ? "active" : ""}" type="button" data-cmp-cat="all">All (${rows.length})</button>
+          ${cats
+            .map((c) => {
+              const cnt = rows.filter((r) => r.cat === c.id).length;
+              return `<button class="filter-pill ${state.compareCat === c.id ? "active" : ""}" type="button" data-cmp-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)} (${cnt})</button>`;
+            })
+            .join("")}
+        </div>
+      </div>
+
+      <div id="cmpCountBar" style="margin-bottom:10px;font-size:0.84rem;color:var(--muted);font-weight:700;"></div>
+
+      <div class="cmp-table-wrap">
+        <div class="cmp-head" aria-hidden="true">
+          <span>What It Does</span>
+          <span class="cmp-col-head"><span class="p-dot compute"></span>Google Cloud (GCP)</span>
+          <span class="cmp-col-head"><span class="p-dot bigquery"></span>AWS</span>
+          <span class="cmp-col-head"><span class="p-dot kubernetes"></span>Microsoft Azure</span>
+        </div>
+        <div id="cmpRowsMount"></div>
+      </div>
+
+      <div class="section-head" style="margin-top:28px;">
+        <h2>Quick Summary: When to Pick Each Cloud</h2>
+        <span>Honest tradeoffs</span>
+      </div>
+      <div class="cmp-winner-grid">
+        ${winners
+          .map(
+            (w) => `
+          <article class="card" style="display:flex;flex-direction:column;gap:8px;">
+            <span class="pill ${escapeHtml(w.badge)}" style="align-self:flex-start;">${escapeHtml(w.cloud)}</span>
+            <p style="margin:0;font-size:0.88rem;color:var(--text-2);line-height:1.5;">${escapeHtml(w.bestFor)}</p>
+          </article>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+
+    function renderCompareRows() {
+      const q = (state.compareQuery || "").trim().toLowerCase();
+      const filtered = rows.filter((r) => {
+        if (state.compareCat !== "all" && r.cat !== state.compareCat) return false;
+        if (!q) return true;
+        return [
+          r.job,
+          catMap.get(r.cat) || "",
+          r.gcp?.name,
+          r.gcp?.sub,
+          r.aws?.name,
+          r.aws?.sub,
+          r.azure?.name,
+          r.azure?.sub,
+          r.simpleDiff,
+          r.fullDiff
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      });
+
+      const bar = document.getElementById("cmpCountBar");
+      if (bar) bar.textContent = `Showing ${filtered.length} of ${rows.length} product comparisons`;
+
+      const mount = document.getElementById("cmpRowsMount");
+      if (!mount) return;
+      if (!filtered.length) {
+        mount.innerHTML = `<p class="empty-cell">No matching products. Try clearing your search (e.g. "S3", "AI", or "SQL").</p>`;
+        return;
+      }
+
+      mount.innerHTML = filtered
+        .map(
+          (r) => `
+        <div class="cmp-row">
+          <div>
+            <div class="cmp-job">${escapeHtml(r.job)}</div>
+            <span class="cmp-cat-tag">${escapeHtml(catMap.get(r.cat) || r.cat)}</span>
+          </div>
+          <div class="cmp-cell gcp">
+            <div class="cmp-cloud-label">Google Cloud (GCP)</div>
+            <div class="cmp-prod-name">${escapeHtml(r.gcp.name)}</div>
+            <div class="cmp-prod-sub">${escapeHtml(r.gcp.sub || "")}</div>
+          </div>
+          <div class="cmp-cell aws">
+            <div class="cmp-cloud-label">AWS</div>
+            <div class="cmp-prod-name">${escapeHtml(r.aws.name)}</div>
+            <div class="cmp-prod-sub">${escapeHtml(r.aws.sub || "")}</div>
+          </div>
+          <div class="cmp-cell azure">
+            <div class="cmp-cloud-label">Microsoft Azure</div>
+            <div class="cmp-prod-name">${escapeHtml(r.azure.name)}</div>
+            <div class="cmp-prod-sub">${escapeHtml(r.azure.sub || "")}</div>
+          </div>
+          <div class="cmp-diff">
+            <strong>Takeaway:</strong> ${escapeHtml(state.simpleMode ? r.simpleDiff : r.fullDiff)}
+            <span class="cmp-edge-badge ${escapeHtml(r.edge || "tie")}">${escapeHtml(edgeText(r.edge))}</span>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    renderCompareRows();
+
+    const input = document.getElementById("cmpSearchInput");
+    input?.addEventListener("input", () => {
+      state.compareQuery = input.value;
+      renderCompareRows();
+    });
+    el.main.querySelectorAll("[data-cmp-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.compareCat = btn.dataset.cmpCat;
+        el.main.querySelectorAll("[data-cmp-cat]").forEach((b) => b.classList.toggle("active", b.dataset.cmpCat === state.compareCat));
+        renderCompareRows();
+      });
     });
   }
 
@@ -3130,7 +3274,25 @@
       }
     }
 
-    // 7. Quiz questions
+    // 7. Cloud Compare rows (GCP vs AWS vs Azure)
+    let cmpCount = 0;
+    for (const r of cloudCompare.rows || []) {
+      if (cmpCount >= 3) break;
+      const blob = `${r.job} ${r.gcp?.name} ${r.aws?.name} ${r.azure?.name} ${r.simpleDiff} ${r.fullDiff}`.toLowerCase();
+      if (blob.includes(q)) {
+        hits.push({
+          kind: "view",
+          iconName: "bar-chart",
+          view: "compare",
+          title: `${r.gcp.name} vs ${r.aws.name} vs ${r.azure.name}`,
+          tag: "Compare",
+          snippet: r.simpleDiff
+        });
+        cmpCount++;
+      }
+    }
+
+    // 8. Quiz questions
     for (const qItem of data.quiz || []) {
       if (`${qItem.q} ${qItem.explain}`.toLowerCase().includes(q)) {
         hits.push({
@@ -3150,6 +3312,8 @@
 
   function getDefaultCmdHits() {
     return [
+      { kind: "view", iconName: "compass", view: "simple", title: "Start Simple Guide (Plain English)", tag: "Beginner", snippet: "No-jargon overview of all 5 pillars + interactive picker" },
+      { kind: "view", iconName: "bar-chart", view: "compare", title: "GCP vs AWS vs Azure (30 Products)", tag: "Compare", snippet: "Apples-to-apples names & plain-English differences" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "compute" }, title: "Play & Learn Labs — Compute Engine", tag: "Simulator", snippet: "Test N4/C4/Hyperdisk traps & live migration" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "kubernetes" }, title: "Play & Learn Labs — Kubernetes (GKE)", tag: "Simulator", snippet: "Spike HPA replicas, fail readiness & OOM pods" },
       { kind: "view", iconName: "layers", view: "explorer", opts: { explorerPillar: "all" }, title: "Every Detail Explorer (43 Cards)", tag: "Reference", snippet: "Zero-omission SKU, flag, pricing & trap library" },
@@ -3393,6 +3557,7 @@
     renderSidebar();
     if (state.view === "dashboard") renderDashboard();
     else if (state.view === "simple") renderSimpleGuide();
+    else if (state.view === "compare") renderCompare();
     else if (state.view === "playground") renderPlayground();
     else if (state.view === "explorer") renderExplorer();
     else if (state.view === "challenges") renderChallenges();

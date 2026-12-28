@@ -250,3 +250,20 @@ test("dist/data/simple-guide.js covers all 5 pillars, 3 extra topics, 5 picker g
   );
   assert.equal(sg.picker.length, 5);
 });
+
+test("dist/data/cloud-compare.js covers 6 categories and 30 apples-to-apples GCP vs AWS vs Azure rows", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/data/cloud-compare.js")));
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./data/cloud-compare.js"), "dist/index.html missing ./data/cloud-compare.js");
+
+  const { GCP_CLOUD_COMPARE: cmp } = loadWindowScript("dist/data/cloud-compare.js");
+  assert.ok(cmp && Array.isArray(cmp.categories) && Array.isArray(cmp.rows) && Array.isArray(cmp.whenToPick));
+  assert.equal(cmp.categories.length, 6);
+  assert.equal(cmp.rows.length, 30);
+  const catIds = new Set(cmp.categories.map((c) => c.id));
+  for (const r of cmp.rows) {
+    assert.ok(catIds.has(r.cat), `Unknown category ${r.cat}`);
+    assert.ok(r.job && r.gcp?.name && r.aws?.name && r.azure?.name && r.simpleDiff && r.fullDiff, `Incomplete compare row: ${r.job}`);
+  }
+  assert.equal(cmp.whenToPick.length, 3);
+});

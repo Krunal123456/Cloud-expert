@@ -1295,6 +1295,99 @@ details.simple-more .simple-more-body { margin-top: 12px; display: flex; flex-di
 }
 .pg-term-chip strong { color: var(--text); display: block; margin-bottom: 1px; }
 
+/* Apples-to-Apples Cloud Compare Matrix (GCP vs AWS vs Azure) */
+.cmp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+.cmp-table-wrap {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.cmp-head, .cmp-row {
+  display: grid;
+  grid-template-columns: minmax(175px, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 18px;
+  align-items: start;
+}
+.cmp-head {
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--border);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.cmp-col-head { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.cmp-row { border-bottom: 1.5px solid var(--border-soft); }
+.cmp-row:last-child { border-bottom: none; }
+.cmp-row:hover { background: var(--surface-2); }
+.cmp-job { font-size: 0.9rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+.cmp-cat-tag {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 0.69rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  color: var(--muted);
+}
+.cmp-cell {
+  background: var(--surface-2);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 9px 11px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cmp-cell.gcp { background: var(--p-compute-tint); border-color: var(--blue-border); }
+.cmp-cell.aws { background: var(--p-bigquery-tint); border-color: rgba(217, 119, 6, 0.35); }
+.cmp-cell.azure { background: var(--p-k8s-tint); border-color: rgba(124, 58, 237, 0.35); }
+.cmp-cloud-label { display: none; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+.cmp-prod-name { font-size: 0.87rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+.cmp-prod-sub { font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.cmp-diff {
+  grid-column: 1 / -1;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px dashed var(--border-soft);
+  line-height: 1.45;
+}
+.cmp-diff strong { color: var(--text); }
+.cmp-edge-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  vertical-align: 1px;
+}
+.cmp-edge-badge.gcp { background: var(--p-compute-tint); color: var(--p-compute); }
+.cmp-edge-badge.aws { background: var(--p-bigquery-tint); color: var(--p-bigquery); }
+.cmp-edge-badge.azure { background: var(--p-k8s-tint); color: var(--p-k8s); }
+.cmp-edge-badge.tie { background: var(--green-soft); color: var(--green); }
+.cmp-winner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-top: 20px; }
+
 /* Mobile Responsive Overrides (always last before print) */
 @media (max-width: 960px) {
   .pillar-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1324,7 +1417,10 @@ details.simple-more .simple-more-body { margin-top: 12px; display: flex; flex-di
   .pillar-cards-grid { grid-template-columns: minmax(0, 1fr); }
   .diagram-group { grid-template-columns: 1fr; }
   .bar-row { grid-template-columns: 1fr; gap: 4px; }
-  .pg-grid, .exp-grid, .exp-meta-grid, .ch-badges-grid, .res-grid { grid-template-columns: minmax(0, 1fr); }
+  .pg-grid, .exp-grid, .exp-meta-grid, .ch-badges-grid, .res-grid, .cmp-winner-grid { grid-template-columns: minmax(0, 1fr); }
+  .cmp-head { display: none; }
+  .cmp-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px; }
+  .cmp-cloud-label { display: block; }
   .k8s-pod-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .field input, .field select { min-width: 0; max-width: 100%; }
   .pg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

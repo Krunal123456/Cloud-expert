@@ -291,3 +291,30 @@ test("dist/data/models-data.js covers 4 categories and 48 Google Cloud models wi
     assert.ok(hasTokenRates || Boolean(m.unitPrice), `Model ${m.id} missing pricing`);
   }
 });
+
+test("dist/data/sketchnote-deck.js covers 12 unique visual SVG sketchnotes with decision trees", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/data/sketchnote-deck.js")));
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./data/sketchnote-deck.js"), "dist/index.html missing ./data/sketchnote-deck.js");
+
+  const { GCP_SKETCHNOTE_DECK: deck } = loadWindowScript("dist/data/sketchnote-deck.js");
+  assert.ok(deck && Array.isArray(deck.episodes));
+  assert.equal(deck.episodes.length, 12);
+
+  const seen = new Set();
+  let decisionCount = 0;
+  for (const ep of deck.episodes) {
+    assert.ok(ep.id && !seen.has(ep.id), `Duplicate or missing episode id: ${ep.id}`);
+    seen.add(ep.id);
+    assert.ok(ep.question && ep.shortTitle && ep.oneLiner && ep.analogy && ep.checkQ && ep.checkA, `Incomplete episode ${ep.id}`);
+    assert.ok(ep.svg && ep.svg.startsWith("<svg") && ep.svg.endsWith("</svg>"), `Invalid SVG in ${ep.id}`);
+    const svgNoXmlns = ep.svg.replaceAll('xmlns="http://www.w3.org/2000/svg"', "");
+    assert.ok(!svgNoXmlns.includes("http://") && !svgNoXmlns.includes("https://"), `Unexpected external URL in SVG ${ep.id}`);
+    assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;|#)/.test(ep.svg), `Unescaped ampersand in SVG ${ep.id}`);
+    if (ep.decision) {
+      assert.ok(Array.isArray(ep.decision.steps) && ep.decision.steps.length >= 2, `Incomplete decision tree in ${ep.id}`);
+      decisionCount++;
+    }
+  }
+  assert.ok(decisionCount >= 4, `Expected >= 4 interactive decision trees, got ${decisionCount}`);
+});

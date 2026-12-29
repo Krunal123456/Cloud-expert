@@ -7,6 +7,7 @@
   const simpleGuide = window.GCP_SIMPLE_GUIDE || { pillars: [], extras: [], picker: [], labIntros: {} };
   const cloudCompare = window.GCP_CLOUD_COMPARE || { updatedLabel: "", categories: [], rows: [], whenToPick: [] };
   const modelsData = window.GCP_MODELS_DATA || { updatedLabel: "", categories: [], quickPicks: [], addons: [], models: [] };
+  const sketchnoteDeck = window.GCP_SKETCHNOTE_DECK || { title: "GCP Sketchnote Playlist", subtitle: "", episodes: [] };
   const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
   const iconsApi = window.GCP_ICONS || null;
@@ -20,6 +21,7 @@
   const STORAGE_KEY_CHALLENGES = "gcp_mastery_challenges_v1";
   const STORAGE_KEY_NAV = "gcp_mastery_nav_v1";
   const STORAGE_KEY_MODE = "gcp_mastery_mode_v1";
+  const STORAGE_KEY_SN_DONE = "gcp_mastery_sketchnotes_v1";
 
   function safeStorageGet(key, fallback) {
     try {
@@ -56,6 +58,7 @@
   }
 
   const savedDone = safeJsonParse(safeStorageGet(STORAGE_KEY_DONE, "[]"), []);
+  const savedSnDone = safeJsonParse(safeStorageGet(STORAGE_KEY_SN_DONE, "[]"), []);
   const savedQuiz = safeJsonParse(safeStorageGet(STORAGE_KEY_QUIZ, "{}"), {});
   const savedNav = safeJsonParse(safeStorageGet(STORAGE_KEY_NAV, "{}"), {});
   const savedTheme = safeStorageGet(STORAGE_KEY_THEME, "light") === "dark" ? "dark" : "light";
@@ -64,6 +67,12 @@
   let state = {
     view: "dashboard", // dashboard | simple | playground | explorer | challenges | resources | sketchbook | module | v4-finder | calculator | cli-builder | quiz
     simpleMode: savedMode,
+    snIdx: 0,
+    snView: "player", // player | grid
+    snCheckOpen: false,
+    snDecStep: 0,
+    snDecResult: null,
+    snDone: new Set(Array.isArray(savedSnDone) ? savedSnDone : []),
     compareCat: "all",
     compareQuery: "",
     modelsCat: "all",
@@ -1031,21 +1040,46 @@
     };
 
     const pillarOrder = ["compute", "kubernetes", "storage", "bigquery", "vertex"];
+    const snEpisodes = sketchnoteDeck.episodes || [];
+    const snFirst = snEpisodes[0];
 
     el.main.innerHTML = `
       <section class="home-hero-open">
-        <span class="pill yellow">${isSimple ? "Plain English Mode" : "Full Technical Mode"}</span>
-        <h1>${isSimple ? "Learn Google Cloud in plain English." : "Learn Google Cloud by playing with sketches."}</h1>
-        <p>${isSimple ? "No jargon walls. Pick a topic, read a simple analogy, or play with a live example." : "Pick a pillar. Tweak real knobs. Spot traps before production."}</p>
+        <span class="pill yellow">${isSimple ? "Sketchnote Mode" : "Full Technical Mode"}</span>
+        <h1>${isSimple ? "Learn Google Cloud in 60-second sketches." : "Learn Google Cloud by playing with sketches."}</h1>
+        <p>${isSimple ? "One friendly picture per concept — zero jargon walls. Flip through 12 bite-sized sketchnotes like a playlist." : "Pick a pillar. Tweak real knobs. Spot traps before production."}</p>
         <div class="hero-actions">
           <button class="btn-primary" type="button" data-jump="${isSimple ? "simple" : "playground"}">
-            <span>${isSimple ? "Start Simple Guide" : "Play First Lab"}</span>${icon("arrow-right", 15)}
+            <span>${isSimple ? `Open Sketchnotes (${snEpisodes.length})` : "Play First Lab"}</span>${icon("arrow-right", 15)}
           </button>
           <button class="btn-ghost" type="button" data-jump="${isSimple ? "playground" : "sketchbook"}">
-            <span>${isSimple ? "Try Live Labs" : `Open Sketchbook (${totalSketches})`}</span>
+            <span>${isSimple ? "Try Live Labs" : `Pro Diagrams (${totalSketches})`}</span>
           </button>
         </div>
       </section>
+
+      ${
+        isSimple && snFirst
+          ? `
+      <section class="sn-home-strip">
+        <div class="sn-home-preview" role="button" tabindex="0" data-open-sn="0" aria-label="Open Episode 1 visual sketchnote">
+          ${snFirst.svg}
+        </div>
+        <div>
+          <span class="pill green" style="margin-bottom:8px;">${icon("compass", 13)}<span>Visual Playlist · ${state.snDone.size} / ${snEpisodes.length} got it</span></span>
+          <h2 style="margin:0 0 6px;font-size:1.22rem;">Start with 1-page visual notes</h2>
+          <p style="margin:0;color:var(--text-2);font-size:0.9rem;">Just like flipping through a sketchnote playlist — simple drawings, everyday analogies, and clickable Yes/No pickers.</p>
+          <div class="sn-home-chips">
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="0">01 · What is Cloud?</button>
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="2">03 · Where to run?</button>
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="5">06 · Block vs Object</button>
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="7">08 · Pick a DB</button>
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="9">10 · Pick AI Model</button>
+          </div>
+        </div>
+      </section>`
+          : ""
+      }
 
       <div class="section-head">
         <h2>Pick a Pillar</h2>
@@ -1134,6 +1168,24 @@
       });
     });
 
+    el.main.querySelectorAll("[data-open-sn]").forEach((node) => {
+      const go = () => {
+        state.snIdx = Math.max(0, Math.min((sketchnoteDeck.episodes || []).length - 1, Number(node.dataset.openSn) || 0));
+        state.snView = "player";
+        state.snCheckOpen = false;
+        state.snDecStep = 0;
+        state.snDecResult = null;
+        navigate("simple");
+      };
+      node.addEventListener("click", go);
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          go();
+        }
+      });
+    });
+
     el.main.querySelectorAll("[data-open-mod]").forEach((c) => {
       const go = () => navigate("module", { moduleId: c.dataset.openMod, levelFilter: "all" });
       c.addEventListener("click", go);
@@ -1146,134 +1198,268 @@
     });
   }
 
+  function persistSnDone() {
+    safeStorageSet(STORAGE_KEY_SN_DONE, JSON.stringify([...state.snDone]));
+  }
+
   function renderSimpleGuide() {
-    const pillars = simpleGuide.pillars || [];
-    const extras = simpleGuide.extras || [];
-    const picker = simpleGuide.picker || [];
-    let selectedPick = 0;
-
-    function renderPickerAnswer() {
-      const mount = document.getElementById("simplePickerAnswer");
-      if (!mount || !picker[selectedPick]) return;
-      const item = picker[selectedPick];
-      mount.innerHTML = `
-        <div>
-          <span class="pill green" style="margin-bottom:6px;">Best pick</span>
-          <div style="font-size:1.1rem;font-weight:800;color:var(--text);">${escapeHtml(item.pick)}</div>
-          <div style="font-size:0.88rem;color:var(--text-2);margin-top:2px;">${escapeHtml(item.why)}</div>
-        </div>
-        <button class="btn-primary" type="button" data-pick-go="${escapeHtml(item.id)}">
-          <span>Try ${escapeHtml(item.pick)}</span>${icon("arrow-right", 14)}
-        </button>
-      `;
-      mount.querySelector("[data-pick-go]")?.addEventListener("click", () => {
-        navigate("playground", { playPillar: item.id });
-      });
+    const episodes = sketchnoteDeck.episodes || [];
+    if (!episodes.length) {
+      el.main.innerHTML = `<div class="card"><p>No sketchnotes loaded.</p></div>`;
+      return;
     }
+    if (state.snIdx < 0 || state.snIdx >= episodes.length) state.snIdx = 0;
+    const ep = episodes[state.snIdx];
+    const doneCount = episodes.filter((e) => state.snDone.has(e.id)).length;
+    const pct = Math.round((doneCount / episodes.length) * 100);
+    const isDone = state.snDone.has(ep.id);
+    const pillars = simpleGuide.pillars || [];
 
-    el.main.innerHTML = `
-      <section class="home-hero-open">
-        <span class="pill yellow">${icon("compass", 13)}<span>No-Jargon Start Here</span></span>
-        <h1>Google Cloud, explained like you're 5.</h1>
-        <p>Five simple building blocks power almost everything. Read each card in 20 seconds — flip the top bar to <strong>Full</strong> whenever you want specs &amp; commands.</p>
-      </section>
+    const openEpisode = (idx) => {
+      state.snIdx = Math.max(0, Math.min(episodes.length - 1, idx));
+      state.snView = "player";
+      state.snCheckOpen = false;
+      state.snDecStep = 0;
+      state.snDecResult = null;
+      renderSimpleGuide();
+    };
 
-      <div class="section-head">
-        <h2>The 5 Core Building Blocks</h2>
-        <span>Plain English · Zero fluff</span>
-      </div>
+    const renderDecisionBox = () => {
+      if (!ep.decision) return "";
+      if (state.snDecResult) {
+        return `
+          <div class="sn-decision">
+            <div class="sn-decision-head">
+              <span class="sn-decision-title">${icon("compass", 14)} ${escapeHtml(ep.decision.title)}</span>
+              <button class="btn-ghost btn-sm" type="button" data-sn-dec-reset="1">Start Over</button>
+            </div>
+            <div class="sn-decision-result">
+              <span class="pill green" style="align-self:flex-start;">Best Pick</span>
+              <strong style="font-size:1.05rem;color:var(--text);">${escapeHtml(state.snDecResult.result)}</strong>
+              <span style="font-size:0.86rem;color:var(--text-2);">${escapeHtml(state.snDecResult.why)}</span>
+            </div>
+          </div>
+        `;
+      }
+      const step = ep.decision.steps[state.snDecStep] || ep.decision.steps[0];
+      return `
+        <div class="sn-decision">
+          <div class="sn-decision-head">
+            <span class="sn-decision-title">${icon("compass", 14)} ${escapeHtml(ep.decision.title)}</span>
+            <span class="pill">Question ${state.snDecStep + 1} of ${ep.decision.steps.length}</span>
+          </div>
+          <p class="sn-decision-q">${escapeHtml(step.q)}</p>
+          <div class="sn-decision-btns">
+            <button class="btn-primary btn-sm" type="button" data-sn-dec-yes="1">Yes — use ${escapeHtml(step.yes.result)}</button>
+            <button class="btn-ghost btn-sm" type="button" data-sn-dec-no="1">${escapeHtml(step.noLabel)}</button>
+          </div>
+        </div>
+      `;
+    };
 
-      <div class="simple-grid">
-        ${pillars
-          .map(
-            (p) => `
-          <article class="simple-card ${escapeHtml(p.color)}">
-            <div class="simple-card-head">
-              <span class="pillar-icon-box ${escapeHtml(p.color)}" aria-hidden="true">${icon(p.icon, 23)}</span>
-              <div>
-                <h3>${escapeHtml(p.title)}</h3>
-                <div class="simple-card-sub">${escapeHtml(p.simpleName)}</div>
+    const deepLinkLabel = ep.deepLink?.label || "Explore deeper";
+    const stageHtml = `
+      <div class="sn-player">
+        <article class="sn-stage">
+          <div class="sn-stage-head">
+            <div class="sn-ep-meta">
+              <span class="pill ${escapeHtml(ep.accent === "coral" ? "rose" : ep.accent)}">EP ${String(ep.ep).padStart(2, "0")} / ${episodes.length}</span>
+              <span class="pill">${escapeHtml(ep.tag)}</span>
+              <span class="pill yellow">${escapeHtml(ep.time)}</span>
+            </div>
+            <button class="${isDone ? "btn-primary btn-sm" : "btn-ghost btn-sm"}" type="button" data-sn-toggle-done="${escapeHtml(ep.id)}">
+              ${isDone ? `${icon("check", 14)} Got it!` : "Mark Got It"}
+            </button>
+          </div>
+
+          <h2 class="sn-ep-title">${escapeHtml(ep.question)}</h2>
+
+          <div class="sn-canvas">${ep.svg}</div>
+
+          <div class="sn-notes-row">
+            <div class="sn-sticky yellow">
+              <span class="sn-sticky-label">In 1 sentence</span>
+              <strong>${escapeHtml(ep.oneLiner)}</strong>
+            </div>
+            <div class="sn-sticky blue">
+              <span class="sn-sticky-label">Think of it like...</span>
+              <span>${escapeHtml(ep.analogy)}</span>
+            </div>
+            <div class="sn-sticky green">
+              <span class="sn-sticky-label">When to use</span>
+              <div class="sn-use-pills">
+                ${(ep.useWhen || [])
+                  .map(
+                    (item) =>
+                      `<span class="sn-use-pill ${item.ok ? "" : "skip"}">${item.ok ? "✓" : "✗"} ${escapeHtml(item.text)}</span>`
+                  )
+                  .join("")}
               </div>
             </div>
-            <p class="simple-oneliner">${escapeHtml(p.oneLiner)}</p>
-            <div class="simple-analogy"><strong>${icon("lightbulb", 13)} Real-life picture:</strong> ${escapeHtml(p.analogy)}</div>
-            <ol class="simple-steps">
-              ${(p.steps || []).map((st) => `<li>${escapeHtml(st)}</li>`).join("")}
-            </ol>
-            <div class="simple-watchout"><strong>${icon("alert-triangle", 13)} Watch out:</strong> ${escapeHtml(p.watchOut)}</div>
-            <details class="simple-words">
-              <summary>Fancy words decoded (${(p.words || []).length})</summary>
-              <ul class="simple-word-list">
-                ${(p.words || []).map(([w, d]) => `<li><strong>${escapeHtml(w)}:</strong> ${escapeHtml(d)}</li>`).join("")}
-              </ul>
-            </details>
-            <div class="pillar-card-actions">
-              <button class="btn-primary btn-pillar-${escapeHtml(p.color)}" type="button" data-sg-play="${escapeHtml(p.id)}">Try It Live</button>
-              <button class="btn-ghost" type="button" data-sg-sk="${escapeHtml(p.sketchFilter)}">Sketches</button>
+          </div>
+
+          ${renderDecisionBox()}
+
+          <button class="sn-check" type="button" data-sn-check="1" aria-expanded="${state.snCheckOpen}">
+            <div class="sn-check-q">
+              <span>${icon("lightbulb", 14)} Quick 5-sec check: ${escapeHtml(ep.checkQ)}</span>
+              <span class="pill">${state.snCheckOpen ? "Hide answer" : "Tap for answer"}</span>
             </div>
-          </article>
-        `
-          )
-          .join("")}
-      </div>
+            ${state.snCheckOpen ? `<div class="sn-check-a">${escapeHtml(ep.checkA)}</div>` : ""}
+          </button>
 
-      <div class="section-head" style="margin-top:32px;">
-        <h2>Which One Should I Use?</h2>
-        <span>Click a goal below</span>
-      </div>
+          <div class="sn-controls">
+            <div class="sn-controls-left">
+              <button class="btn-ghost btn-sm" type="button" data-sn-prev="1" ${state.snIdx === 0 ? "disabled" : ""}>← Prev</button>
+              <button class="btn-primary btn-sm" type="button" data-sn-next="1" ${state.snIdx >= episodes.length - 1 ? "disabled" : ""}>Next Sketch →</button>
+            </div>
+            <div class="sn-controls-right">
+              <button class="btn-ghost btn-sm" type="button" data-sn-deep="1">${escapeHtml(deepLinkLabel)} ${icon("arrow-right", 13)}</button>
+            </div>
+          </div>
+        </article>
 
-      <div class="card">
-        <div class="picker-grid">
-          ${picker
-            .map(
-              (item, idx) =>
-                `<button class="picker-btn ${idx === 0 ? "active" : ""}" type="button" data-pick-idx="${idx}">${escapeHtml(item.q)}</button>`
-            )
+        <aside class="sn-rail" aria-label="Sketchnote playlist">
+          <div class="sn-rail-head">
+            <span>Up Next · ${episodes.length} Notes</span>
+            <span>${doneCount} done</span>
+          </div>
+          ${episodes
+            .map((item, idx) => {
+              const active = idx === state.snIdx;
+              const done = state.snDone.has(item.id);
+              return `
+                <button class="sn-rail-item ${active ? "active" : ""} ${done ? "done" : ""}" type="button" data-sn-idx="${idx}">
+                  <span class="sn-rail-num">${done ? "✓" : String(item.ep).padStart(2, "0")}</span>
+                  <span style="min-width:0;">
+                    <span class="sn-rail-title">${escapeHtml(item.shortTitle)}</span>
+                    <span class="sn-rail-tag">${escapeHtml(item.tag)}</span>
+                  </span>
+                  <span class="sn-rail-time">${escapeHtml(item.time.replace(" sec", "s").replace(" min", "m"))}</span>
+                </button>
+              `;
+            })
             .join("")}
-        </div>
-        <div id="simplePickerAnswer" class="picker-answer"></div>
+        </aside>
       </div>
+    `;
 
-      <div class="section-head" style="margin-top:32px;">
-        <h2>3 Extra Topics in Simple Words</h2>
-        <span>AI · Helpers · Costs</span>
-      </div>
-
-      <div class="grid-3">
-        ${extras
-          .map(
-            (ex) => `
-          <article class="card" style="display:flex;flex-direction:column;gap:10px;">
-            <span class="pill indigo" style="align-self:flex-start;">${escapeHtml(ex.badge)} · ${escapeHtml(ex.shortTag)}</span>
-            <h3 style="margin:0;">${escapeHtml(ex.title)}</h3>
-            <p style="margin:0;font-size:0.9rem;font-weight:600;color:var(--text);">${escapeHtml(ex.oneLiner)}</p>
-            <div class="simple-analogy" style="font-size:0.83rem;">${escapeHtml(ex.analogy)}</div>
-            <p style="margin:0;font-size:0.82rem;color:var(--muted);">${escapeHtml(ex.tip)}</p>
-            <button class="btn-ghost btn-sm" style="margin-top:auto;align-self:flex-start;" type="button" data-sg-mod="${escapeHtml(ex.moduleId)}">Read Guide ${icon("arrow-right", 13)}</button>
-          </article>
-        `
-          )
+    const gridHtml = `
+      <div class="sn-grid">
+        ${episodes
+          .map((item, idx) => {
+            const done = state.snDone.has(item.id);
+            return `
+              <button class="sn-thumb-card ${done ? "done" : ""}" type="button" data-sn-idx="${idx}">
+                <div class="sn-thumb-svg">${item.svg}</div>
+                <div class="sn-thumb-foot">
+                  <span class="sn-thumb-title">${String(item.ep).padStart(2, "0")} · ${escapeHtml(item.shortTitle)}</span>
+                  <span class="sn-thumb-sub">${done ? "✓ Got it" : escapeHtml(item.time)}</span>
+                </div>
+              </button>
+            `;
+          })
           .join("")}
       </div>
     `;
 
-    renderPickerAnswer();
+    el.main.innerHTML = `
+      <section class="home-hero-open" style="padding-bottom:14px;">
+        <span class="pill yellow">${icon("compass", 13)}<span>Sketchnote Playlist · ${episodes.length} One-Page Drawings</span></span>
+        <h1>Google Cloud, one picture at a time.</h1>
+        <p>Short visual notes you can grasp in 60 seconds — zero jargon walls. Use <strong>← / →</strong> keys to flip episodes.</p>
+      </section>
 
-    el.main.querySelectorAll("[data-pick-idx]").forEach((btn) => {
+      <div class="sn-topbar-row">
+        <div class="sn-view-toggle" role="tablist" aria-label="Sketchnote layout">
+          <button class="sn-toggle-btn ${state.snView === "player" ? "active" : ""}" type="button" data-sn-view="player">Playlist Player</button>
+          <button class="sn-toggle-btn ${state.snView === "grid" ? "active" : ""}" type="button" data-sn-view="grid">All ${episodes.length} Grid</button>
+        </div>
+        <div class="sn-progress-chip">
+          <span>${doneCount} / ${episodes.length} got it</span>
+          <div class="sn-progress-bar"><div class="sn-progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+
+      ${state.snView === "grid" ? gridHtml : stageHtml}
+
+      <details class="simple-words" style="margin-top:26px;">
+        <summary>Need fancy words translated into plain English? (Quick Glossary)</summary>
+        <div class="grid-3" style="margin-top:12px;">
+          ${pillars
+            .map(
+              (p) => `
+            <div class="card" style="padding:14px;">
+              <strong style="display:block;margin-bottom:6px;color:var(--text);">${escapeHtml(p.title)}</strong>
+              <ul class="simple-word-list" style="margin:0;">
+                ${(p.words || []).map(([w, d]) => `<li><strong>${escapeHtml(w)}:</strong> ${escapeHtml(d)}</li>`).join("")}
+              </ul>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </details>
+    `;
+
+    el.main.querySelectorAll("[data-sn-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        selectedPick = Number(btn.dataset.pickIdx);
-        el.main.querySelectorAll("[data-pick-idx]").forEach((b, i) => b.classList.toggle("active", i === selectedPick));
-        renderPickerAnswer();
+        state.snView = btn.dataset.snView === "grid" ? "grid" : "player";
+        renderSimpleGuide();
       });
     });
-    el.main.querySelectorAll("[data-sg-play]").forEach((btn) => {
-      btn.addEventListener("click", () => navigate("playground", { playPillar: btn.dataset.sgPlay }));
+
+    el.main.querySelectorAll("[data-sn-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => openEpisode(Number(btn.dataset.snIdx)));
     });
-    el.main.querySelectorAll("[data-sg-sk]").forEach((btn) => {
-      btn.addEventListener("click", () => navigate("sketchbook", { sketchFilter: btn.dataset.sgSk }));
+
+    el.main.querySelector("[data-sn-prev]")?.addEventListener("click", () => openEpisode(state.snIdx - 1));
+    el.main.querySelector("[data-sn-next]")?.addEventListener("click", () => openEpisode(state.snIdx + 1));
+
+    el.main.querySelector("[data-sn-toggle-done]")?.addEventListener("click", (e) => {
+      const id = e.currentTarget.dataset.snToggleDone;
+      if (state.snDone.has(id)) state.snDone.delete(id);
+      else state.snDone.add(id);
+      persistSnDone();
+      renderSimpleGuide();
     });
-    el.main.querySelectorAll("[data-sg-mod]").forEach((btn) => {
-      btn.addEventListener("click", () => navigate("module", { moduleId: btn.dataset.sgMod, levelFilter: "all" }));
+
+    el.main.querySelector("[data-sn-check]")?.addEventListener("click", () => {
+      state.snCheckOpen = !state.snCheckOpen;
+      renderSimpleGuide();
+    });
+
+    el.main.querySelector("[data-sn-dec-yes]")?.addEventListener("click", () => {
+      const step = ep.decision?.steps[state.snDecStep];
+      if (!step) return;
+      state.snDecResult = step.yes;
+      renderSimpleGuide();
+    });
+
+    el.main.querySelector("[data-sn-dec-no]")?.addEventListener("click", () => {
+      const step = ep.decision?.steps[state.snDecStep];
+      if (!step) return;
+      if (typeof step.next === "number") {
+        state.snDecStep = step.next;
+      } else {
+        state.snDecResult = { result: step.result, why: step.why };
+      }
+      renderSimpleGuide();
+    });
+
+    el.main.querySelector("[data-sn-dec-reset]")?.addEventListener("click", () => {
+      state.snDecStep = 0;
+      state.snDecResult = null;
+      renderSimpleGuide();
+    });
+
+    el.main.querySelector("[data-sn-deep]")?.addEventListener("click", () => {
+      const dl = ep.deepLink;
+      if (!dl) return;
+      if (dl.view === "playground") navigate("playground", { playPillar: dl.playPillar || "compute" });
+      else if (dl.view === "sketchbook") navigate("sketchbook", { sketchFilter: dl.sketchFilter || "All" });
+      else if (dl.view === "module") navigate("module", { moduleId: dl.moduleId || "00-roadmap", levelFilter: "all" });
+      else navigate(dl.view);
     });
   }
 
@@ -3656,12 +3842,29 @@
       }
     }
 
+    // 10. Visual Sketchnotes
+    let snCount = 0;
+    for (const ep of sketchnoteDeck.episodes || []) {
+      if (snCount >= 3) break;
+      if (`${ep.question} ${ep.shortTitle} ${ep.tag} ${ep.oneLiner} ${ep.analogy}`.toLowerCase().includes(q)) {
+        hits.push({
+          kind: "view",
+          iconName: "compass",
+          view: "simple",
+          title: `EP ${String(ep.ep).padStart(2, "0")} · ${ep.question}`,
+          tag: "Sketchnote",
+          snippet: ep.oneLiner
+        });
+        snCount++;
+      }
+    }
+
     return hits.slice(0, 16);
   }
 
   function getDefaultCmdHits() {
     return [
-      { kind: "view", iconName: "compass", view: "simple", title: "Start Simple Guide (Plain English)", tag: "Beginner", snippet: "No-jargon overview of all 5 pillars + interactive picker" },
+      { kind: "view", iconName: "compass", view: "simple", title: "Sketchnote Playlist (12 One-Page Notes)", tag: "Beginner", snippet: "Hand-drawn style visual notes, decision trees & 5-sec checks" },
       { kind: "view", iconName: "bar-chart", view: "compare", title: "GCP vs AWS vs Azure (30 Products)", tag: "Compare", snippet: "Apples-to-apples names & plain-English differences" },
       { kind: "view", iconName: "sparkles", view: "models", title: "AI Models & Pricing (48 Models)", tag: "Pricing", snippet: "Gemini 4, Helium, Claude, GPT-6, Veo, DeepSeek & estimator" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "compute" }, title: "Play & Learn Labs — Compute Engine", tag: "Simulator", snippet: "Test N4/C4/Hyperdisk traps & live migration" },
@@ -3862,6 +4065,25 @@
         openLightboxByIndex(state.lightboxIdx + 1);
       }
       return;
+    }
+    if (state.view === "simple" && state.snView === "player" && !isEditable) {
+      const eps = sketchnoteDeck.episodes || [];
+      if (e.key === "ArrowLeft" && state.snIdx > 0) {
+        state.snIdx--;
+        state.snCheckOpen = false;
+        state.snDecStep = 0;
+        state.snDecResult = null;
+        renderSimpleGuide();
+        return;
+      }
+      if (e.key === "ArrowRight" && state.snIdx < eps.length - 1) {
+        state.snIdx++;
+        state.snCheckOpen = false;
+        state.snDecStep = 0;
+        state.snDecResult = null;
+        renderSimpleGuide();
+        return;
+      }
     }
     if (e.key === "Escape") setMobileMenu(false);
   });

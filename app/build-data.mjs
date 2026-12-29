@@ -172,7 +172,8 @@ const publicAssets = [
   path.join("data", "product-encyclopedia.js"),
   path.join("data", "resources-data.js"),
   path.join("data", "simple-guide.js"),
-  path.join("data", "cloud-compare.js")
+  path.join("data", "cloud-compare.js"),
+  path.join("data", "models-data.js")
 ];
 
 const sketchMap = {};

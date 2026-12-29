@@ -267,3 +267,27 @@ test("dist/data/cloud-compare.js covers 6 categories and 30 apples-to-apples GCP
   }
   assert.equal(cmp.whenToPick.length, 3);
 });
+
+test("dist/data/models-data.js covers 4 categories and 48 Google Cloud models with valid pricing", () => {
+  assert.ok(fs.existsSync(path.join(rootDir, "dist/data/models-data.js")));
+  const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
+  assert.ok(indexHtml.includes("./data/models-data.js"), "dist/index.html missing ./data/models-data.js");
+
+  const { GCP_MODELS_DATA: md } = loadWindowScript("dist/data/models-data.js");
+  assert.ok(md && Array.isArray(md.categories) && Array.isArray(md.models) && Array.isArray(md.quickPicks));
+  assert.equal(md.categories.length, 4);
+  assert.equal(md.models.length, 48);
+  assert.equal(new URL(md.sourceUrl).hostname, "cloud.google.com");
+  assert.equal(new URL(md.partnerSourceUrl).hostname, "cloud.google.com");
+
+  const catIds = new Set(md.categories.map((c) => c.id));
+  const seen = new Set();
+  for (const m of md.models) {
+    assert.ok(m.id && !seen.has(m.id), `Duplicate or missing model id: ${m.id}`);
+    seen.add(m.id);
+    assert.ok(catIds.has(m.cat), `Unknown model category ${m.cat}`);
+    assert.ok(m.name && m.provider && m.bestFor, `Incomplete model ${m.id}`);
+    const hasTokenRates = typeof m.inputPerM === "number" && typeof m.outputPerM === "number";
+    assert.ok(hasTokenRates || Boolean(m.unitPrice), `Model ${m.id} missing pricing`);
+  }
+});

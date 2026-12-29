@@ -6,6 +6,7 @@
   const resourcesData = window.GCP_RESOURCES || { tracks: [], items: [] };
   const simpleGuide = window.GCP_SIMPLE_GUIDE || { pillars: [], extras: [], picker: [], labIntros: {} };
   const cloudCompare = window.GCP_CLOUD_COMPARE || { updatedLabel: "", categories: [], rows: [], whenToPick: [] };
+  const modelsData = window.GCP_MODELS_DATA || { updatedLabel: "", categories: [], quickPicks: [], addons: [], models: [] };
   const playgroundsApi = window.GCP_PLAYGROUNDS || null;
 
   const iconsApi = window.GCP_ICONS || null;
@@ -65,6 +66,15 @@
     simpleMode: savedMode,
     compareCat: "all",
     compareQuery: "",
+    modelsCat: "all",
+    modelsQuery: "",
+    modelEstId: "gemini-helium",
+    modelEstIn: 20,
+    modelEstOut: 5,
+    modelEstCache: false,
+    modelEstBatch: false,
+    modelEstRegional: false,
+    modelEstJan2027: false,
     moduleId: curriculum[0]?.id || "01-compute",
     levelFilter: "all",
     pendingAnchor: "",
@@ -245,6 +255,7 @@
     "dashboard",
     "simple",
     "compare",
+    "models",
     "playground",
     "explorer",
     "challenges",
@@ -1088,6 +1099,7 @@
       <div class="quick-tools-strip">
         <span class="quick-tools-label">Tools:</span>
         <button class="btn-ghost btn-sm" type="button" data-jump="compare">GCP vs AWS vs Azure (${(cloudCompare.rows || []).length})</button>
+        <button class="btn-ghost btn-sm" type="button" data-jump="models">AI Models (${(modelsData.models || []).length})</button>
         <button class="btn-ghost btn-sm" type="button" data-jump="explorer">Explorer (${totalCards})</button>
         <button class="btn-ghost btn-sm" type="button" data-jump="challenges">Break &amp; Fix (${totalChallenges})</button>
         <button class="btn-ghost btn-sm" type="button" data-jump="calculator">Cost Calculator</button>
@@ -1400,6 +1412,326 @@
         state.compareCat = btn.dataset.cmpCat;
         el.main.querySelectorAll("[data-cmp-cat]").forEach((b) => b.classList.toggle("active", b.dataset.cmpCat === state.compareCat));
         renderCompareRows();
+      });
+    });
+  }
+
+  function renderModels() {
+    const cats = modelsData.categories || [];
+    const models = modelsData.models || [];
+    const picks = modelsData.quickPicks || [];
+    const addons = modelsData.addons || [];
+    const catMap = new Map(cats.map((c) => [c.id, c.label]));
+    const calcModels = models.filter((m) => typeof m.inputPerM === "number" && typeof m.outputPerM === "number");
+
+    function computeCost(m) {
+      if (!m || typeof m.inputPerM !== "number" || typeof m.outputPerM !== "number") return 0;
+      const inRate = state.modelEstJan2027 && m.jan2027 ? m.jan2027.inputPerM : m.inputPerM;
+      const outRate = state.modelEstJan2027 && m.jan2027 ? m.jan2027.outputPerM : m.outputPerM;
+      const cacheRate =
+        state.modelEstJan2027 && m.jan2027?.cacheReadPerM != null
+          ? m.jan2027.cacheReadPerM
+          : m.cacheReadPerM != null
+          ? m.cacheReadPerM
+          : inRate;
+      const effIn = state.modelEstCache
+        ? state.modelEstIn * 0.5 * inRate + state.modelEstIn * 0.5 * cacheRate
+        : state.modelEstIn * inRate;
+      const effOut = state.modelEstOut * outRate;
+      let total = effIn + effOut;
+      if (state.modelEstBatch && m.batchSupported) total *= 0.5;
+      if (state.modelEstRegional && m.regionalPremium) total *= 1.1;
+      return total;
+    }
+
+    function fmtUsd(val) {
+      return val < 10 ? `$${val.toFixed(2)}` : `$${Math.round(val).toLocaleString()}`;
+    }
+
+    function fmtPriceCell(m) {
+      if (m.unitPrice) return escapeHtml(m.unitPrice);
+      const inR = m.inputPerM;
+      const outR = m.outputPerM;
+      return `$${inR.toFixed(inR < 0.1 ? 3 : 2)} / $${outR.toFixed(outR < 0.1 ? 3 : 2)}<div class="mdl-cache">per 1M in / out</div>`;
+    }
+
+    el.main.innerHTML = `
+      <section class="home-hero-open">
+        <span class="pill red">${icon("sparkles", 13)}<span>Model Garden · ${escapeHtml(modelsData.updatedLabel || "Updated 2026")}</span></span>
+        <h1>All Google Cloud AI models &amp; pricing.</h1>
+        <p>${state.simpleMode ? "Pick a model by what it is best at — and estimate your monthly bill in seconds." : "First-party Gemini, media, embeddings, partner APIs (Claude, GPT-6, Grok, Meta, Mistral), and open-weight MaaS rates (Global Standard USD)."}</p>
+      </section>
+
+      <div class="mdl-picks-grid">
+        ${picks
+          .map((pk) => {
+            const m = models.find((x) => x.id === pk.modelId);
+            return `
+              <button class="mdl-pick-card" type="button" data-pick-model="${escapeHtml(pk.modelId)}">
+                <span class="pill blue" style="align-self:flex-start;">${escapeHtml(pk.label)}</span>
+                <strong>${escapeHtml(m ? m.name : pk.modelId)}</strong>
+                <span class="sub">${escapeHtml(pk.why)}</span>
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+
+      <section class="mdl-est-card" aria-label="Monthly AI cost estimator">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:1.08rem;font-weight:800;">${icon("dollar", 16)} Simple Monthly Cost Estimator</h2>
+          <span class="pill tabular">Global Standard USD</span>
+        </div>
+        <div class="mdl-est-grid">
+          <div>
+            <div class="control-grid" style="margin-bottom:10px;">
+              <div class="field" style="grid-column:1 / -1;">
+                <label for="mdlEstSelect">Model</label>
+                <select id="mdlEstSelect">
+                  ${calcModels
+                    .map(
+                      (m) =>
+                        `<option value="${escapeHtml(m.id)}" ${state.modelEstId === m.id ? "selected" : ""}>${escapeHtml(m.name)} (${escapeHtml(m.provider)}) — $${m.inputPerM}/$${m.outputPerM} per 1M</option>`
+                    )
+                    .join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label for="mdlEstIn">Input tokens / month: <strong id="mdlEstInVal">${state.modelEstIn}M</strong></label>
+                <input id="mdlEstIn" type="range" min="1" max="500" step="1" value="${state.modelEstIn}" />
+              </div>
+              <div class="field">
+                <label for="mdlEstOut">Output tokens / month: <strong id="mdlEstOutVal">${state.modelEstOut}M</strong></label>
+                <input id="mdlEstOut" type="range" min="0.5" max="200" step="0.5" value="${state.modelEstOut}" />
+              </div>
+            </div>
+            <div class="pg-toggles" style="margin-bottom:0;">
+              <label><input type="checkbox" id="mdlEstCache" ${state.modelEstCache ? "checked" : ""} /> Cache 50% of input</label>
+              <label><input type="checkbox" id="mdlEstBatch" ${state.modelEstBatch ? "checked" : ""} /> Batch / Deferred (50% off)</label>
+              <label><input type="checkbox" id="mdlEstRegional" ${state.modelEstRegional ? "checked" : ""} /> Regional endpoint (+10%)</label>
+              <label><input type="checkbox" id="mdlEstJan27" ${state.modelEstJan2027 ? "checked" : ""} /> Preview Jan 1, 2027 rates</label>
+            </div>
+          </div>
+          <div class="mdl-est-total" id="mdlEstOutBox"></div>
+        </div>
+      </section>
+
+      <div class="cmp-toolbar">
+        <input id="mdlSearchInput" class="exp-search-input" type="search" placeholder="Search any model (e.g. Helium, Carbon, Claude, Veo, DeepSeek, Llama)..." value="${escapeHtml(state.modelsQuery)}" aria-label="Filter AI models" />
+        <div class="filter-pills" id="mdlCatPills">
+          <button class="filter-pill ${state.modelsCat === "all" ? "active" : ""}" type="button" data-mdl-cat="all">All (${models.length})</button>
+          ${cats
+            .map((c) => {
+              const cnt = models.filter((m) => m.cat === c.id).length;
+              return `<button class="filter-pill ${state.modelsCat === c.id ? "active" : ""}" type="button" data-mdl-cat="${escapeHtml(c.id)}">${escapeHtml(c.label)} (${cnt})</button>`;
+            })
+            .join("")}
+        </div>
+      </div>
+
+      <div id="mdlCountBar" style="margin-bottom:10px;font-size:0.84rem;color:var(--muted);font-weight:700;"></div>
+
+      <div class="cmp-table-wrap">
+        <div class="mdl-head" aria-hidden="true">
+          <span>Model &amp; Provider</span>
+          <span>What It Is Best At</span>
+          <span>Standard Price (USD)</span>
+          <span>Cache Read</span>
+        </div>
+        <div id="mdlRowsMount"></div>
+      </div>
+
+      <div class="section-head" style="margin-top:26px;">
+        <h2>Add-Ons &amp; Billing Rules</h2>
+        <span>Verify live rates before large launches</span>
+      </div>
+      <div class="mdl-addons-grid">
+        ${addons
+          .map(
+            (a) => `
+          <div class="card" style="padding:14px 16px;">
+            <div style="font-size:0.86rem;font-weight:800;color:var(--text);">${escapeHtml(a.name)}</div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">${escapeHtml(a.price)}</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
+        <a class="btn-ghost btn-sm" href="${escapeHtml(modelsData.sourceUrl)}" target="_blank" rel="noopener noreferrer">Official Google Model Pricing ${icon("external-link", 12)}</a>
+        <a class="btn-ghost btn-sm" href="${escapeHtml(modelsData.partnerSourceUrl)}" target="_blank" rel="noopener noreferrer">Official Partner Model Pricing ${icon("external-link", 12)}</a>
+      </div>
+    `;
+
+    function renderEstimator() {
+      const m = calcModels.find((x) => x.id === state.modelEstId) || calcModels[0];
+      const cheap = models.find((x) => x.id === "muse-ember-1-1") || m;
+      const flag = models.find((x) => x.id === "claude-fable-5-2") || m;
+      const curCost = computeCost(m);
+      const cheapCost = computeCost(cheap);
+      const flagCost = computeCost(flag);
+      const maxCost = Math.max(curCost, cheapCost, flagCost, 1);
+
+      const notes = [];
+      if (state.modelEstBatch && !m.batchSupported) notes.push("Batch 50% off is not listed for this model.");
+      if (state.modelEstRegional && !m.regionalPremium) notes.push("This model uses Global pricing (no +10% regional tier).");
+      if (m.jan2027) {
+        notes.push(
+          state.modelEstJan2027
+            ? "Showing Jan 1, 2027 standard rate ($1.50 / $7.50)."
+            : "Promo $0.75 / $3.75 ends Dec 31, 2026 — toggle Preview Jan 1, 2027 to plan ahead."
+        );
+      }
+
+      const box = document.getElementById("mdlEstOutBox");
+      if (!box) return;
+      box.innerHTML = `
+        <div class="mdl-est-price-row">
+          <span style="font-size:0.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Estimated / Month</span>
+          <span class="pill blue">${escapeHtml(m.provider)}</span>
+        </div>
+        <div class="mdl-est-big">${fmtUsd(curCost)}<span style="font-size:0.86rem;font-weight:700;color:var(--muted);"> /mo</span></div>
+        <div class="mdl-bar-pair">
+          <div class="mdl-bar-item">
+            <span>Selected</span>
+            <div class="mdl-bar-track"><div class="mdl-bar-fill" style="width:${Math.max(4, Math.round((curCost / maxCost) * 100))}%;"></div></div>
+            <span style="text-align:right;">${fmtUsd(curCost)}</span>
+          </div>
+          <div class="mdl-bar-item">
+            <span>Muse Ember 1.1</span>
+            <div class="mdl-bar-track"><div class="mdl-bar-fill cheap" style="width:${Math.max(4, Math.round((cheapCost / maxCost) * 100))}%;"></div></div>
+            <span style="text-align:right;">${fmtUsd(cheapCost)}</span>
+          </div>
+          <div class="mdl-bar-item">
+            <span>Claude Fable 5.2</span>
+            <div class="mdl-bar-track"><div class="mdl-bar-fill flag" style="width:${Math.max(4, Math.round((flagCost / maxCost) * 100))}%;"></div></div>
+            <span style="text-align:right;">${fmtUsd(flagCost)}</span>
+          </div>
+        </div>
+        ${notes.length ? `<div style="font-size:0.76rem;font-weight:700;color:var(--yellow);">${notes.map(escapeHtml).join(" · ")}</div>` : ""}
+      `;
+    }
+
+    function renderModelRows() {
+      const q = (state.modelsQuery || "").trim().toLowerCase();
+      const filtered = models.filter((m) => {
+        if (state.modelsCat !== "all" && m.cat !== state.modelsCat) return false;
+        if (!q) return true;
+        return `${m.name} ${m.provider} ${catMap.get(m.cat) || ""} ${m.bestFor} ${m.note || ""} ${m.unitPrice || ""}`.toLowerCase().includes(q);
+      });
+
+      const bar = document.getElementById("mdlCountBar");
+      if (bar) bar.textContent = `Showing ${filtered.length} of ${models.length} Google Cloud models`;
+
+      const mount = document.getElementById("mdlRowsMount");
+      if (!mount) return;
+      if (!filtered.length) {
+        mount.innerHTML = `<p class="empty-cell">No models match your search. Try "Helium", "Claude", "Veo", or "DeepSeek".</p>`;
+        return;
+      }
+
+      mount.innerHTML = filtered
+        .map(
+          (m) => `
+        <div class="mdl-row">
+          <div>
+            <div class="mdl-name">${escapeHtml(m.name)}</div>
+            <div class="mdl-meta">
+              <span class="pill">${escapeHtml(m.provider)}</span>
+              <span class="pill ${m.cat === "gemini" ? "blue" : m.cat === "media" ? "yellow" : m.cat === "partner" ? "indigo" : "green"}">${escapeHtml(catMap.get(m.cat) || m.cat)}</span>
+              ${m.jan2027 ? `<span class="pill red">Changes Jan 1</span>` : ""}
+            </div>
+          </div>
+          <div>
+            <div class="mdl-cell-label">Best For</div>
+            <div class="mdl-best">${escapeHtml(m.bestFor)}</div>
+            ${m.note ? `<div class="mdl-note">${escapeHtml(m.note)}</div>` : ""}
+          </div>
+          <div>
+            <div class="mdl-cell-label">Standard Price (USD)</div>
+            <div class="mdl-price">${fmtPriceCell(m)}</div>
+          </div>
+          <div>
+            <div class="mdl-cell-label">Cache Read</div>
+            <div class="mdl-cache">${m.cacheReadPerM != null ? `$${m.cacheReadPerM}/1M` : "—"}</div>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    renderEstimator();
+    renderModelRows();
+
+    const sel = document.getElementById("mdlEstSelect");
+    const inSlider = document.getElementById("mdlEstIn");
+    const outSlider = document.getElementById("mdlEstOut");
+    sel?.addEventListener("change", () => {
+      state.modelEstId = sel.value;
+      renderEstimator();
+    });
+    inSlider?.addEventListener("input", () => {
+      state.modelEstIn = Number(inSlider.value);
+      const lbl = document.getElementById("mdlEstInVal");
+      if (lbl) lbl.textContent = `${state.modelEstIn}M`;
+      renderEstimator();
+    });
+    outSlider?.addEventListener("input", () => {
+      state.modelEstOut = Number(outSlider.value);
+      const lbl = document.getElementById("mdlEstOutVal");
+      if (lbl) lbl.textContent = `${state.modelEstOut}M`;
+      renderEstimator();
+    });
+    document.getElementById("mdlEstCache")?.addEventListener("change", (e) => {
+      state.modelEstCache = e.target.checked;
+      renderEstimator();
+    });
+    document.getElementById("mdlEstBatch")?.addEventListener("change", (e) => {
+      state.modelEstBatch = e.target.checked;
+      renderEstimator();
+    });
+    document.getElementById("mdlEstRegional")?.addEventListener("change", (e) => {
+      state.modelEstRegional = e.target.checked;
+      renderEstimator();
+    });
+    document.getElementById("mdlEstJan27")?.addEventListener("change", (e) => {
+      state.modelEstJan2027 = e.target.checked;
+      renderEstimator();
+    });
+
+    el.main.querySelectorAll("[data-pick-model]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.pickModel;
+        const target = models.find((x) => x.id === id);
+        if (!target) return;
+        if (typeof target.inputPerM === "number" && typeof target.outputPerM === "number") {
+          state.modelEstId = id;
+          if (sel) sel.value = id;
+          renderEstimator();
+          document.querySelector(".mdl-est-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          state.modelsCat = target.cat;
+          state.modelsQuery = "";
+          const sIn = document.getElementById("mdlSearchInput");
+          if (sIn) sIn.value = "";
+          el.main.querySelectorAll("[data-mdl-cat]").forEach((b) => b.classList.toggle("active", b.dataset.mdlCat === state.modelsCat));
+          renderModelRows();
+          document.getElementById("mdlCountBar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    const mSearch = document.getElementById("mdlSearchInput");
+    mSearch?.addEventListener("input", () => {
+      state.modelsQuery = mSearch.value;
+      renderModelRows();
+    });
+    el.main.querySelectorAll("[data-mdl-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.modelsCat = btn.dataset.mdlCat;
+        el.main.querySelectorAll("[data-mdl-cat]").forEach((b) => b.classList.toggle("active", b.dataset.mdlCat === state.modelsCat));
+        renderModelRows();
       });
     });
   }
@@ -3292,7 +3624,24 @@
       }
     }
 
-    // 8. Quiz questions
+    // 8. AI Models & Pricing
+    let mdlCount = 0;
+    for (const m of modelsData.models || []) {
+      if (mdlCount >= 3) break;
+      if (`${m.name} ${m.provider} ${m.bestFor} ${m.note || ""}`.toLowerCase().includes(q)) {
+        hits.push({
+          kind: "view",
+          iconName: "sparkles",
+          view: "models",
+          title: `${m.name} (${m.provider})`,
+          tag: "AI Model",
+          snippet: m.unitPrice ? `${m.unitPrice} — ${m.bestFor}` : `$${m.inputPerM}/$${m.outputPerM} per 1M — ${m.bestFor}`
+        });
+        mdlCount++;
+      }
+    }
+
+    // 9. Quiz questions
     for (const qItem of data.quiz || []) {
       if (`${qItem.q} ${qItem.explain}`.toLowerCase().includes(q)) {
         hits.push({
@@ -3314,6 +3663,7 @@
     return [
       { kind: "view", iconName: "compass", view: "simple", title: "Start Simple Guide (Plain English)", tag: "Beginner", snippet: "No-jargon overview of all 5 pillars + interactive picker" },
       { kind: "view", iconName: "bar-chart", view: "compare", title: "GCP vs AWS vs Azure (30 Products)", tag: "Compare", snippet: "Apples-to-apples names & plain-English differences" },
+      { kind: "view", iconName: "sparkles", view: "models", title: "AI Models & Pricing (48 Models)", tag: "Pricing", snippet: "Gemini 4, Helium, Claude, GPT-6, Veo, DeepSeek & estimator" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "compute" }, title: "Play & Learn Labs — Compute Engine", tag: "Simulator", snippet: "Test N4/C4/Hyperdisk traps & live migration" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "kubernetes" }, title: "Play & Learn Labs — Kubernetes (GKE)", tag: "Simulator", snippet: "Spike HPA replicas, fail readiness & OOM pods" },
       { kind: "view", iconName: "layers", view: "explorer", opts: { explorerPillar: "all" }, title: "Every Detail Explorer (43 Cards)", tag: "Reference", snippet: "Zero-omission SKU, flag, pricing & trap library" },
@@ -3558,6 +3908,7 @@
     if (state.view === "dashboard") renderDashboard();
     else if (state.view === "simple") renderSimpleGuide();
     else if (state.view === "compare") renderCompare();
+    else if (state.view === "models") renderModels();
     else if (state.view === "playground") renderPlayground();
     else if (state.view === "explorer") renderExplorer();
     else if (state.view === "challenges") renderChallenges();

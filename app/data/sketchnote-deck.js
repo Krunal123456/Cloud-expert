@@ -144,6 +144,36 @@
     </g>`;
   }
 
+  function shield(cx, cy, color = "#e11d48", fill = "#ffe4e6", s = 1) {
+    return `<g transform="translate(${cx},${cy}) scale(${s})">
+      <path d="M0,-28 L24,-18 L20,6 C16,20 0,30 0,30 C0,30 -16,20 -20,6 L-24,-18 Z" fill="${fill}" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M-8,2 L-2,8 L10,-6" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>`;
+  }
+
+  function mail(cx, cy, color = "#4f46e5", fill = "#e0e7ff", s = 1) {
+    return `<g transform="translate(${cx},${cy}) scale(${s})">
+      <rect x="-26" y="-17" width="52" height="34" rx="5" fill="${fill}" stroke="${color}" stroke-width="2.5" />
+      <path d="M-24,-14 L0,4 L24,-14" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
+    </g>`;
+  }
+
+  function keyIcon(cx, cy, color = "#7c3aed", fill = "#ede9fe", s = 1) {
+    return `<g transform="translate(${cx},${cy}) scale(${s})">
+      <circle cx="-13" cy="0" r="12" fill="${fill}" stroke="${color}" stroke-width="2.6" />
+      <circle cx="-13" cy="0" r="4" fill="#fffdf7" stroke="${color}" stroke-width="2" />
+      <path d="M-1,0 L28,0 M18,0 L18,9 M25,0 L25,7" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" />
+    </g>`;
+  }
+
+  function gauge(cx, cy, color = "#16a34a", fill = "#dcfce7", s = 1) {
+    return `<g transform="translate(${cx},${cy}) scale(${s})">
+      <path d="M-28,16 A28,28 0 0 1 28,16" fill="${fill}" stroke="${color}" stroke-width="2.6" stroke-linecap="round" />
+      <line x1="0" y1="16" x2="14" y2="-4" stroke="${INK}" stroke-width="3" stroke-linecap="round" />
+      <circle cx="0" cy="16" r="4" fill="${color}" />
+    </g>`;
+  }
+
   const ARR_KEY = {
     [INK]: "ink",
     "#2563eb": "blue",
@@ -977,12 +1007,520 @@
         `,
         12
       )
+    },
+    {
+      ep: 13,
+      id: "cloud-pubsub",
+      shortTitle: "Cloud Pub/Sub",
+      question: "What is Cloud Pub/Sub?",
+      time: "45 sec",
+      tag: "Data",
+      accent: "indigo",
+      oneLiner: "A global post office that delivers app messages reliably to many listeners at once.",
+      analogy: "Like a newspaper route: one writer drops off copies and every subscriber reads at their own pace.",
+      useWhen: [
+        { ok: true, text: "Async app events" },
+        { ok: true, text: "Handle traffic bursts" },
+        { ok: false, text: "Instant yes/no replies" }
+      ],
+      checkQ: "If a worker service crashes while reading messages, are those messages lost?",
+      checkA: "No! Pub/Sub safely holds messages until the worker recovers and says 'got it!' (ack).",
+      deepLink: { view: "compare", label: "Compare vs SQS / Service Bus" },
+      svg: paper(
+        "indigo",
+        "What is Cloud Pub/Sub?",
+        "Connect apps loosely so one slow service never crashes the rest.",
+        `
+        ${card(42, 168, 184, 152, "blue", { fill: "#eff6ff" })}
+        ${badge(68, 182, "1", "blue")}
+        ${mail(134, 232, "#2563eb", "#dbeafe", 1.15)}
+        ${txt(134, 282, "Publisher", 16.5, 900, "#1e3a8a")}
+        ${txt(134, 304, "Orders, clicks, IoT", 12.5, 600, INK_SOFT)}
+
+        ${arrow(13, "M 232 244 L 296 244", "#4f46e5")}
+
+        ${card(304, 148, 224, 192, "indigo", { fill: "#eef2ff", sw: 2.8 })}
+        ${tape(374, 140, 84, "indigo", -2)}
+        ${badge(332, 162, "2", "indigo")}
+        ${box(416, 226, "#4f46e5", "#c7d2fe", 1.15)}
+        ${txt(416, 282, "Pub/Sub Topic", 17.5, 900, "#312e81")}
+        ${txt(416, 304, "Global mailbox queue", 12.5, 600, "#4338ca")}
+        ${txt(416, 324, "(buffers traffic spikes!)", 12, 700, INK_SOFT)}
+
+        ${arrow(13, "M 534 196 L 614 156", "#16a34a")}
+        ${arrow(13, "M 534 244 L 614 244", "#d97706")}
+        ${arrow(13, "M 534 292 L 614 332", "#7c3aed")}
+
+        ${card(622, 118, 254, 72, "green", { fill: "#f0fdf4" })}
+        ${badge(646, 130, "3", "green")}
+        ${txt(754, 152, "Email Service", 15.5, 900, "#14532d")}
+        ${txt(754, 174, "Sends receipt copy", 12.5, 600, INK_SOFT)}
+
+        ${card(622, 208, 254, 72, "amber", { fill: "#fffbeb" })}
+        ${txt(749, 242, "BigQuery Analytics", 15.5, 900, "#78350f")}
+        ${txt(749, 264, "Logs every sale", 12.5, 600, INK_SOFT)}
+
+        ${card(622, 298, 254, 72, "purple", { fill: "#f5f3ff" })}
+        ${txt(749, 332, "Inventory Updater", 15.5, 900, "#4c1d95")}
+        ${txt(749, 354, "Reads at its own pace", 12.5, 600, INK_SOFT)}
+
+        ${card(110, 392, 700, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Superpower:  Each subscriber gets its own copy — slow apps never block fast ones!", 14, 800, "#713f12")}
+        `,
+        13
+      )
+    },
+    {
+      ep: 14,
+      id: "load-balancing",
+      shortTitle: "Load Balancing",
+      question: "What is Cloud Load Balancing?",
+      time: "45 sec",
+      tag: "Network",
+      accent: "blue",
+      oneLiner: "One global front door that spreads visitors evenly across healthy servers worldwide.",
+      analogy: "Like a friendly restaurant host seating guests at open tables — and skipping the broken chair!",
+      useWhen: [
+        { ok: true, text: "High-traffic apps" },
+        { ok: true, text: "Multi-region speed" },
+        { ok: true, text: "Hide backend IPs" }
+      ],
+      checkQ: "How many IP addresses do you need to serve users in both India and the US?",
+      checkA: "Just ONE global Anycast IP! Google routes every visitor to the nearest healthy region automatically.",
+      deepLink: { view: "compare", label: "Compare vs ALB / Front Door" },
+      svg: paper(
+        "blue",
+        "What is Cloud Load Balancing?",
+        "One front door routes users to the fastest, healthiest server nearby.",
+        `
+        ${card(42, 162, 168, 164, "slate", { fill: "#ffffff", stroke: INK })}
+        ${txt(126, 200, "Users Everywhere", 15.5, 900, INK)}
+        ${txt(126, 232, "India  ·  EU  ·  US", 13.5, 700, "#2563eb")}
+        ${txt(126, 268, "All visit 1 URL:", 12.5, 600, INK_SOFT)}
+        ${txt(126, 290, "myapp.com", 14.5, 900, INK)}
+
+        ${arrow(14, "M 216 244 L 280 244", "#2563eb")}
+
+        ${card(288, 146, 240, 196, "blue", { fill: "#eff6ff", sw: 2.8 })}
+        ${tape(360, 138, 96, "blue", -1.5)}
+        ${badge(316, 160, "★", "blue")}
+        ${cloud(408, 224, 0.85, "#ffffff", "#2563eb")}
+        ${txt(408, 228, "1 Global IP", 14.5, 900, "#1e3a8a")}
+        ${txt(408, 286, "Load Balancer", 17.5, 900, "#1e3a8a")}
+        ${txt(408, 308, "Health checks + HTTPS", 12.5, 600, INK_SOFT)}
+        ${txt(408, 326, "(zero warm-up needed!)", 12, 700, "#1d4ed8")}
+
+        ${arrow(14, "M 534 196 L 616 154", "#16a34a")}
+        ${arrow(14, "M 534 244 L 616 244", "#16a34a")}
+        ${arrow(14, "M 534 292 L 616 334", "#e11d48", "6 5")}
+
+        ${card(624, 118, 252, 72, "green", { fill: "#f0fdf4" })}
+        ${txt(750, 152, "✓  Server A (Mumbai)", 15, 900, "#14532d")}
+        ${txt(750, 174, "Healthy · Gets traffic", 12.5, 600, "#166534")}
+
+        ${card(624, 208, 252, 72, "green", { fill: "#f0fdf4" })}
+        ${txt(750, 242, "✓  Server B (Frankfurt)", 15, 900, "#14532d")}
+        ${txt(750, 264, "Healthy · Gets traffic", 12.5, 600, "#166534")}
+
+        ${card(624, 298, 252, 72, "coral", { fill: "#fff1f2", dash: "7 5" })}
+        ${txt(750, 332, "✗  Server C (Down!)", 15, 900, "#881337")}
+        ${txt(750, 354, "Skipped automatically", 12.5, 700, "#be123c")}
+
+        ${card(126, 392, 668, 42, "yellow", { rot: 0.3 })}
+        ${txt(460, 418, "Pair It:  Add Cloud Armor (shield) + Cloud CDN (cache) right on the front door!", 14, 800, "#713f12")}
+        `,
+        14
+      )
+    },
+    {
+      ep: 15,
+      id: "cloud-armor",
+      shortTitle: "Cloud Armor",
+      question: "What is Cloud Armor?",
+      time: "45 sec",
+      tag: "Security",
+      accent: "coral",
+      oneLiner: "A smart security bouncer at Google's edge that blocks bots, attacks, and DDoS floods.",
+      analogy: "Like a nightclub bouncer checking IDs outside so troublemakers never even reach the door.",
+      useWhen: [
+        { ok: true, text: "Public web apps" },
+        { ok: true, text: "Block DDoS & bots" },
+        { ok: true, text: "Rate-limit abusive IPs" }
+      ],
+      checkQ: "Where does Cloud Armor stop bad traffic — inside your app or before it arrives?",
+      checkA: "Way BEFORE it arrives, right at Google's global network edge so your servers stay calm and cheap.",
+      deepLink: { view: "compare", label: "Compare vs AWS WAF" },
+      svg: paper(
+        "coral",
+        "What is Cloud Armor?",
+        "Stop DDoS floods & hackers at the edge — before they ever touch your app.",
+        `
+        ${card(42, 126, 224, 102, "green", { fill: "#f0fdf4" })}
+        ${txt(154, 164, "✓  Real Customers", 16, 900, "#14532d")}
+        ${txt(154, 188, "Normal browsers & apps", 12.5, 600, INK_SOFT)}
+        ${txt(154, 210, "Allowed right through!", 12.5, 700, "#15803d")}
+
+        ${card(42, 256, 224, 102, "coral", { fill: "#fff1f2" })}
+        ${txt(154, 294, "✗  Bad Traffic", 16, 900, "#881337")}
+        ${txt(154, 318, "DDoS floods, bots,", 12.5, 600, INK_SOFT)}
+        ${txt(154, 340, "SQL / XSS attacks", 12.5, 700, "#be123c")}
+
+        ${arrow(15, "M 272 178 L 352 214", "#16a34a")}
+        ${arrow(15, "M 272 308 L 352 272", "#e11d48")}
+
+        ${card(360, 128, 220, 234, "coral", { fill: "#ffe4e6", sw: 2.8 })}
+        ${tape(424, 120, 92, "coral", -2)}
+        ${shield(470, 208, "#e11d48", "#ffffff", 1.35)}
+        ${txt(470, 272, "Cloud Armor", 19, 900, "#881337")}
+        ${txt(470, 296, "WAF + DDoS Shield", 13.5, 800, "#be123c")}
+        ${txt(470, 322, "Rate limits · Geo rules", 12, 600, INK_SOFT)}
+        ${txt(470, 340, "Blocks bad IPs at edge", 12, 700, "#881337")}
+
+        ${arrow(15, "M 588 210 L 656 210", "#16a34a")}
+        ${txt(622, 198, "clean", 12.5, 800, "#15803d")}
+
+        ${card(662, 150, 214, 124, "blue", { fill: "#eff6ff" })}
+        ${laptop(769, 202, 0.85)}
+        ${txt(769, 250, "Your App (Safe!)", 15.5, 900, "#1e3a8a")}
+
+        ${card(662, 296, 214, 62, "slate", { fill: "#f1f5f9", dash: "6 5" })}
+        ${txt(769, 324, "Attacks Dropped", 14.5, 900, "#be123c")}
+        ${txt(769, 344, "Never hit your bill!", 12, 700, INK_SOFT)}
+
+        ${card(126, 392, 668, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Bonus:  Basic DDoS protection is ON by default behind External Load Balancers!", 14, 800, "#713f12")}
+        `,
+        15
+      )
+    },
+    {
+      ep: 16,
+      id: "cloud-build",
+      shortTitle: "Cloud Build",
+      question: "What is Cloud Build?",
+      time: "45 sec",
+      tag: "DevOps",
+      accent: "green",
+      oneLiner: "An automated assembly line that tests, packs, and ships your code whenever you push.",
+      analogy: "Like a car factory belt: raw parts go in, safety checks run, and a finished car rolls out.",
+      useWhen: [
+        { ok: true, text: "Auto-deploy on git push" },
+        { ok: true, text: "Build Docker images" },
+        { ok: false, text: "Running 24/7 web apps" }
+      ],
+      checkQ: "Where does Cloud Build store your finished container images safely?",
+      checkA: "Artifact Registry! It acts like a private warehouse for Docker images and code packages.",
+      deepLink: { view: "compare", label: "Compare vs CodeBuild / Actions" },
+      svg: paper(
+        "green",
+        "What is Cloud Build?",
+        "Turn every git push into a tested, live app — automatically (CI/CD).",
+        `
+        ${card(38, 152, 184, 178, "slate", { fill: "#ffffff", stroke: INK })}
+        ${badge(64, 166, "1", "slate")}
+        ${txt(130, 222, "Push Code", 17, 900, INK)}
+        ${txt(130, 248, "GitHub / GitLab", 13, 700, INK_SOFT)}
+        ${txt(130, 278, "Developer saves", 12, 600, INK_SOFT)}
+        ${txt(130, 296, "new feature", 12, 600, INK_SOFT)}
+
+        ${arrow(16, "M 228 240 L 256 240", "#16a34a")}
+
+        ${card(262, 138, 198, 206, "green", { fill: "#f0fdf4", sw: 2.8 })}
+        ${tape(318, 130, 86, "green", -1.5)}
+        ${badge(288, 152, "2", "green")}
+        ${txt(361, 204, "Cloud Build", 18, 900, "#14532d")}
+        ${txt(361, 232, "✓ Run unit tests", 13, 700, "#15803d")}
+        ${txt(361, 256, "✓ Build container", 13, 700, "#15803d")}
+        ${txt(361, 280, "✓ Security scan", 13, 700, "#15803d")}
+        ${txt(361, 316, "Serverless (pay/min)", 11.5, 700, INK_SOFT)}
+
+        ${arrow(16, "M 466 240 L 494 240", "#4f46e5")}
+
+        ${card(500, 152, 184, 178, "indigo", { fill: "#eef2ff" })}
+        ${badge(526, 166, "3", "indigo")}
+        ${box(592, 214, "#4f46e5", "#c7d2fe", 0.95)}
+        ${txt(592, 266, "Artifact Registry", 15, 900, "#312e81")}
+        ${txt(592, 288, "Private shelf for", 12, 600, INK_SOFT)}
+        ${txt(592, 306, "ready app boxes", 12, 600, INK_SOFT)}
+
+        ${arrow(16, "M 690 240 L 718 240", "#2563eb")}
+
+        ${card(724, 152, 158, 178, "blue", { fill: "#eff6ff" })}
+        ${badge(750, 166, "4", "blue")}
+        ${cloud(803, 212, 0.58, "#ffffff", "#2563eb")}
+        ${txt(803, 258, "Go Live!", 17, 900, "#1e3a8a")}
+        ${txt(803, 284, "Cloud Run / GKE", 12.5, 700, "#1d4ed8")}
+        ${txt(803, 304, "Users see update", 12, 600, INK_SOFT)}
+
+        ${card(126, 384, 668, 44, "yellow", { rot: -0.3 })}
+        ${txt(460, 411, "Habit:  Never deploy from your laptop — let Cloud Build test & ship every time!", 14, 800, "#713f12")}
+        `,
+        16
+      )
+    },
+    {
+      ep: 17,
+      id: "cloud-iam",
+      shortTitle: "Cloud IAM",
+      question: "What is Cloud IAM?",
+      time: "1 min",
+      tag: "Security",
+      accent: "purple",
+      oneLiner: "The ID card system that decides WHO can do WHAT on WHICH Google Cloud resource.",
+      analogy: "Like hotel keycards: guests unlock only their room, while cleaners open floors — never the vault.",
+      useWhen: [
+        { ok: true, text: "Team permissions" },
+        { ok: true, text: "App service accounts" },
+        { ok: false, text: "Sharing 1 Owner key" }
+      ],
+      checkQ: "Should you give a new intern the 'Owner' role just to view BigQuery charts?",
+      checkA: "Never! Follow Least Privilege — give them only 'BigQuery Data Viewer' + 'Job User'.",
+      deepLink: { view: "compare", label: "Compare vs AWS IAM / Entra ID" },
+      svg: paper(
+        "purple",
+        "What is Cloud IAM?",
+        "Every permission rule on Google Cloud is just 3 simple puzzle pieces.",
+        `
+        ${card(42, 134, 246, 200, "blue", { fill: "#eff6ff" })}
+        ${tape(118, 126, 94, "blue", -2)}
+        ${txt(165, 174, "WHO?", 21, 900, "#1e3a8a")}
+        ${txt(165, 202, "Principal (Identity)", 13.5, 800, "#2563eb")}
+        ${card(64, 222, 202, 88, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(165, 250, "• A person (email)", 13, 700, INK)}
+        ${txt(165, 272, "• A team group", 13, 700, INK)}
+        ${txt(165, 294, "• An app (Service Acct)", 13, 700, INK)}
+
+        ${txt(312, 244, "+", 32, 900, INK)}
+
+        ${card(337, 134, 246, 200, "purple", { fill: "#f5f3ff", sw: 2.8 })}
+        ${tape(413, 126, 94, "purple", 1.5)}
+        ${keyIcon(460, 176, "#7c3aed", "#ddd6fe", 0.72)}
+        ${txt(460, 212, "CAN DO WHAT?", 18, 900, "#4c1d95")}
+        ${card(359, 228, 202, 82, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(460, 255, "Viewer  (read only)", 13, 700, "#15803d")}
+        ${txt(460, 276, "Editor  (change)", 13, 700, "#b45309")}
+        ${txt(460, 297, "Admin  (full control)", 13, 700, "#be123c")}
+
+        ${txt(607, 244, "+", 32, 900, INK)}
+
+        ${card(632, 134, 246, 200, "green", { fill: "#f0fdf4" })}
+        ${tape(708, 126, 94, "green", -1.5)}
+        ${txt(755, 174, "ON WHICH?", 20, 900, "#14532d")}
+        ${txt(755, 202, "Resource Scope", 13.5, 800, "#16a34a")}
+        ${card(654, 222, 202, 88, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(755, 250, "• Entire Folder / Project", 13, 700, INK)}
+        ${txt(755, 272, "• 1 Storage Bucket", 13, 700, INK)}
+        ${txt(755, 294, "• 1 BigQuery Table", 13, 700, INK)}
+
+        ${card(84, 368, 752, 60, "yellow", { rot: -0.4 })}
+        ${txt(460, 394, "Golden Rule:  Least Privilege!", 15.5, 900, "#713f12")}
+        ${txt(460, 415, "Give the smallest keycard needed — never share permanent Owner keys or JSON files.", 13, 600, "#713f12")}
+        `,
+        17
+      )
+    },
+    {
+      ep: 18,
+      id: "vpc-networking",
+      shortTitle: "VPC Networking",
+      question: "How Does a VPC Network Work?",
+      time: "1 min",
+      tag: "Network",
+      accent: "indigo",
+      oneLiner: "Your own private gated neighborhood inside Google Cloud connecting all your servers.",
+      analogy: "A gated community: roads connect your houses privately, a guard gate checks visitors, and NAT is a one-way exit.",
+      useWhen: [
+        { ok: true, text: "Private server talk" },
+        { ok: true, text: "Strict firewall rules" },
+        { ok: true, text: "Connect to office VPN" }
+      ],
+      checkQ: "How can a private VM with NO public IP still download security updates?",
+      checkA: "Cloud NAT! It opens a one-way outbound door so VMs can grab updates while staying hidden from outsiders.",
+      deepLink: { view: "compare", label: "Compare vs AWS VPC / Azure VNet" },
+      svg: paper(
+        "indigo",
+        "How Does a VPC Network Work?",
+        "Google Cloud VPCs are GLOBAL — one private fence across all regions!",
+        `
+        ${card(44, 114, 626, 256, "indigo", { fill: "#eef2ff", sw: 2.8, dash: "9 5" })}
+        ${tape(296, 106, 120, "indigo", -1)}
+        ${txt(357, 146, "YOUR PRIVATE GLOBAL VPC  (invisible to public internet)", 15, 900, "#312e81")}
+
+        ${card(72, 168, 256, 144, "blue", { fill: "#ffffff" })}
+        ${txt(200, 198, "Subnet A  (us-central1)", 14.5, 900, "#1e3a8a")}
+        ${laptop(148, 250, 0.72)}
+        ${laptop(252, 250, 0.72)}
+        ${txt(200, 294, "Private IPs only", 12, 700, INK_SOFT)}
+
+        ${arrow(18, "M 332 240 L 380 240", "#4f46e5")}
+        ${txt(356, 226, "fiber", 11.5, 800, "#4338ca")}
+
+        ${card(386, 168, 256, 144, "purple", { fill: "#ffffff" })}
+        ${txt(514, 198, "Subnet B  (asia-south1)", 14.5, 900, "#4c1d95")}
+        ${box(462, 248, "#7c3aed", "#ede9fe", 0.78)}
+        ${disk(566, 248, "#2563eb", "#bfdbfe", 0.78)}
+        ${txt(514, 294, "Private GKE & DBs", 12, 700, INK_SOFT)}
+
+        ${card(72, 326, 570, 32, "green", { fill: "#dcfce7", rx: 8 })}
+        ${txt(357, 347, "Firewall Rules  =  Exact list of allowed ports & neighbors (default: DENY incoming)", 12.5, 800, "#14532d")}
+
+        ${arrow(18, "M 672 200 L 716 200", "#16a34a")}
+        ${arrow(18, "M 672 296 L 716 296", "#d97706")}
+
+        ${card(722, 134, 154, 108, "green", { fill: "#f0fdf4" })}
+        ${txt(799, 174, "Cloud NAT", 16, 900, "#14532d")}
+        ${txt(799, 198, "One-way exit for", 12, 600, INK_SOFT)}
+        ${txt(799, 216, "updates & APIs", 12, 700, "#15803d")}
+
+        ${card(722, 260, 154, 108, "amber", { fill: "#fffbeb" })}
+        ${txt(799, 300, "Cloud CDN", 16, 900, "#78350f")}
+        ${txt(799, 324, "Caches images", 12, 600, INK_SOFT)}
+        ${txt(799, 342, "close to users", 12, 700, "#b45309")}
+
+        ${card(130, 392, 660, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Tip:  Keep VMs off the public internet — connect via Cloud VPN or IAP tunnel!", 14, 800, "#713f12")}
+        `,
+        18
+      )
+    },
+    {
+      ep: 19,
+      id: "dataflow-vs-dataproc",
+      shortTitle: "Dataflow vs Dataproc",
+      question: "Dataflow vs Dataproc vs Composer?",
+      time: "1 min",
+      tag: "Decision Tree",
+      accent: "amber",
+      oneLiner: "3 data pipeline tools made easy: move fresh data, lift Spark jobs, or schedule the whole show.",
+      analogy: "Factory conveyor (Dataflow) vs rented Spark kitchen (Dataproc) vs orchestra conductor (Composer).",
+      useWhen: [
+        { ok: true, text: "New streaming → Dataflow" },
+        { ok: true, text: "Old Spark → Dataproc" },
+        { ok: true, text: "Schedule jobs → Composer" }
+      ],
+      checkQ: "Which tool schedules step 1 → step 2 → step 3 pipelines on a daily timer?",
+      checkA: "Cloud Composer (managed Apache Airflow)! It conducts the workflow — it doesn't crunch data itself.",
+      deepLink: { view: "compare", label: "Compare Data Tools Across Clouds" },
+      decision: {
+        title: "Interactive Picker: What's your data pipeline job?",
+        steps: [
+          {
+            q: "Just scheduling & coordinating when other jobs run (workflows)?",
+            yes: { result: "Cloud Composer", why: "Managed Apache Airflow — acts like the conductor running each step in order." },
+            noLabel: "No — I need to transform / crunch the actual data",
+            next: 1
+          },
+          {
+            q: "Moving existing Apache Spark or Hadoop scripts to Google Cloud?",
+            yes: { result: "Dataproc", why: "Runs your existing Spark/Hadoop jobs fast — spin clusters up, finish, shut down!" },
+            noLabel: "No — building a brand-new streaming or batch pipeline",
+            result: "Dataflow",
+            why: "Serverless Apache Beam conveyor belt that auto-scales for both live streams and big batches."
+          }
+        ]
+      },
+      svg: paper(
+        "amber",
+        "Dataflow vs Dataproc vs Composer?",
+        "Stop mixing up Google Cloud's 3 'data moving' services — 1 glance tells all!",
+        `
+        ${card(42, 120, 260, 252, "blue", { fill: "#eff6ff", sw: 2.8 })}
+        ${tape(126, 112, 92, "blue", -2)}
+        ${txt(172, 162, "DATAFLOW", 20, 900, "#1e3a8a")}
+        ${txt(172, 188, "Serverless Processing", 13, 800, "#2563eb")}
+        ${card(68, 212, 208, 102, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(172, 244, "Like: Conveyor Belt", 13.5, 800, INK)}
+        ${txt(172, 268, "Live streaming & batch", 12.5, 600, INK_SOFT)}
+        ${txt(172, 290, "No servers to tune", 12.5, 700, "#1d4ed8")}
+        ${txt(172, 346, "★ Best for NEW pipelines", 12.5, 800, "#1d4ed8")}
+
+        ${card(330, 120, 260, 252, "amber", { fill: "#fffbeb" })}
+        ${tape(414, 112, 92, "amber", 1.5)}
+        ${txt(460, 162, "DATAPROC", 20, 900, "#78350f")}
+        ${txt(460, 188, "Managed Spark / Hadoop", 13, 800, "#b45309")}
+        ${card(356, 212, 208, 102, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(460, 244, "Like: Rented Kitchen", 13.5, 800, INK)}
+        ${txt(460, 268, "Run existing Spark code", 12.5, 600, INK_SOFT)}
+        ${txt(460, 290, "Turn off when job ends", 12.5, 700, "#b45309")}
+        ${txt(460, 346, "Best for lift-and-shift", 12.5, 800, "#b45309")}
+
+        ${card(618, 120, 260, 252, "purple", { fill: "#f5f3ff" })}
+        ${tape(702, 112, 92, "purple", -1.5)}
+        ${txt(748, 162, "COMPOSER", 20, 900, "#4c1d95")}
+        ${txt(748, 188, "Managed Airflow", 13, 800, "#6d28d9")}
+        ${card(644, 212, 208, 102, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(748, 244, "Like: Conductor", 13.5, 800, INK)}
+        ${txt(748, 268, "Runs Step 1 → 2 → 3", 12.5, 600, INK_SOFT)}
+        ${txt(748, 290, "On a daily / hourly timer", 12.5, 700, "#6d28d9")}
+        ${txt(748, 346, "Schedules the others!", 12.5, 800, "#6d28d9")}
+
+        ${card(116, 392, 688, 42, "yellow", { rot: 0.3 })}
+        ${txt(460, 418, "Combo:  Composer kicks off Dataflow every night → loads clean rows into BigQuery!", 13.5, 800, "#713f12")}
+        `,
+        19
+      )
+    },
+    {
+      ep: 20,
+      id: "monitoring-security",
+      shortTitle: "Monitoring & Security",
+      question: "Monitoring & Security Basics",
+      time: "45 sec",
+      tag: "Security",
+      accent: "green",
+      oneLiner: "3 tools keep watch 24/7: app health dials, misconfig smoke alarms, and secret-data redactors.",
+      analogy: "Just like a smart house: dashboard thermometer (Monitoring), smoke alarm (SCC), and shredder (DLP).",
+      useWhen: [
+        { ok: true, text: "Catch crashes early" },
+        { ok: true, text: "Spot public buckets" },
+        { ok: true, text: "Hide card numbers" }
+      ],
+      checkQ: "Which tool automatically scans for credit card numbers or emails inside text and hides them?",
+      checkA: "Sensitive Data Protection (Cloud DLP)! It masks private fields before analytics or AI ever sees them.",
+      deepLink: { view: "challenges", label: "Try Break & Fix Lab" },
+      svg: paper(
+        "green",
+        "Monitoring & Security Basics",
+        "Sleep peacefully — let these 3 built-in watchdogs guard your cloud 24/7.",
+        `
+        ${card(42, 128, 260, 240, "green", { fill: "#f0fdf4" })}
+        ${tape(126, 120, 92, "green", -2)}
+        ${gauge(172, 198, "#16a34a", "#bbf7d0", 1.15)}
+        ${txt(172, 248, "Logging & Monitoring", 16.5, 900, "#14532d")}
+        ${txt(172, 274, "Car Dashboard", 13.5, 800, "#15803d")}
+        ${txt(172, 304, "CPU, errors, latency", 12.5, 600, INK_SOFT)}
+        ${txt(172, 324, "Sends Slack / email alerts", 12.5, 600, INK_SOFT)}
+        ${txt(172, 348, "Keeps apps healthy", 12, 700, "#15803d")}
+
+        ${card(330, 128, 260, 240, "coral", { fill: "#fff1f2", sw: 2.8 })}
+        ${tape(414, 120, 92, "coral", 1.5)}
+        ${shield(460, 192, "#e11d48", "#fecdd3", 1.1)}
+        ${txt(460, 248, "Security Command Ctr", 16, 900, "#881337")}
+        ${txt(460, 274, "Home Smoke Alarm", 13.5, 800, "#be123c")}
+        ${txt(460, 304, "Finds public buckets,", 12.5, 600, INK_SOFT)}
+        ${txt(460, 324, "open ports & leaked keys", 12.5, 600, INK_SOFT)}
+        ${txt(460, 348, "Fix risks before hackers", 12, 700, "#be123c")}
+
+        ${card(618, 128, 260, 240, "purple", { fill: "#f5f3ff" })}
+        ${tape(702, 120, 92, "purple", -1.5)}
+        ${keyIcon(748, 194, "#7c3aed", "#ddd6fe", 1.15)}
+        ${txt(748, 248, "Cloud DLP (SDP)", 16.5, 900, "#4c1d95")}
+        ${txt(748, 274, "Black Marker Redactor", 13.5, 800, "#6d28d9")}
+        ${txt(748, 304, "Masks SSNs, emails,", 12.5, 600, INK_SOFT)}
+        ${txt(748, 324, "credit cards automatically", 12.5, 600, INK_SOFT)}
+        ${txt(748, 348, "Safe data for AI & BI", 12, 700, "#6d28d9")}
+
+        ${card(126, 392, 668, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Next Step:  You know all 20 core sketches! Test yourself in Play Labs or Quiz.", 14, 800, "#713f12")}
+        `,
+        20
+      )
     }
   ];
 
   window.GCP_SKETCHNOTE_DECK = {
     title: "GCP Sketchnote Playlist",
-    subtitle: "12 visual one-page notes — flip through in 60 seconds each.",
+    subtitle: "20 visual one-page notes — flip through in 60 seconds each.",
     episodes: EPISODES
   };
 })();

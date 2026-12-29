@@ -292,14 +292,14 @@ test("dist/data/models-data.js covers 4 categories and 48 Google Cloud models wi
   }
 });
 
-test("dist/data/sketchnote-deck.js covers 12 unique visual SVG sketchnotes with decision trees", () => {
+test("dist/data/sketchnote-deck.js covers 20 unique visual SVG sketchnotes with decision trees", () => {
   assert.ok(fs.existsSync(path.join(rootDir, "dist/data/sketchnote-deck.js")));
   const indexHtml = fs.readFileSync(path.join(rootDir, "dist/index.html"), "utf8");
   assert.ok(indexHtml.includes("./data/sketchnote-deck.js"), "dist/index.html missing ./data/sketchnote-deck.js");
 
   const { GCP_SKETCHNOTE_DECK: deck } = loadWindowScript("dist/data/sketchnote-deck.js");
   assert.ok(deck && Array.isArray(deck.episodes));
-  assert.equal(deck.episodes.length, 12);
+  assert.equal(deck.episodes.length, 20);
 
   const seen = new Set();
   let decisionCount = 0;
@@ -316,5 +316,5 @@ test("dist/data/sketchnote-deck.js covers 12 unique visual SVG sketchnotes with 
       decisionCount++;
     }
   }
-  assert.ok(decisionCount >= 4, `Expected >= 4 interactive decision trees, got ${decisionCount}`);
+  assert.ok(decisionCount >= 5, `Expected >= 5 interactive decision trees, got ${decisionCount}`);
 });

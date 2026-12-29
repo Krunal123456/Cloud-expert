@@ -69,6 +69,7 @@
     simpleMode: savedMode,
     snIdx: 0,
     snView: "player", // player | grid
+    snTag: "all",
     snCheckOpen: false,
     snDecStep: 0,
     snDecResult: null,
@@ -1047,7 +1048,7 @@
       <section class="home-hero-open">
         <span class="pill yellow">${isSimple ? "Sketchnote Mode" : "Full Technical Mode"}</span>
         <h1>${isSimple ? "Learn Google Cloud in 60-second sketches." : "Learn Google Cloud by playing with sketches."}</h1>
-        <p>${isSimple ? "One friendly picture per concept — zero jargon walls. Flip through 12 bite-sized sketchnotes like a playlist." : "Pick a pillar. Tweak real knobs. Spot traps before production."}</p>
+        <p>${isSimple ? `One friendly picture per concept — zero jargon walls. Flip through ${snEpisodes.length} bite-sized sketchnotes like a playlist.` : "Pick a pillar. Tweak real knobs. Spot traps before production."}</p>
         <div class="hero-actions">
           <button class="btn-primary" type="button" data-jump="${isSimple ? "simple" : "playground"}">
             <span>${isSimple ? `Open Sketchnotes (${snEpisodes.length})` : "Play First Lab"}</span>${icon("arrow-right", 15)}
@@ -1072,9 +1073,10 @@
           <div class="sn-home-chips">
             <button class="btn-ghost btn-sm" type="button" data-open-sn="0">01 · What is Cloud?</button>
             <button class="btn-ghost btn-sm" type="button" data-open-sn="2">03 · Where to run?</button>
-            <button class="btn-ghost btn-sm" type="button" data-open-sn="5">06 · Block vs Object</button>
             <button class="btn-ghost btn-sm" type="button" data-open-sn="7">08 · Pick a DB</button>
             <button class="btn-ghost btn-sm" type="button" data-open-sn="9">10 · Pick AI Model</button>
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="12">13 · Pub/Sub</button>
+            <button class="btn-ghost btn-sm" type="button" data-open-sn="16">17 · Cloud IAM</button>
           </div>
         </div>
       </section>`
@@ -1344,10 +1346,25 @@
       </div>
     `;
 
+    const tagCounts = new Map();
+    episodes.forEach((item) => tagCounts.set(item.tag, (tagCounts.get(item.tag) || 0) + 1));
+    const filteredEps = episodes
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => state.snTag === "all" || item.tag === state.snTag);
+
     const gridHtml = `
+      <div class="sn-tag-bar" role="group" aria-label="Filter sketchnotes by topic">
+        <button class="${state.snTag === "all" ? "btn-primary" : "btn-ghost"} btn-sm" type="button" data-sn-tag="all">All (${episodes.length})</button>
+        ${[...tagCounts.entries()]
+          .map(
+            ([tag, count]) =>
+              `<button class="${state.snTag === tag ? "btn-primary" : "btn-ghost"} btn-sm" type="button" data-sn-tag="${escapeHtml(tag)}">${escapeHtml(tag)} (${count})</button>`
+          )
+          .join("")}
+      </div>
       <div class="sn-grid">
-        ${episodes
-          .map((item, idx) => {
+        ${filteredEps
+          .map(({ item, idx }) => {
             const done = state.snDone.has(item.id);
             return `
               <button class="sn-thumb-card ${done ? "done" : ""}" type="button" data-sn-idx="${idx}">
@@ -1405,6 +1422,13 @@
     el.main.querySelectorAll("[data-sn-view]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.snView = btn.dataset.snView === "grid" ? "grid" : "player";
+        renderSimpleGuide();
+      });
+    });
+
+    el.main.querySelectorAll("[data-sn-tag]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.snTag = btn.dataset.snTag || "all";
         renderSimpleGuide();
       });
     });
@@ -3864,7 +3888,7 @@
 
   function getDefaultCmdHits() {
     return [
-      { kind: "view", iconName: "compass", view: "simple", title: "Sketchnote Playlist (12 One-Page Notes)", tag: "Beginner", snippet: "Hand-drawn style visual notes, decision trees & 5-sec checks" },
+      { kind: "view", iconName: "compass", view: "simple", title: "Sketchnote Playlist (20 One-Page Notes)", tag: "Beginner", snippet: "Hand-drawn style visual notes, decision trees & 5-sec checks" },
       { kind: "view", iconName: "bar-chart", view: "compare", title: "GCP vs AWS vs Azure (30 Products)", tag: "Compare", snippet: "Apples-to-apples names & plain-English differences" },
       { kind: "view", iconName: "sparkles", view: "models", title: "AI Models & Pricing (48 Models)", tag: "Pricing", snippet: "Gemini 4, Helium, Claude, GPT-6, Veo, DeepSeek & estimator" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "compute" }, title: "Play & Learn Labs — Compute Engine", tag: "Simulator", snippet: "Test N4/C4/Hyperdisk traps & live migration" },

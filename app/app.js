@@ -3888,7 +3888,7 @@
 
   function getDefaultCmdHits() {
     return [
-      { kind: "view", iconName: "compass", view: "simple", title: "Sketchnote Playlist (20 One-Page Notes)", tag: "Beginner", snippet: "Hand-drawn style visual notes, decision trees & 5-sec checks" },
+      { kind: "view", iconName: "compass", view: "simple", title: "Sketchnote Playlist (28 One-Page Notes)", tag: "Beginner", snippet: "Hand-drawn style visual notes, decision trees & 5-sec checks" },
       { kind: "view", iconName: "bar-chart", view: "compare", title: "GCP vs AWS vs Azure (30 Products)", tag: "Compare", snippet: "Apples-to-apples names & plain-English differences" },
       { kind: "view", iconName: "sparkles", view: "models", title: "AI Models & Pricing (48 Models)", tag: "Pricing", snippet: "Gemini 4, Helium, Claude, GPT-6, Veo, DeepSeek & estimator" },
       { kind: "view", iconName: "play", view: "playground", opts: { playPillar: "compute" }, title: "Play & Learn Labs — Compute Engine", tag: "Simulator", snippet: "Test N4/C4/Hyperdisk traps & live migration" },

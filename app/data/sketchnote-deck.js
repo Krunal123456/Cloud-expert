@@ -1511,16 +1511,502 @@
         ${txt(748, 348, "Safe data for AI & BI", 12, 700, "#6d28d9")}
 
         ${card(126, 392, 668, 42, "yellow", { rot: -0.3 })}
-        ${txt(460, 418, "Next Step:  You know all 20 core sketches! Test yourself in Play Labs or Quiz.", 14, 800, "#713f12")}
+        ${txt(460, 418, "Keep going!  8 more visual sketches cover Cloud Run, Databases, DNS & Secrets →", 13.5, 800, "#713f12")}
         `,
         20
+      )
+    },
+    {
+      ep: 21,
+      id: "cloud-run",
+      shortTitle: "Cloud Run",
+      question: "What is Cloud Run?",
+      time: "45 sec",
+      tag: "Compute",
+      accent: "green",
+      oneLiner: "Run any web app or API in a container — auto-scales fast and sleeps at $0 when idle.",
+      analogy: "Like a pop-up food truck: only pays for gas when hungry customers line up outside.",
+      useWhen: [
+        { ok: true, text: "Websites & REST APIs" },
+        { ok: true, text: "Unpredictable traffic" },
+        { ok: false, text: "Full custom Linux OS" }
+      ],
+      checkQ: "Nobody visits your Cloud Run API between 2 AM and 6 AM. What do you pay?",
+      checkA: "Basically $0! Cloud Run scales all the way down to zero running instances while nobody is visiting.",
+      deepLink: { view: "compare", label: "Compare vs App Runner / Container Apps" },
+      svg: paper(
+        "green",
+        "What is Cloud Run?",
+        "The easiest way to run containerized code on Google Cloud — zero servers to manage.",
+        `
+        ${card(42, 148, 224, 196, "slate", { fill: "#ffffff", stroke: INK })}
+        ${badge(68, 162, "1", "slate")}
+        ${box(154, 218, "#4f46e5", "#e0e7ff", 1.15)}
+        ${txt(154, 272, "Your Container", 16.5, 900, INK)}
+        ${txt(154, 296, "Node · Python · Go · Java", 12.5, 700, INK_SOFT)}
+        ${txt(154, 318, "(any language works!)", 12, 600, INK_SOFT)}
+
+        ${arrow(21, "M 272 246 L 314 246", "#16a34a")}
+
+        ${card(320, 126, 260, 240, "green", { fill: "#f0fdf4", sw: 2.8 })}
+        ${tape(404, 118, 92, "green", -1.5)}
+        ${badge(346, 140, "2", "green")}
+        ${txt(450, 178, "Cloud Run Auto-Scaler", 17, 900, "#14532d")}
+        ${card(348, 200, 204, 42, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(450, 226, "0 users  →  0 boxes  ($0)", 13.5, 800, "#15803d")}
+        ${card(348, 252, 204, 42, "amber", { fill: "#fef3c7", rx: 10 })}
+        ${txt(450, 278, "100 users → 10 boxes", 13.5, 800, "#78350f")}
+        ${card(348, 304, 204, 42, "blue", { fill: "#dbeafe", rx: 10 })}
+        ${txt(450, 330, "10K users → 100s fast!", 13.5, 800, "#1e3a8a")}
+
+        ${arrow(21, "M 586 246 L 628 246", "#2563eb")}
+
+        ${card(634, 148, 244, 196, "blue", { fill: "#eff6ff" })}
+        ${badge(660, 162, "3", "blue")}
+        ${cloud(756, 214, 0.72, "#ffffff", "#2563eb")}
+        ${txt(756, 268, "Instant HTTPS URL", 16.5, 900, "#1e3a8a")}
+        ${txt(756, 294, "✓ Free TLS certificate", 12.5, 700, "#1d4ed8")}
+        ${txt(756, 316, "✓ Built-in revisions", 12.5, 700, "#1d4ed8")}
+
+        ${card(126, 392, 668, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Best Habit:  Start new web apps on Cloud Run — move to GKE only when you outgrow it!", 13.5, 800, "#713f12")}
+        `,
+        21
+      )
+    },
+    {
+      ep: 22,
+      id: "cloud-sql",
+      shortTitle: "Cloud SQL",
+      question: "What is Cloud SQL?",
+      time: "45 sec",
+      tag: "Data",
+      accent: "blue",
+      oneLiner: "Classic Postgres, MySQL, or SQL Server tables — without patching or backup chores.",
+      analogy: "Like renting a self-driving car: same steering wheel you already know, zero oil changes.",
+      useWhen: [
+        { ok: true, text: "Standard web apps" },
+        { ok: true, text: "Users, orders, billing" },
+        { ok: false, text: "Global multi-region writes" }
+      ],
+      checkQ: "Should you run Postgres yourself on a raw VM or use Cloud SQL?",
+      checkA: "Usually Cloud SQL! Google handles automatic backups, OS patches, encryption, and quick failover.",
+      deepLink: { view: "compare", label: "Compare vs Amazon RDS / Azure SQL" },
+      svg: paper(
+        "blue",
+        "What is Cloud SQL?",
+        "Your favorite relational database — fully managed by Google Cloud.",
+        `
+        ${card(42, 134, 240, 224, "slate", { fill: "#ffffff", stroke: INK })}
+        ${badge(68, 148, "1", "slate")}
+        ${txt(162, 182, "Pick Your Engine", 16.5, 900, INK)}
+        ${card(68, 202, 188, 40, "blue", { fill: "#dbeafe", rx: 10 })}
+        ${txt(162, 227, "PostgreSQL", 14.5, 800, "#1e3a8a")}
+        ${card(68, 250, 188, 40, "amber", { fill: "#fef3c7", rx: 10 })}
+        ${txt(162, 275, "MySQL", 14.5, 800, "#78350f")}
+        ${card(68, 298, 188, 40, "purple", { fill: "#ede9fe", rx: 10 })}
+        ${txt(162, 323, "SQL Server", 14.5, 800, "#4c1d95")}
+
+        ${arrow(22, "M 288 246 L 332 246", "#2563eb")}
+
+        ${card(338, 122, 260, 248, "blue", { fill: "#eff6ff", sw: 2.8 })}
+        ${tape(422, 114, 92, "blue", -1.5)}
+        ${badge(364, 136, "2", "blue")}
+        ${disk(468, 188, "#2563eb", "#bfdbfe", 1.15)}
+        ${txt(468, 242, "Google Manages:", 15.5, 900, "#1e3a8a")}
+        ${txt(468, 270, "✓ Automatic daily backups", 13, 700, "#1d4ed8")}
+        ${txt(468, 294, "✓ Security patches", 13, 700, "#1d4ed8")}
+        ${txt(468, 318, "✓ High-availability standby", 13, 700, "#1d4ed8")}
+        ${txt(468, 342, "✓ Encryption at rest", 13, 700, "#1d4ed8")}
+
+        ${arrow(22, "M 604 246 L 648 246", "#16a34a")}
+
+        ${card(654, 134, 224, 224, "green", { fill: "#f0fdf4" })}
+        ${badge(680, 148, "3", "green")}
+        ${txt(766, 198, "YOU Focus On:", 16.5, 900, "#14532d")}
+        ${txt(766, 238, "• Table design", 14, 700, INK)}
+        ${txt(766, 268, "• Fast SQL queries", 14, 700, INK)}
+        ${txt(766, 298, "• Building features!", 14, 800, "#15803d")}
+
+        ${card(116, 392, 688, 42, "yellow", { rot: 0.3 })}
+        ${txt(460, 418, "Need way more Postgres speed? Upgrade to AlloyDB  ·  Need global? Pick Spanner!", 13.5, 800, "#713f12")}
+        `,
+        22
+      )
+    },
+    {
+      ep: 23,
+      id: "cloud-spanner",
+      shortTitle: "Cloud Spanner",
+      question: "What is Cloud Spanner?",
+      time: "1 min",
+      tag: "Data",
+      accent: "purple",
+      oneLiner: "A worldwide SQL database that grows endlessly and stays 99.999% online across continents.",
+      analogy: "One magic ledger copied in Tokyo, London & New York — every edit shows up everywhere in sync.",
+      useWhen: [
+        { ok: true, text: "Global banking / orders" },
+        { ok: true, text: "Zero-downtime scale" },
+        { ok: false, text: "Tiny local hobby app" }
+      ],
+      checkQ: "How does Spanner keep databases across continents in exact order without lag confusion?",
+      checkA: "TrueTime! Google uses atomic clocks + GPS in its data centers to timestamp every write precisely.",
+      deepLink: { view: "compare", label: "Compare vs Aurora / Cosmos DB" },
+      svg: paper(
+        "purple",
+        "What is Cloud Spanner?",
+        "Classic SQL tables + Unlimited global scale + 99.999% uptime SLA.",
+        `
+        ${card(42, 128, 224, 152, "blue", { fill: "#eff6ff" })}
+        ${txt(154, 172, "🇺🇸  US Region", 17, 900, "#1e3a8a")}
+        ${disk(154, 218, "#2563eb", "#bfdbfe", 0.9)}
+        ${txt(154, 264, "Reads & Writes", 12.5, 700, "#1d4ed8")}
+
+        ${card(348, 128, 224, 152, "purple", { fill: "#f5f3ff", sw: 2.8 })}
+        ${tape(414, 120, 92, "purple", -1.5)}
+        ${txt(460, 172, "🇬🇧  EU Region", 17, 900, "#4c1d95")}
+        ${disk(460, 218, "#7c3aed", "#ddd6fe", 0.9)}
+        ${txt(460, 264, "Reads & Writes", 12.5, 700, "#6d28d9")}
+
+        ${card(654, 128, 224, 152, "green", { fill: "#f0fdf4" })}
+        ${txt(766, 172, "🇮🇳  Asia Region", 17, 900, "#14532d")}
+        ${disk(766, 218, "#16a34a", "#bbf7d0", 0.9)}
+        ${txt(766, 264, "Reads & Writes", 12.5, 700, "#15803d")}
+
+        ${arrow(23, "M 270 204 L 344 204", "#7c3aed")}
+        ${arrow(23, "M 576 204 L 650 204", "#7c3aed")}
+
+        ${card(130, 304, 660, 68, "indigo", { fill: "#eef2ff", sw: 2.6 })}
+        ${txt(460, 333, "TrueTime  (Atomic Clocks + GPS)  keeps EVERY copy strictly accurate!", 15.5, 900, "#312e81")}
+        ${txt(460, 355, "Only ~5 minutes max downtime per YEAR (99.999% SLA)  ·  Zero manual sharding", 13, 700, "#4338ca")}
+
+        ${card(126, 392, 668, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Rule:  Start with Cloud SQL for simple apps — pick Spanner when going global!", 14, 800, "#713f12")}
+        `,
+        23
+      )
+    },
+    {
+      ep: 24,
+      id: "cloud-bigtable",
+      shortTitle: "Cloud Bigtable",
+      question: "What is Cloud Bigtable?",
+      time: "45 sec",
+      tag: "Data",
+      accent: "coral",
+      oneLiner: "A rocket-fast NoSQL database built for petabytes of sensor, ad, or financial stream data.",
+      analogy: "Like a giant tally board that handles millions of markers writing at once in under 10 milliseconds.",
+      useWhen: [
+        { ok: true, text: "IoT & sensor streams" },
+        { ok: true, text: "Stock / click feeds" },
+        { ok: false, text: "Complex SQL JOINs" }
+      ],
+      checkQ: "Why does Bigtable NOT suit a typical accounting app with lots of SQL JOINs?",
+      checkA: "Bigtable is a wide-column key-value store built for blazing single-row lookups, not multi-table JOINs.",
+      deepLink: { view: "compare", label: "Compare vs DynamoDB / Cassandra" },
+      svg: paper(
+        "coral",
+        "What is Cloud Bigtable?",
+        "Ultra-fast NoSQL speed when data pours in at millions of writes per second.",
+        `
+        ${card(42, 134, 212, 224, "amber", { fill: "#fffbeb" })}
+        ${txt(148, 174, "Firehose Inputs", 16.5, 900, "#78350f")}
+        ${card(64, 198, 168, 40, "slate", { fill: "#ffffff", rx: 8 })}
+        ${txt(148, 223, "IoT Sensors", 13.5, 700, INK)}
+        ${card(64, 246, 168, 40, "slate", { fill: "#ffffff", rx: 8 })}
+        ${txt(148, 271, "Ad Tech / Clicks", 13.5, 700, INK)}
+        ${card(64, 294, 168, 40, "slate", { fill: "#ffffff", rx: 8 })}
+        ${txt(148, 319, "Market Tickers", 13.5, 700, INK)}
+
+        ${arrow(24, "M 260 246 L 310 246", "#e11d48")}
+
+        ${card(316, 122, 296, 248, "coral", { fill: "#fff1f2", sw: 2.8 })}
+        ${tape(418, 114, 92, "coral", -1.5)}
+        ${txt(464, 160, "Cloud Bigtable", 19, 900, "#881337")}
+        ${txt(464, 186, "1 Giant Key → Value Table", 13.5, 800, "#be123c")}
+        <g transform="translate(342,202)">
+          <rect x="0" y="0" width="90" height="30" rx="4" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" />
+          <rect x="96" y="0" width="148" height="30" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.6" />
+          <rect x="0" y="38" width="90" height="30" rx="4" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" />
+          <rect x="96" y="38" width="148" height="30" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.6" />
+          <rect x="0" y="76" width="90" height="30" rx="4" fill="#fecdd3" stroke="#e11d48" stroke-width="1.6" />
+          <rect x="96" y="76" width="148" height="30" rx="4" fill="#ffffff" stroke="#e11d48" stroke-width="1.6" />
+          <text x="45" y="20" font-size="11.5" font-weight="800" fill="#881337" text-anchor="middle">Row Key</text>
+          <text x="170" y="20" font-size="11.5" font-weight="700" fill="#475569" text-anchor="middle">Timestamped Values</text>
+          <text x="45" y="58" font-size="11" font-weight="700" fill="#881337" text-anchor="middle">sensor#01</text>
+          <text x="170" y="58" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">72° · 73° · 71°</text>
+          <text x="45" y="96" font-size="11" font-weight="700" fill="#881337" text-anchor="middle">sensor#02</text>
+          <text x="170" y="96" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">68° · 69° · 68°</text>
+        </g>
+        ${txt(464, 344, "Petabyte scale  ·  <10 ms latency!", 13.5, 900, "#be123c")}
+
+        ${arrow(24, "M 618 246 L 668 246", "#16a34a")}
+
+        ${card(674, 146, 204, 200, "green", { fill: "#f0fdf4" })}
+        ${gauge(776, 206, "#16a34a", "#bbf7d0", 0.95)}
+        ${txt(776, 256, "Real-Time Apps", 16, 900, "#14532d")}
+        ${txt(776, 282, "Dashboards, fraud", 12.5, 600, INK_SOFT)}
+        ${txt(776, 302, "checks, ML features", 12.5, 600, INK_SOFT)}
+        ${txt(776, 324, "(HBase compatible)", 11.5, 700, "#15803d")}
+
+        ${card(126, 392, 668, 42, "yellow", { rot: 0.3 })}
+        ${txt(460, 418, "Pro Tip:  Design smart Row Keys so reads stay spread evenly (no hot spotting)!", 14, 800, "#713f12")}
+        `,
+        24
+      )
+    },
+    {
+      ep: 25,
+      id: "firestore",
+      shortTitle: "Firestore",
+      question: "What is Firestore?",
+      time: "45 sec",
+      tag: "Data",
+      accent: "amber",
+      oneLiner: "A serverless document database that syncs live updates straight to mobile and web apps.",
+      analogy: "Like shared sticky notes on a board: everyone sees edits instantly, even if offline for a bit.",
+      useWhen: [
+        { ok: true, text: "Mobile & web apps" },
+        { ok: true, text: "Live chat / profiles" },
+        { ok: false, text: "Huge BI aggregations" }
+      ],
+      checkQ: "What happens when a phone loses Wi-Fi while editing a Firestore document?",
+      checkA: "It keeps working locally! Firestore saves changes offline and syncs automatically once back online.",
+      deepLink: { view: "compare", label: "Compare vs DynamoDB / Cosmos DB" },
+      svg: paper(
+        "amber",
+        "What is Firestore?",
+        "Store JSON-like documents in folders — with instant live sync & offline mode!",
+        `
+        ${card(42, 134, 272, 226, "amber", { fill: "#fffbeb", sw: 2.6 })}
+        ${tape(132, 126, 92, "amber", -2)}
+        ${folder(178, 178, "#d97706", "#fde68a", 0.9)}
+        ${txt(178, 222, "Collection: users", 15, 900, "#78350f")}
+        ${card(70, 240, 216, 98, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(178, 268, "Document: alice", 13.5, 900, "#b45309")}
+        ${txt(178, 292, "{ name: 'Alice',", 12.5, 600, INK_SOFT)}
+        ${txt(178, 312, "  role: 'builder', ok: true }", 12.5, 600, INK_SOFT)}
+
+        ${arrow(25, "M 320 246 L 382 246", "#d97706")}
+
+        ${card(388, 134, 212, 226, "yellow", { fill: "#fef9c3", sw: 2.8 })}
+        ${txt(494, 180, "Firestore", 19.5, 900, "#713f12")}
+        ${txt(494, 206, "NoSQL · Serverless", 13, 800, "#a16207")}
+        ${txt(494, 242, "✓ Scales to zero", 13, 700, "#713f12")}
+        ${txt(494, 268, "✓ Real-time listeners", 13, 700, "#713f12")}
+        ${txt(494, 294, "✓ Offline caching", 13, 700, "#713f12")}
+        ${txt(494, 326, "Zero schema hassle!", 12.5, 800, "#15803d")}
+
+        ${arrow(25, "M 606 196 L 664 166", "#2563eb")}
+        ${arrow(25, "M 606 246 L 664 246", "#16a34a")}
+        ${arrow(25, "M 606 296 L 664 326", "#7c3aed")}
+
+        ${card(670, 128, 206, 66, "blue", { fill: "#eff6ff" })}
+        ${txt(773, 158, "📱  iOS App", 15, 900, "#1e3a8a")}
+        ${txt(773, 179, "Live updates", 12, 600, INK_SOFT)}
+
+        ${card(670, 212, 206, 66, "green", { fill: "#f0fdf4" })}
+        ${txt(773, 242, "🤖  Android App", 15, 900, "#14532d")}
+        ${txt(773, 263, "Works offline!", 12, 600, INK_SOFT)}
+
+        ${card(670, 296, 206, 66, "purple", { fill: "#f5f3ff" })}
+        ${txt(773, 326, "💻  Web App", 15, 900, "#4c1d95")}
+        ${txt(773, 347, "Instant sync", 12, 600, INK_SOFT)}
+
+        ${card(130, 392, 660, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Pair It:  Use Firebase Auth + Security Rules to lock who reads each document!", 14, 800, "#713f12")}
+        `,
+        25
+      )
+    },
+    {
+      ep: 26,
+      id: "cloud-dns",
+      shortTitle: "Cloud DNS",
+      question: "What is Cloud DNS?",
+      time: "45 sec",
+      tag: "Network",
+      accent: "blue",
+      oneLiner: "Google's lightning-fast global phonebook turning domain names into server IP addresses.",
+      analogy: "Just like typing 'Mom' in your contacts instead of memorizing a 10-digit phone number.",
+      useWhen: [
+        { ok: true, text: "Custom web domains" },
+        { ok: true, text: "Private VPC names" },
+        { ok: true, text: "100% uptime SLA" }
+      ],
+      checkQ: "Can Cloud DNS keep secret internal names (like db.internal) invisible to outsiders?",
+      checkA: "Yes! Private DNS Zones resolve internal names strictly inside your own VPC network.",
+      deepLink: { view: "compare", label: "Compare vs Route 53 / Azure DNS" },
+      svg: paper(
+        "blue",
+        "What is Cloud DNS?",
+        "Turns friendly names (myapp.com) into computer numbers (34.120.5.9) in ms.",
+        `
+        ${card(42, 152, 224, 188, "slate", { fill: "#ffffff", stroke: INK })}
+        ${laptop(154, 218, 0.95)}
+        ${txt(154, 272, "Browser asks:", 14, 700, INK_SOFT)}
+        ${txt(154, 298, "“Where is myapp.com?”", 14.5, 900, "#1e3a8a")}
+
+        ${arrow(26, "M 272 246 L 328 246", "#2563eb")}
+
+        ${card(334, 122, 252, 248, "blue", { fill: "#eff6ff", sw: 2.8 })}
+        ${tape(414, 114, 92, "blue", -1.5)}
+        ${cloud(460, 178, 0.72, "#ffffff", "#2563eb")}
+        ${txt(460, 182, "Cloud DNS", 15, 900, "#1e3a8a")}
+        ${card(360, 216, 200, 96, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(460, 244, "Global Phonebook", 13.5, 900, INK)}
+        ${txt(460, 270, "myapp.com → 34.120.5.9", 12, 700, "#1d4ed8")}
+        ${txt(460, 292, "db.internal → 10.0.1.5", 12, 700, "#15803d")}
+        ${txt(460, 344, "100% Uptime SLA  ·  DNSSEC", 13, 800, "#1e3a8a")}
+
+        ${arrow(26, "M 592 246 L 648 246", "#16a34a")}
+
+        ${card(654, 152, 224, 188, "green", { fill: "#f0fdf4" })}
+        ${txt(766, 206, "Connected!", 18, 900, "#14532d")}
+        ${txt(766, 240, "Public Zone: internet", 13, 700, "#15803d")}
+        ${txt(766, 266, "Private Zone: VPC only", 13, 700, "#15803d")}
+        ${txt(766, 298, "Zero servers to run", 12.5, 600, INK_SOFT)}
+
+        ${card(130, 392, 660, 42, "yellow", { rot: 0.3 })}
+        ${txt(460, 418, "Nice Detail:  Cloud DNS serves from Google's edge worldwide with 100% SLA!", 14, 800, "#713f12")}
+        `,
+        26
+      )
+    },
+    {
+      ep: 27,
+      id: "data-transfer",
+      shortTitle: "Move Data to GCP",
+      question: "How to Move Data to Google Cloud?",
+      time: "1 min",
+      tag: "Decision Tree",
+      accent: "green",
+      oneLiner: "3 simple ways to upload files depending on where they live and how big they are.",
+      analogy: "Like moving house: backpack (CLI), moving van (Transfer Service), or shipping a locked truck (Appliance).",
+      useWhen: [
+        { ok: true, text: "Small files → gcloud CLI" },
+        { ok: true, text: "AWS/Azure → Transfer Svc" },
+        { ok: true, text: "100+ TB slow net → Box" }
+      ],
+      checkQ: "You have 400 TB on slow office Wi-Fi that would take 6 months to upload. What do you use?",
+      checkA: "Transfer Appliance! Google ships you a secure rugged hardware box — load it and mail it back!",
+      deepLink: { view: "playground", playPillar: "storage", label: "Try Storage Lab" },
+      decision: {
+        title: "Interactive Picker: How should I move my files?",
+        steps: [
+          {
+            q: "Is your data already sitting in AWS S3, Azure Blob, or public URLs?",
+            yes: { result: "Storage Transfer Service", why: "Cloud-to-cloud copy at high speed with schedules and zero manual downloading!" },
+            noLabel: "No — it's sitting on my laptop or office servers",
+            next: 1
+          },
+          {
+            q: "Would uploading over your internet take WEEKS/MONTHS (100s of TB)?",
+            yes: { result: "Transfer Appliance", why: "Order a physical secure rack box, fill it locally, and ship it straight to Google!" },
+            noLabel: "No — it's small/medium or I have fast internet",
+            result: "gcloud storage cp (or Online STS)",
+            why: "Fast, free CLI tool for gigabytes up to a few terabytes right from your terminal."
+          }
+        ]
+      },
+      svg: paper(
+        "green",
+        "How to Move Data to GCP?",
+        "Pick the right moving truck based on data size & internet speed.",
+        `
+        ${card(42, 124, 260, 248, "blue", { fill: "#eff6ff" })}
+        ${tape(126, 116, 92, "blue", -2)}
+        ${txt(172, 166, "SMALL (< 10 TB)", 14.5, 900, "#1d4ed8")}
+        ${txt(172, 200, "gcloud storage cp", 17.5, 900, "#1e3a8a")}
+        ${card(68, 224, 208, 92, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(172, 254, "Like: Backpack", 13.5, 800, INK)}
+        ${txt(172, 278, "Fast laptop / server upload", 12.5, 600, INK_SOFT)}
+        ${txt(172, 300, "Great for scripts & backups", 12, 600, INK_SOFT)}
+        ${txt(172, 348, "Online · Quickest start", 12.5, 800, "#1d4ed8")}
+
+        ${card(330, 124, 260, 248, "green", { fill: "#f0fdf4", sw: 2.8 })}
+        ${tape(414, 116, 92, "green", 1.5)}
+        ${txt(460, 166, "CLOUD / LARGE", 14.5, 900, "#15803d")}
+        ${txt(460, 200, "Transfer Service", 17.5, 900, "#14532d")}
+        ${card(356, 224, 208, 92, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(460, 254, "Like: Moving Van", 13.5, 800, INK)}
+        ${txt(460, 278, "AWS S3, Azure, or on-prem", 12.5, 600, INK_SOFT)}
+        ${txt(460, 300, "Scheduled & auto-retried", 12, 600, INK_SOFT)}
+        ${txt(460, 348, "★ Best cloud-to-cloud", 12.5, 800, "#15803d")}
+
+        ${card(618, 124, 260, 248, "amber", { fill: "#fffbeb" })}
+        ${tape(702, 116, 92, "amber", -1.5)}
+        ${txt(748, 166, "HUGE / SLOW NET", 14.5, 900, "#b45309")}
+        ${txt(748, 200, "Transfer Appliance", 17.5, 900, "#78350f")}
+        ${card(644, 224, 208, 92, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(748, 254, "Like: Armored Truck", 13.5, 800, INK)}
+        ${txt(748, 278, "Google ships physical box", 12.5, 600, INK_SOFT)}
+        ${txt(748, 300, "Load locally · Mail it back", 12, 600, INK_SOFT)}
+        ${txt(748, 348, "100s TB – PB offline", 12.5, 800, "#b45309")}
+
+        ${card(130, 392, 660, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "Bonus:  Uploading data INTO Google Cloud is free — pay only for storage & tools!", 14, 800, "#713f12")}
+        `,
+        27
+      )
+    },
+    {
+      ep: 28,
+      id: "secret-manager",
+      shortTitle: "Secret Manager",
+      question: "What is Secret Manager?",
+      time: "45 sec",
+      tag: "Security",
+      accent: "purple",
+      oneLiner: "A locked bank vault for API keys, passwords & certs — never paste them inside your code.",
+      analogy: "Instead of taping your house key to the front door, keep it in a safe with a guest log.",
+      useWhen: [
+        { ok: true, text: "API keys & tokens" },
+        { ok: true, text: "DB passwords & certs" },
+        { ok: false, text: "Public app settings" }
+      ],
+      checkQ: "Where should your Cloud Run app grab its Stripe or database password at runtime?",
+      checkA: "Secret Manager! Mount it safely as an env variable or file with IAM control + version history.",
+      deepLink: { view: "quiz", label: "Take 30-Question Quiz" },
+      svg: paper(
+        "purple",
+        "What is Secret Manager?",
+        "Stop pasting passwords in GitHub — lock every key inside a smart vault.",
+        `
+        ${card(42, 134, 342, 224, "coral", { fill: "#fff1f2", dash: "8 6" })}
+        ${txt(213, 174, "✗  BAD  (Sticky Note on Door)", 16, 900, "#881337")}
+        ${card(78, 200, 270, 88, "slate", { fill: "#ffffff", rx: 10 })}
+        ${txt(213, 232, "API_KEY = \"sk_live_999...\"", 13.5, 800, "#be123c")}
+        ${txt(213, 260, "Committed to Git / code!", 12.5, 700, INK_SOFT)}
+        ${txt(213, 326, "Bots steal leaked keys in seconds", 13, 800, "#be123c")}
+
+        ${arrow(28, "M 392 246 L 448 246", "#7c3aed")}
+
+        ${card(456, 122, 422, 248, "purple", { fill: "#f5f3ff", sw: 2.8 })}
+        ${tape(616, 114, 102, "purple", -1.5)}
+        ${keyIcon(516, 174, "#7c3aed", "#ddd6fe", 0.85)}
+        ${txt(688, 178, "Secret Manager Vault", 18.5, 900, "#4c1d95")}
+
+        ${card(482, 204, 370, 44, "green", { fill: "#ffffff", rx: 10 })}
+        ${txt(506, 232, "1.  Encrypted & IAM-locked (who read it?)", 13.5, 800, "#14532d", "start")}
+
+        ${card(482, 258, 370, 44, "blue", { fill: "#ffffff", rx: 10 })}
+        ${txt(506, 286, "2.  Version history + easy key rotation", 13.5, 800, "#1e3a8a", "start")}
+
+        ${card(482, 312, 370, 44, "indigo", { fill: "#ffffff", rx: 10 })}
+        ${txt(506, 340, "3.  Cloud Run & GKE fetch automatically", 13.5, 800, "#312e81", "start")}
+
+        ${card(106, 392, 708, 42, "yellow", { rot: -0.3 })}
+        ${txt(460, 418, "🎉  You finished all 28 visual sketches! Try Play Labs or the 30-question Quiz next.", 13.5, 800, "#713f12")}
+        `,
+        28
       )
     }
   ];
 
   window.GCP_SKETCHNOTE_DECK = {
     title: "GCP Sketchnote Playlist",
-    subtitle: "20 visual one-page notes — flip through in 60 seconds each.",
+    subtitle: "28 visual one-page notes — flip through in 60 seconds each.",
     episodes: EPISODES
   };
 })();
